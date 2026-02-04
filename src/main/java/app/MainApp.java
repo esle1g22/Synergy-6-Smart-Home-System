@@ -9,7 +9,7 @@ public class MainApp extends Application {
     @Override
     public void start(Stage stage) {
         Navigator.init(stage);
-        Navigator.goTo("homepage");
+        Navigator.goTo("controlpage");
         stage.setTitle("Synergy-6");
         stage.show();
     }
