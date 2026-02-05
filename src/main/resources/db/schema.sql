@@ -1,0 +1,13 @@
+CREATE TABLE users (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     username TEXT NOT NULL UNIQUE,
+     password TEXT NOT NULL,
+     role TEXT NOT NULL
+);
+
+CREATE TABLE devices (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     name TEXT NOT NULL,
+     type TEXT NOT NULL,
+     status TEXT NOT NULL
+);
