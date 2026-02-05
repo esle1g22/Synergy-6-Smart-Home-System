@@ -13,7 +13,7 @@
 <?import javafx.scene.text.Font?>
 
 
-<AnchorPane prefHeight="700.0" prefWidth="350.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fxml.Welcomepage">
+<AnchorPane prefHeight="700.0" prefWidth="350.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.controller.WelcomePageController">
    <children>
       <Accordion />
       <Accordion />
@@ -21,7 +21,7 @@
          <children>
             <ImageView fitHeight="700.0" fitWidth="350.0" opacity="0.39" pickOnBounds="true">
                <image>
-                  <Image url="@../../../../../../../Downloads/p1.jpg" />
+                  <Image url="@images/p1.jpg"/>
                </image>
                <cursor>
                   <Cursor fx:constant="OPEN_HAND" />
@@ -54,7 +54,7 @@
                   <Font name="Arial Black" size="15.0" />
                </font>
             </Label>
-            <Button layoutX="40.0" layoutY="567.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="268.0" text="Get Started" textAlignment="CENTER">
+            <Button layoutX="40.0" layoutY="567.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="268.0" text="Get Started" textAlignment="CENTER" style="-fx-background-color: #ffed90;">
                <font>
                   <Font name="Times New Roman" size="16.0" />
                </font>
