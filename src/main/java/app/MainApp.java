@@ -21,5 +21,3 @@ public class MainApp extends Application {
     }
 }
 
-//hi
-//hi
