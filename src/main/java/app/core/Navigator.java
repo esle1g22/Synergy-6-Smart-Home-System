@@ -1,24 +1,42 @@
 package app.core;
 
+import app.controller.page.MainLayoutController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.util.Optional;
+
+// A class to navigate through all the pages
 public class Navigator {
 
+    // Stage initialize
     private static Stage stage;
+    private static MainLayoutController mainController;
 
+    // Initialize function to set initial page to mainlayout
     public static void init(Stage primaryStage) {
-        stage = primaryStage;
+        try {
+            // Connect the stage with primary stage
+            stage = primaryStage;
+
+            // Load the given initial layout
+            FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/fxml/mainlayout.fxml"));
+            Scene scene = new Scene(loader.load());
+            mainController = loader.getController();
+            mainController.init();
+            stage.setScene(scene);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
+    // Control page switching via mainlayout
     public static void goTo(String page) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    Navigator.class.getResource("/fxml/" + page + ".fxml")
-            );
-            Scene scene = new Scene(loader.load());
-            stage.setScene(scene);
+            if (mainController != null) {
+                mainController.setPage(page);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
