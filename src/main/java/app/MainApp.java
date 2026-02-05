@@ -18,6 +18,3 @@ public class MainApp extends Application {
     }
 }
 
-
-//Test
-
