@@ -24,7 +24,7 @@ public class Navigator {
             FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/fxml/mainlayout.fxml"));
             Scene scene = new Scene(loader.load());
             mainController = loader.getController();
-            mainController.init();
+            mainController.init("welcomepage", false);
             stage.setScene(scene);
         } catch (Exception e) {
             e.printStackTrace();
@@ -32,10 +32,10 @@ public class Navigator {
     }
 
     // Control page switching via mainlayout
-    public static void goTo(String page) {
+    public static void goTo(String page, Boolean includeTopBottomBar) {
         try {
             if (mainController != null) {
-                mainController.setPage(page);
+                mainController.setPage(page, includeTopBottomBar);
             }
         } catch (Exception e) {
             e.printStackTrace();

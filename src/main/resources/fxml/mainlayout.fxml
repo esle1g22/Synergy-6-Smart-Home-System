@@ -6,12 +6,12 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="350.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.controller.page.MainLayoutController">
     <top>
-        <fx:include source="topbar.fxml"/>
+        <fx:include source="topbar.fxml" fx:id="topBar"/>
     </top>
     <center>
         <StackPane fx:id="contentPane"/>
     </center>
     <bottom>
-        <fx:include source="navigationbar.fxml"/>
+        <fx:include source="navigationbar.fxml" fx:id="navigationBar"/>
     </bottom>
 </BorderPane>
