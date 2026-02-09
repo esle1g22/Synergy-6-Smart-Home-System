@@ -1,13 +1,28 @@
-CREATE TABLE users (
-     id INTEGER PRIMARY KEY AUTOINCREMENT,
-     username TEXT NOT NULL UNIQUE,
-     password TEXT NOT NULL,
-     role TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user'
 );
 
-CREATE TABLE devices (
-     id INTEGER PRIMARY KEY AUTOINCREMENT,
-     name TEXT NOT NULL,
-     type TEXT NOT NULL,
-     status TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS groups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS appliances (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    picture TEXT,
+    group_id INTEGER,
+    user_id INTEGER NOT NULL,
+    status INTEGER NOT NULL DEFAULT 0,
+    lock_mode INTEGER NOT NULL DEFAULT 0,
+    power_consumption REAL NOT NULL DEFAULT 0.0,
+    FOREIGN KEY (group_id) REFERENCES groups(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+

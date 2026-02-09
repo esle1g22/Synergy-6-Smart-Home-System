@@ -11,4 +11,5 @@ module app {
     opens app.core to javafx.fxml;
     opens app.model to javafx.fxml;
     opens app.util to javafx.fxml;
+    opens app.database to javafx.fxml;
 }
