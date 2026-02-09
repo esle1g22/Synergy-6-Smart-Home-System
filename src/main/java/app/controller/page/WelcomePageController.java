@@ -1,39 +1,28 @@
 package app.controller.page;
 
+import app.core.Navigator;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.event.ActionEvent;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.stage.Stage;
 
 public class WelcomePageController {
+    // fxml component
     @FXML
     private ImageView backgroundImage;
 
+    // Picture insert function  (fxml insertion failed)
     @FXML
     public void initialize() {
         Image image = new Image(getClass().getResource("/images/p1.jpg").toExternalForm());
         backgroundImage.setImage(image);
     }
+
+    // Button function to login page
     @FXML
-    public void handleGetStarted(ActionEvent event) {
+    public void switchLoginPage(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/loginpage.fxml")
-            );
-
-            Parent root = loader.load();
-
-            Stage stage = (Stage) ((Node) event.getSource())
-                    .getScene().getWindow();
-
-            stage.setScene(new Scene(root));
-            stage.show();
-
+            Navigator.goTo("loginpage", false);
         } catch (Exception e) {
             e.printStackTrace();
         }
