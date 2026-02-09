@@ -7,7 +7,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.animation.FadeTransition;
 import javafx.util.Duration;
-
 import java.io.IOException;
 
 
@@ -34,28 +33,23 @@ public class MainLayoutController {
 
 
     /**
-     * Initializes the main layout by loading the mainlayout page.
+     * Initializes the main layout by loading the welcomepage page.
      * No transition effects & No top and navigation bar.
      */
-    public void init() {
-        try {
-            // Fetching resource from the mainlayout fxml file
-            FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/mainlayout.fxml"));
-            Node pageNode = loader.load();
+    public void init() throws IOException {
+        // Fetching resource from the welcomepage fxml file
+        FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/welcomepage.fxml"));
+        Node pageNode = loader.load();
 
-            // Invisible top and navigation bar initially
-            topBar.setOpacity(0);
-            topBar.setMouseTransparent(false);
-            navigationBar.setOpacity(0);
-            navigationBar.setMouseTransparent(false);
+        // Invisible top and navigation bar initially
+        topBar.setOpacity(0);
+        topBar.setMouseTransparent(false);
+        navigationBar.setOpacity(0);
+        navigationBar.setMouseTransparent(false);
 
-            // Keep clear of the content initially
-            contentPane.getChildren().clear();
-            contentPane.getChildren().add(pageNode);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        // Keep clear of the content initially
+        contentPane.getChildren().clear();
+        contentPane.getChildren().add(pageNode);
     }
 
 

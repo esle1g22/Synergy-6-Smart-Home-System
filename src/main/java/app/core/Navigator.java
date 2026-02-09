@@ -14,6 +14,9 @@ import java.io.IOException;
  */
 public class Navigator {
 
+    /** The primary stage of the application */
+    public static Stage stage;
+
     /** Controller for the main layout to manage page content */
     private static MainLayoutController mainController;
 
@@ -27,7 +30,8 @@ public class Navigator {
      */
     public static void init(Stage primaryStage) throws IOException {
         // Connect the internal stage reference with the primary stage
-        primaryStage.setResizable(false); // Fixed window size
+        stage = primaryStage;
+        stage.setResizable(false); // Fixed window size
 
         // Load the main layout and get its controller
         FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/fxml/mainlayout.fxml"));
@@ -36,7 +40,7 @@ public class Navigator {
         mainController.init(); // Initialize main layout content
 
         // Set the scene to the stage
-        primaryStage.setScene(scene);
+        stage.setScene(scene);
     }
 
 
