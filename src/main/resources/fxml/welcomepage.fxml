@@ -20,9 +20,6 @@
       <Pane layoutX="-1.0" prefHeight="700.0" prefWidth="350.0">
          <children>
             <ImageView fitHeight="700.0" fitWidth="350.0" opacity="0.39" pickOnBounds="true" fx:id="backgroundImage">
-               <cursor>
-                  <Cursor fx:constant="OPEN_HAND" />
-               </cursor>
                <effect>
                   <DropShadow blurType="GAUSSIAN">
                      <color>
@@ -51,7 +48,7 @@
                   <Font name="Arial Black" size="15.0" />
                </font>
             </Label>
-            <Button layoutX="40.0" layoutY="567.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="268.0" text="Get Started" textAlignment="CENTER" style="-fx-background-color: #ffed90;">
+            <Button layoutX="40.0" layoutY="567.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="268.0" text="Get Started" textAlignment="CENTER" style="-fx-background-color: #ffed90;" onAction="#handleGetStarted">
                <font>
                   <Font name="Times New Roman" size="16.0" />
                </font>
@@ -61,3 +58,4 @@
       <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
    </children>
 </AnchorPane>
+
