@@ -9,7 +9,11 @@ import java.sql.SQLException;
 
 public class UserDatabase {
 
-    public static boolean register(String username, String email, String password) {
+    public static User register(String username, String email, String password) {
+        if (usernameExists(username) || emailExists(email)) {
+            return null;
+        }
+
         String sql = "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, 'user')";
 
         try (Connection conn = DatabaseManager.getConnection();
@@ -19,11 +23,12 @@ public class UserDatabase {
             pstmt.setString(2, email);
             pstmt.setString(3, password);
             pstmt.executeUpdate();
-            return true;
+
+            return login(username, password);
 
         } catch (SQLException e) {
             System.err.println("Registration failed: " + e.getMessage());
-            return false;
+            return null;
         }
     }
 

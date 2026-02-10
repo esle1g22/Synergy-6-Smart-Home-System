@@ -4,5 +4,5 @@
 <HBox xmlns="http://javafx.com/javafx/23.0.1"
       xmlns:fx="http://javafx.com/fxml/1"
       prefHeight="100.0"
-      style="-fx-background-color: ff0000; -fx-opacity: 0.5;"
+      style="-fx-background-color: ff0000;"
       fx:id="topBar" />

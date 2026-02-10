@@ -1,44 +1,110 @@
 package app.controller.page;
 
+import app.MainApp;
+import app.core.Navigator;
+import app.database.UserDatabase;
+import app.model.User;
+import app.util.ErrorPopup;
 import javafx.fxml.FXML;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.input.MouseEvent;
-import javafx.stage.Stage;
-import javafx.scene.Node;
+import java.io.IOException;
+import java.util.Objects;
 
+
+/**
+ * Controller class for the Sign-Up Page.
+ * This class handles:
+ * - Initializing UI elements (logos/images)
+ * - Retrieving user input for sign-up uses and login if sign-up successful
+ * - Navigation to login page
+ */
 public class SignUpPageController {
-    @FXML
-    private ImageView backgroundImage1;
 
+    /** Outer decorative logo image */
     @FXML
-    private ImageView backgroundImage2;
+    private ImageView outerLogoImage;
 
+    /** Inner main logo image */
+    @FXML
+    private ImageView innerLogoImage;
+
+    /** Text field for username input */
+    @FXML
+    private TextField usernameInput;
+
+    /** Password field for password input */
+    @FXML
+    private PasswordField passwordInput;
+
+    /** Text field for password confirmation */
+    @FXML
+    private PasswordField confirmPasswordInput;
+
+    /** Text field for email input */
+    @FXML
+    private TextField emailInput;
+
+    /**
+     * Called automatically by JavaFX after the FXML is loaded.
+     * Loads and sets the logo images displayed on the login page.
+     */
     @FXML
     public void initialize() {
-        Image image = new Image(getClass().getResource("/images/wave.png").toExternalForm());
-        backgroundImage1.setImage(image);
+        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/wave.png")).toExternalForm());
+        outerLogoImage.setImage(outerLogo);
 
-        Image image1 = new Image(getClass().getResource("/images/logo.png").toExternalForm());
-        backgroundImage2.setImage(image1);
+        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/logo.png")).toExternalForm());
+        innerLogoImage.setImage(innerLogo);
     }
 
-    @FXML
-    public void handleLoginClick(MouseEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/loginpage.fxml"));
-            Parent root = loader.load();
+    /**
+     * Handles the sign-up button click event and perform a sign-up process.
+     *
+     * @throws IOException if the FXML file cannot be loaded
+     */
+    public void handleSignUp() throws IOException {
 
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        // Retrieve user input from the fields
+        String username = usernameInput.getText();
+        String password = passwordInput.getText();
+        String confirmPassword = confirmPasswordInput.getText();
+        String email = emailInput.getText();
 
-            stage.setScene(new Scene(root));
-            stage.show();
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        // Check empty input
+        if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || email.isEmpty()) {
+            ErrorPopup.showSignupBlankError();
+            return;
         }
+
+        // Password confirmation
+        if (!password.equals(confirmPassword)) {
+            ErrorPopup.showSignupPasswordError();
+            confirmPasswordInput.clear();
+            return;
+        }
+        /**
+        // Attempt to log in, fail will return null
+        User user = UserDatabase.register(username, email, password);
+        if (user != null) {
+            MainApp.setCurrentUser(user);
+            Navigator.goTo("statisticspage", true);
+        } else {
+            ErrorPopup.showSignupDuplicatedError();
+            passwordInput.clear();
+            usernameInput.clear();
+        }
+         */
+    }
+
+    /**
+     * Navigates the user to the sign-up page.
+     *
+     * @throws IOException if the FXML file cannot be loaded
+     */
+    public void goToLoginPage() throws IOException {
+        Navigator.goTo("loginpage", false);
     }
 }
