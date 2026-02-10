@@ -26,7 +26,6 @@
 
             <children>
 
-                <fx:include fx:id="navBar" source="navigationbar.fxml"/>
 
                 <!-- Main image -->
                 <ImageView fx:id="backgroundImage7" fitHeight="145" fitWidth="160" layoutX="14" layoutY="75"/>
@@ -163,9 +162,6 @@
                         <NumberAxis/>
                     </yAxis>
                 </BarChart>
-
-                <!-- Bottom buttons -->
-                <fx:include fx:id="navigationBar" source="/fxml/navigationbar.fxml"/>
 
                 <Label layoutX="51" layoutY="580" text="Show By:"/>
 

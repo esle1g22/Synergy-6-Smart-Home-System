@@ -85,7 +85,7 @@ public class SignUpPageController {
             confirmPasswordInput.clear();
             return;
         }
-        /**
+
         // Attempt to log in, fail will return null
         User user = UserDatabase.register(username, email, password);
         if (user != null) {
@@ -96,7 +96,6 @@ public class SignUpPageController {
             passwordInput.clear();
             usernameInput.clear();
         }
-         */
     }
 
     /**

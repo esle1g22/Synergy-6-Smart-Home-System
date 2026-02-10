@@ -33,7 +33,7 @@ public class MainLayoutController {
 
     /** Navigation bar displayed at the bottom or side */
     @FXML
-    private AnchorPane navigationBar;
+    private HBox navigationBar;
 
     /**
      * Initializes the main layout by loading the welcomepage page.

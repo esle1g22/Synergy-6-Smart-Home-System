@@ -4,14 +4,27 @@ import app.MainApp;
 import app.core.Navigator;
 import app.database.UserDatabase;
 import app.model.User;
+import app.util.EmailSender;
 import app.util.ErrorPopup;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import org.w3c.dom.Text;
+
+import javax.mail.MessagingException;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 
 /**
@@ -88,5 +101,18 @@ public class LoginPageController {
             passwordInput.clear();
             usernameInput.clear();
         }
+    }
+
+    /**
+     * Allow user to recover password via receive an OTP from email.
+     */
+    public void forgetPassword() throws IOException{
+        FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/forgetpassword.fxml"));
+        Stage popup = new Stage();
+        popup.setTitle("Popup Window");
+        Scene popupScene = new Scene(loader.load());
+        popup.setScene(popupScene);
+        popup.initModality(Modality.APPLICATION_MODAL);
+        popup.show();
     }
 }
