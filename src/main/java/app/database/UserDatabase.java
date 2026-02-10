@@ -124,4 +124,41 @@ public class UserDatabase {
         User user = getUserByUsername(username);
         return (user != null) ? user.getRole() : null;
     }
+
+    public static String getUsernameByEmail(String email) {
+        String sql = "SELECT username FROM users WHERE email = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, email);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getString("username");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get username by email failed: " + e.getMessage());
+        }
+
+        return null;
+    }
+
+    public static boolean updatePassword(String username, String newPassword) {
+        String sql = "UPDATE users SET password = ? WHERE username = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, newPassword);
+            pstmt.setString(2, username);
+            pstmt.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+    }
 }
