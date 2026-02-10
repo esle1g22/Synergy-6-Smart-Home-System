@@ -9,8 +9,9 @@ import java.io.IOException;
 
 /**
  * Navigator handles page navigation in the application.
- * Initializes the main layout.
- * Provides static methods to switch between pages.
+ * This class handles:
+ * - Initializes the main layout.
+ * - Provides static methods to switch between pages.
  */
 public class Navigator {
 
@@ -19,7 +20,6 @@ public class Navigator {
 
     /** Controller for the main layout to manage page content */
     private static MainLayoutController mainController;
-
 
     /**
      * Initializes the navigator by loading the main layout FXML.
@@ -42,7 +42,6 @@ public class Navigator {
         // Set the scene to the stage
         stage.setScene(scene);
     }
-
 
     /**
      * Switches the displayed page via the main layout controller.
