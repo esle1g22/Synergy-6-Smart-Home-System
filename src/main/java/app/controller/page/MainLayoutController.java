@@ -3,7 +3,6 @@ package app.controller.page;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.animation.FadeTransition;
@@ -27,17 +26,14 @@ public class MainLayoutController {
     @FXML
     private StackPane contentPane;
 
-    /** Top bar of the application (e.g. title, controls) */
+    /** Top bar and the navigation bar (bottom) */
     @FXML
-    private HBox topBar;
-
-    /** Navigation bar displayed at the bottom or side */
-    @FXML
-    private HBox navigationBar;
+    private HBox topBar, navigationBar;
 
     /**
      * Initializes the main layout by loading the welcomepage page.
      * No transition effects & No top and navigation bar.
+     * @throws IOException if the FXML file cannot be found or loaded
      */
     public void init() throws IOException {
         // Fetching resource from the welcomepage fxml file
@@ -57,7 +53,6 @@ public class MainLayoutController {
 
     /**
      * Replaces the current page with a new page using a fade-in transition.
-     *
      * @param fxmlPage name of the FXML file (without extension)
      * @param includeTopBottomBar whether top and navigation bars should be visible
      * @throws IOException if the FXML file cannot be found or loaded
@@ -86,7 +81,6 @@ public class MainLayoutController {
 
     /**
      * Shows or hides the top and navigation bars with fade transitions.
-     *
      * @param includeTopBottomBar true to show bars, false to hide them
      */
     public void topBottomBarRefresh(Boolean includeTopBottomBar) {

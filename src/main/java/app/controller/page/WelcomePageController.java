@@ -31,7 +31,6 @@ public class WelcomePageController {
 
     /**
      * Handle the button to proceed to login page
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     @FXML

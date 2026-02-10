@@ -22,7 +22,6 @@ public class MainApp extends Application {
 
     /**
      * Called by the JavaFX runtime to start the application.
-     *
      * @param stage the primary stage provided by the JavaFX runtime
      * @throws IOException if application initialization fails
      */

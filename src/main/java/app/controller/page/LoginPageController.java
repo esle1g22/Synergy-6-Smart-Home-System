@@ -1,30 +1,22 @@
 package app.controller.page;
 
 import app.MainApp;
+import app.controller.component.ForgetPasswordController;
 import app.core.Navigator;
 import app.database.UserDatabase;
 import app.model.User;
-import app.util.EmailSender;
 import app.util.ErrorPopup;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import org.w3c.dom.Text;
-
-import javax.mail.MessagingException;
 import java.io.IOException;
 import java.util.Objects;
-import java.util.concurrent.ThreadLocalRandom;
 
 
 /**
@@ -36,13 +28,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class LoginPageController {
 
-    /** Outer decorative logo image */
+    /** Outer decorative and inner logo image */
     @FXML
-    private ImageView outerLogoImage;
-
-    /** Inner main logo image */
-    @FXML
-    private ImageView innerLogoImage;
+    private ImageView outerLogoImage, innerLogoImage;
 
     /** Text field for username input */
     @FXML
@@ -67,7 +55,6 @@ public class LoginPageController {
     /**
      * Handles the Register button click event.
      * Navigates the user to the sign-up page.
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public void goToSignupPage() throws IOException {
@@ -76,7 +63,6 @@ public class LoginPageController {
 
     /**
      * Handles the Login button click event and perform a login process.
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public void handleLogin() throws IOException {
@@ -105,6 +91,7 @@ public class LoginPageController {
 
     /**
      * Allow user to recover password via receive an OTP from email.
+     * @throws IOException if the FXML file cannot be found or loaded
      */
     public void forgetPassword() throws IOException{
         FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/forgetpassword.fxml"));
@@ -114,5 +101,9 @@ public class LoginPageController {
         popup.setScene(popupScene);
         popup.initModality(Modality.APPLICATION_MODAL);
         popup.show();
+
+        // Allow popup to close via method
+        ForgetPasswordController forgetPasswordController = loader.getController();
+        forgetPasswordController.setStage(popup);
     }
 }
