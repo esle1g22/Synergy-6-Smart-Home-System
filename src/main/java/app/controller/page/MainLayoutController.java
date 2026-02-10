@@ -3,6 +3,7 @@ package app.controller.page;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.animation.FadeTransition;
@@ -32,7 +33,7 @@ public class MainLayoutController {
 
     /** Navigation bar displayed at the bottom or side */
     @FXML
-    private HBox navigationBar;
+    private AnchorPane navigationBar;
 
     /**
      * Initializes the main layout by loading the welcomepage page.
