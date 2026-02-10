@@ -3,8 +3,11 @@ module app {
     requires javafx.fxml;
     requires java.sql;
     requires java.desktop;
+    requires jdk.compiler;
+    requires java.mail;
 
     exports app;
+    exports app.model;
 
     opens app to javafx.graphics;
     opens app.controller.page to javafx.fxml;
@@ -12,4 +15,5 @@ module app {
     opens app.core to javafx.fxml;
     opens app.model to javafx.fxml;
     opens app.util to javafx.fxml;
+    opens app.database to javafx.fxml;
 }

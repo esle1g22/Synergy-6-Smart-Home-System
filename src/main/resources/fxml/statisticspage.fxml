@@ -26,16 +26,6 @@
 
             <children>
 
-                <VBox prefHeight="64.0" prefWidth="350.0" style="-fx-background-color: #894e00;"/>
-
-                <!-- Top icons -->
-                <ImageView fx:id="backgroundImage4" fitHeight="30" fitWidth="40" layoutX="7" layoutY="17"/>
-
-                <ImageView fx:id="backgroundImage6" fitHeight="29" fitWidth="40" layoutX="286" layoutY="19"/>
-
-                <ImageView fx:id="backgroundImage3" fitHeight="100" fitWidth="100" layoutX="56" layoutY="-12"/>
-
-                <ImageView fx:id="backgroundImage5" fitHeight="29" fitWidth="29" layoutX="246" layoutY="17"/>
 
                 <!-- Main image -->
                 <ImageView fx:id="backgroundImage7" fitHeight="145" fitWidth="160" layoutX="14" layoutY="75"/>
@@ -172,11 +162,6 @@
                         <NumberAxis/>
                     </yAxis>
                 </BarChart>
-
-                <!-- Bottom buttons -->
-                <Button style="-fx-background-color: #894e00;" layoutX="31" layoutY="612" text="Statistics" textFill="#f8f8f8"/>
-                <Button style="-fx-background-color: #894e00;" layoutX="142" layoutY="612" text="Control" textFill="#f8f8f8"/>
-                <Button style="-fx-background-color: #894e00;" layoutX="252" layoutY="612" text="Solar" textFill="#f8f8f8"/>
 
                 <Label layoutX="51" layoutY="580" text="Show By:"/>
 

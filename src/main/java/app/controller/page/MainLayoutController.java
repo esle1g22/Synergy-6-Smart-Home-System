@@ -3,6 +3,7 @@ package app.controller.page;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.animation.FadeTransition;
@@ -12,7 +13,10 @@ import java.io.IOException;
 
 /**
  * Controller for the main application layout.
- * Manages page navigation and visibility of the top and navigation bars.
+ * This class handles:
+ * - Initialize the content into welcome page
+ * - Change content only but not changing top and navigation bar
+ * - Set the transparency of the top and navigation bar
  */
 public class MainLayoutController {
 
@@ -31,7 +35,6 @@ public class MainLayoutController {
     @FXML
     private HBox navigationBar;
 
-
     /**
      * Initializes the main layout by loading the welcomepage page.
      * No transition effects & No top and navigation bar.
@@ -43,15 +46,14 @@ public class MainLayoutController {
 
         // Invisible top and navigation bar initially
         topBar.setOpacity(0);
-        topBar.setMouseTransparent(false);
+        topBar.setMouseTransparent(true);
         navigationBar.setOpacity(0);
-        navigationBar.setMouseTransparent(false);
+        navigationBar.setMouseTransparent(true);
 
         // Keep clear of the content initially
         contentPane.getChildren().clear();
         contentPane.getChildren().add(pageNode);
     }
-
 
     /**
      * Replaces the current page with a new page using a fade-in transition.
@@ -82,7 +84,6 @@ public class MainLayoutController {
         }
     }
 
-
     /**
      * Shows or hides the top and navigation bars with fade transitions.
      *
@@ -105,8 +106,8 @@ public class MainLayoutController {
             ft2.play();
 
             // Enable interaction when visible
-            topBar.setMouseTransparent(true);
-            navigationBar.setMouseTransparent(true);
+            topBar.setMouseTransparent(false);
+            navigationBar.setMouseTransparent(false);
 
         } else {
             // Make contents invisible
@@ -118,8 +119,8 @@ public class MainLayoutController {
             ft2.play();
 
             // Disable interaction when hidden
-            topBar.setMouseTransparent(false);
-            navigationBar.setMouseTransparent(false);
+            topBar.setMouseTransparent(true);
+            navigationBar.setMouseTransparent(true);
         }
     }
 }
