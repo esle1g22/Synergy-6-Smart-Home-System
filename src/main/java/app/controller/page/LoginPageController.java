@@ -73,7 +73,7 @@ public class LoginPageController {
         String password = passwordInput.getText();
 
         // Stop if empty input
-        if (username == null || password == null) {
+        if (username.isEmpty() || password.isEmpty()) {
             ErrorPopup.showLoginBlankError();
             return;
         }

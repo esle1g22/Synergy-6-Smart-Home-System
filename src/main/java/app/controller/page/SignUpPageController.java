@@ -74,7 +74,7 @@ public class SignUpPageController {
         String email = emailInput.getText();
 
         // Check empty input
-        if (username == null || password == null || confirmPassword == null || email == null) {
+        if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || email.isEmpty()) {
             ErrorPopup.showSignupBlankError();
             return;
         }
@@ -85,7 +85,7 @@ public class SignUpPageController {
             confirmPasswordInput.clear();
             return;
         }
-
+        /**
         // Attempt to log in, fail will return null
         User user = UserDatabase.register(username, email, password);
         if (user != null) {
@@ -96,6 +96,7 @@ public class SignUpPageController {
             passwordInput.clear();
             usernameInput.clear();
         }
+         */
     }
 
     /**
