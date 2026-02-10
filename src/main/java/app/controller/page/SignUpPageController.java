@@ -23,29 +23,17 @@ import java.util.Objects;
  */
 public class SignUpPageController {
 
-    /** Outer decorative logo image */
+    /** Outer decorative and inner logo image */
     @FXML
-    private ImageView outerLogoImage;
+    private ImageView outerLogoImage, innerLogoImage;
 
-    /** Inner main logo image */
+    /** Text field for username and email input */
     @FXML
-    private ImageView innerLogoImage;
+    private TextField usernameInput, emailInput;
 
-    /** Text field for username input */
+    /** Password field for password input and its confirmation */
     @FXML
-    private TextField usernameInput;
-
-    /** Password field for password input */
-    @FXML
-    private PasswordField passwordInput;
-
-    /** Text field for password confirmation */
-    @FXML
-    private PasswordField confirmPasswordInput;
-
-    /** Text field for email input */
-    @FXML
-    private TextField emailInput;
+    private PasswordField passwordInput, confirmPasswordInput;
 
     /**
      * Called automatically by JavaFX after the FXML is loaded.
@@ -62,7 +50,6 @@ public class SignUpPageController {
 
     /**
      * Handles the sign-up button click event and perform a sign-up process.
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public void handleSignUp() throws IOException {
@@ -100,7 +87,6 @@ public class SignUpPageController {
 
     /**
      * Navigates the user to the sign-up page.
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public void goToLoginPage() throws IOException {

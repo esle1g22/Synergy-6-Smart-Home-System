@@ -24,7 +24,6 @@ public class Navigator {
     /**
      * Initializes the navigator by loading the main layout FXML.
      * Setting up the primary stage.
-     *
      * @param primaryStage the primary stage provided by JavaFX
      * @throws IOException if the FXML file cannot be found or loaded
      */
@@ -45,7 +44,6 @@ public class Navigator {
 
     /**
      * Switches the displayed page via the main layout controller.
-     *
      * @param page the name of the FXML page to load (without extension)
      * @param includeTopBottomBar whether the top and navigation bars should be visible
      * @throws IOException if the FXML file cannot be found or loaded
