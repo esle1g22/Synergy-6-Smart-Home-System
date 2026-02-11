@@ -10,14 +10,13 @@
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
 
-
 <AnchorPane prefHeight="700.0" prefWidth="350.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.controller.page.WelcomePageController">
    <children>
       <Accordion />
       <Accordion />
       <Pane layoutX="-1.0" prefHeight="700.0" prefWidth="350.0">
          <children>
-            <ImageView fitHeight="700.0" fitWidth="350.0" opacity="0.39" pickOnBounds="true" fx:id="backgroundImage">
+            <ImageView fx:id="backgroundImage" fitHeight="700.0" fitWidth="350.0" opacity="0.39" pickOnBounds="true">
                <effect>
                   <DropShadow blurType="GAUSSIAN">
                      <color>
@@ -46,7 +45,7 @@
                   <Font name="Arial Black" size="15.0" />
                </font>
             </Label>
-            <Button layoutX="40.0" layoutY="567.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="268.0" text="Get Started" textAlignment="CENTER" style="-fx-background-color: #ffed90;" onAction="#switchLoginPage">
+            <Button layoutX="40.0" layoutY="567.0" mnemonicParsing="false" onAction="#switchLoginPage" prefHeight="25.0" prefWidth="268.0" style="-fx-background-color: #ffed90;" text="Get Started" textAlignment="CENTER">
                <font>
                   <Font name="Times New Roman" size="16.0" />
                </font>
@@ -56,4 +55,3 @@
       <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
    </children>
 </AnchorPane>
-

@@ -75,7 +75,7 @@ public class MainLayoutController {
         // Check state of include top and navigation bar
         if (includeTopBottomBar != this.includeTopBottomBar) {
             this.includeTopBottomBar = includeTopBottomBar;
-            topBottomBarRefresh(this.includeTopBottomBar);
+            topBottomBarRefresh(includeTopBottomBar);
         }
     }
 
