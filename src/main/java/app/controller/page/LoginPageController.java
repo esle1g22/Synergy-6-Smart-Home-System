@@ -96,7 +96,7 @@ public class LoginPageController {
     public void forgetPassword() throws IOException{
         FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/forgetpassword.fxml"));
         Stage popup = new Stage();
-        popup.setTitle("Popup Window");
+        popup.setTitle("Verification");
         Scene popupScene = new Scene(loader.load());
         popup.setScene(popupScene);
         popup.initModality(Modality.APPLICATION_MODAL);
