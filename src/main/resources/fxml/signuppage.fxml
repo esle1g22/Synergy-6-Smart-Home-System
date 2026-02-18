@@ -23,7 +23,7 @@
           AnchorPane.rightAnchor="20">
 
         <!-- Logo Section -->
-        <StackPane alignment="CENTER">
+        <StackPane>
             <ImageView fx:id="outerLogoImage"
                        fitHeight="250"
                        opacity="0.70"
@@ -61,24 +61,28 @@
             <VBox spacing="2" alignment="CENTER_LEFT">
                 <Label text="Password"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
-                <PasswordField fx:id="passwordInput" />
+                <PasswordField fx:id="passwordField" />
+                <TextField fx:id="passwordTextField"
+                           visible="false"
+                           managed="false"/>
             </VBox>
 
             <!-- Confirm Password -->
             <VBox spacing="3" alignment="CENTER_LEFT">
                 <Label text="Confirm Password"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
-                <PasswordField fx:id="confirmPasswordInput" />
+                <PasswordField fx:id="confirmPasswordField" />
+                <TextField fx:id="confirmPasswordTextField"
+                           visible="false"
+                           managed="false"/>
 
-                <CheckBox fx:id="showConfirmPasswordCheckBox"
+                <CheckBox fx:id="showPasswordCheckBox"
                           text="Show password"
                           style="-fx-font-size: 10px;" />
 
-                <Label fx:id="confirmPasswordError"
-                       text=""
+                <Label fx:id="errorLabel"
                        textFill="red"
-                       style="-fx-font-size: 10px;"
-                       visible="false"/>
+                       style="-fx-font-size: 10px;"/>
             </VBox>
 
             <!-- Button -->

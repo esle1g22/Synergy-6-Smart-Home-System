@@ -49,26 +49,30 @@
                         <VBox spacing="5" alignment="CENTER_LEFT">
                                 <Label text="Username"
                                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
-                                <TextField fx:id="usernameInput" />
+                                <TextField fx:id="usernameField" />
                         </VBox>
 
                         <VBox spacing="5" alignment="CENTER_LEFT">
                                 <Label text="Password"
                                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
-                                <PasswordField fx:id="passwordInput" />
+                                <PasswordField fx:id="passwordField" />
+                                <TextField fx:id="passwordTextField"
+                                           visible="false"
+                                           managed="false"/>
 
-                                <Label fx:id="passwordErrorLabel"
-                                       text=""
+                                <Label fx:id="errorLabel"
                                        textFill="red"
-                                       style="-fx-font-size: 8px;"
-                                       visible="false" />
+                                       style="-fx-font-size: 8px;" />
+
                         </VBox>
 
                         <HBox spacing="10" alignment="CENTER_LEFT">
                                 <CheckBox text="show password"
-                                          style="-fx-font-size: 10px;" />
+                                          style="-fx-font-size: 10px;"
+                                          fx:id="showPasswordCheckBox" />
                                 <CheckBox text="remember me"
-                                          style="-fx-font-size: 10px;" />
+                                          style="-fx-font-size: 10px;"
+                                          fx:id="rememberCheckBox" />
                         </HBox>
 
                         <Label text="(forget password)"
