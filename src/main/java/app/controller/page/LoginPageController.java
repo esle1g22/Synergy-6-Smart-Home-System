@@ -34,25 +34,17 @@ public class LoginPageController {
     @FXML
     private ImageView outerLogoImage, innerLogoImage;
 
-    /** Text field for username input */
+    /** Text field for username input & shown password */
     @FXML
-    private TextField usernameField;
+    private TextField usernameField, passwordTextField;
 
     /** Password field for password input */
     @FXML
     private PasswordField passwordField;
 
-    /** Text field to show password */
+    /** Checkbox for show password & remember login details */
     @FXML
-    private TextField passwordTextField;
-
-    /** Checkbox for show password */
-    @FXML
-    private CheckBox showPasswordCheckBox;
-
-    /** Checkbox for remember login details */
-    @FXML
-    private CheckBox rememberCheckBox;
+    private CheckBox showPasswordCheckBox, rememberCheckBox;
 
     /** Label for showing error */
     @FXML
