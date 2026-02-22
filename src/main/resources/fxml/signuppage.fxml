@@ -76,9 +76,14 @@
                            visible="false"
                            managed="false"/>
 
-                <CheckBox fx:id="showPasswordCheckBox"
-                          text="Show password"
-                          style="-fx-font-size: 10px;" />
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <CheckBox text="show password"
+                              style="-fx-font-size: 10px;"
+                              fx:id="showPasswordCheckBox" />
+                    <CheckBox text="remember me"
+                              style="-fx-font-size: 10px;"
+                              fx:id="rememberCheckBox" />
+                </HBox>
 
                 <Label fx:id="errorLabel"
                        textFill="red"
