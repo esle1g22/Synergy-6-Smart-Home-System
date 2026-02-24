@@ -44,7 +44,7 @@ public class RememberUser {
             if (lines.size() >= 2) {
                 return new String[]{lines.get(0), lines.get(1)};
             }
-        } catch (Exception _) {}
+        } catch (Exception e) {}
         return null;
     }
 
