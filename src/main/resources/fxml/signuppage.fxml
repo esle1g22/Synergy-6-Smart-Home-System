@@ -34,7 +34,7 @@
         </StackPane>
 
         <!-- Sign Up Card -->
-        <VBox spacing="8"
+        <VBox spacing="2"
               alignment="TOP_CENTER"
               style="-fx-background-color: #f7e897; -fx-padding: 25; -fx-background-radius: 10;"
               maxWidth="300">
@@ -44,21 +44,28 @@
                    style="-fx-font-family: 'Broadway'; -fx-font-size: 14px;" />
 
             <!-- Username -->
-            <VBox spacing="2" alignment="CENTER_LEFT">
+            <VBox spacing="1" alignment="CENTER_LEFT">
                 <Label text="Username"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
                 <TextField fx:id="usernameInput" />
             </VBox>
 
             <!-- Email -->
-            <VBox spacing="2" alignment="CENTER_LEFT">
+            <VBox spacing="1" alignment="CENTER_LEFT">
                 <Label text="Email"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
                 <TextField fx:id="emailInput" />
             </VBox>
 
+            <!-- Phone -->
+            <VBox spacing="1" alignment="CENTER_LEFT">
+                <Label text="Phone"
+                       style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
+                <TextField fx:id="phoneInput" />
+            </VBox>
+
             <!-- Password -->
-            <VBox spacing="2" alignment="CENTER_LEFT">
+            <VBox spacing="1" alignment="CENTER_LEFT">
                 <Label text="Password"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
                 <PasswordField fx:id="passwordField" />
@@ -68,7 +75,7 @@
             </VBox>
 
             <!-- Confirm Password -->
-            <VBox spacing="3" alignment="CENTER_LEFT">
+            <VBox spacing="1" alignment="CENTER_LEFT">
                 <Label text="Confirm Password"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
                 <PasswordField fx:id="confirmPasswordField" />
@@ -76,7 +83,7 @@
                            visible="false"
                            managed="false"/>
 
-                <HBox spacing="10" alignment="CENTER_LEFT">
+                <HBox spacing="5" alignment="CENTER_LEFT">
                     <CheckBox text="show password"
                               style="-fx-font-size: 10px;"
                               fx:id="showPasswordCheckBox" />
@@ -98,7 +105,7 @@
         </VBox>
 
         <!-- Login Link -->
-        <HBox spacing="5" alignment="CENTER">
+        <HBox spacing="3" alignment="CENTER">
             <Label text="Already a member?" />
             <Label text="Log in"
                    underline="true"
