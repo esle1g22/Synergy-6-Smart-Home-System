@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="70.0" prefWidth="140.0"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.component.ApplianceCardController"
+            style="-fx-background-color: #f7e897; -fx-background-radius: 10;">
+
+    <children>
+
+        <!-- Placeholder appliance image -->
+        <ImageView fx:id="applianceIcon"
+                   layoutX="10" layoutY="10"
+                   fitWidth="22" fitHeight="22"
+                   preserveRatio="true" />
+
+        <!-- Appliance name -->
+        <Label fx:id="nameLabel" layoutX="40" layoutY="10" text="Appliance Name">
+            <font><Font name="System Bold" size="9"/></font>
+        </Label>
+
+        <!-- Location -->
+        <Label fx:id="locationLabel" layoutX="40" layoutY="24" text="Master Bedroom"
+               style="-fx-font-size: 7px; -fx-text-fill: #6b6b6b;"/>
+
+        <!-- Toggle switch -->
+        <ToggleButton fx:id="switchToggle"
+                      layoutX="104" layoutY="12"
+                      prefWidth="42" prefHeight="22"
+                      text="OFF"
+                      styleClass="toggle-switch"
+                      onAction="#onToggle"/>
+
+        <!-- Power -->
+        <Label fx:id="powerLabel" layoutX="10" layoutY="44"
+               text="Power Consuming: 1500 W (Working)"
+               style="-fx-font-size: 7px; -fx-text-fill: #5a5a5a;"/>
+
+    </children>
+</AnchorPane>
