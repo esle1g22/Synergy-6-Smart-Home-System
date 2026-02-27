@@ -22,8 +22,7 @@ public class ForgetPasswordController {
     public Stage stage;
 
     /** Local save details to double confirm */
-    public String emailKeyIn;
-    public String currentOTP;
+    public String emailKeyIn, currentOTP;
 
     /** Email, OTP input text field */
     @FXML

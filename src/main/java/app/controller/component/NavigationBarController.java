@@ -2,19 +2,18 @@ package app.controller.component;
 
 import app.controller.page.SettingPageController;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.Cursor;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 
-
+/**
+ * Navigation bar always stays bottom
+ * This class handles:
+ * - Page switching for three main function page
+ */
 public class NavigationBarController {
 
-    private SettingPageController settingController;
-    private AnchorPane settingsPane;
-
+    /** Three pages buttons */
     @FXML
     private Button btnStatistics, btnControl, btnSolar;
 

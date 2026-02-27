@@ -4,6 +4,7 @@ import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
 import app.model.User;
+import app.util.RememberUser;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -32,13 +33,13 @@ public class SignUpPageController {
     @FXML
     private TextField usernameInput, emailInput, passwordTextField, confirmPasswordTextField;
 
-    /** Password field for password input and its confirmation */
+    /** Password field for password input & password confirmation */
     @FXML
     private PasswordField passwordField, confirmPasswordField;
 
-    /** Checkbox for show password */
+    /** Checkbox for show password & remember login function*/
     @FXML
-    private CheckBox showPasswordCheckBox;
+    private CheckBox showPasswordCheckBox, rememberCheckBox;
     
     /** Label for showing error */
     @FXML
@@ -50,10 +51,12 @@ public class SignUpPageController {
      */
     @FXML
     public void initialize() {
-        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/wave.png")).toExternalForm());
+
+        // Application logo image initialize
+        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/outerLogo.png")).toExternalForm());
         outerLogoImage.setImage(outerLogo);
 
-        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/logo.png")).toExternalForm());
+        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/innerLogo.png")).toExternalForm());
         innerLogoImage.setImage(innerLogo);
 
         // Binding checkbox to show password field
@@ -112,6 +115,10 @@ public class SignUpPageController {
         // Attempt to log in, fail will return null
         User user = UserDatabase.register(username, email, password);
         if (user != null) {
+            // Check does user require to remember login
+            if (rememberCheckBox.isSelected()) {
+                RememberUser.saveRememberedUser(username, password);
+            }
             Session.setCurrentUser(user);
             Navigator.goTo("statisticspage", true);
         } else {
