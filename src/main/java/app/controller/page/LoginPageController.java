@@ -58,9 +58,9 @@ public class LoginPageController {
     public void initialize() {
 
         // Logo image initialize
-        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/wave.png")).toExternalForm());
+        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/outerLogo.png")).toExternalForm());
         outerLogoImage.setImage(outerLogo);
-        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/logo.png")).toExternalForm());
+        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/innerLogo.png")).toExternalForm());
         innerLogoImage.setImage(innerLogo);
 
         // Binding checkbox to show password field
