@@ -6,11 +6,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 
 public class StatisticsPageController {
-
-    @FXML
-    private AnchorPane mainPane;
-
-
     @FXML
     public void initialize() {
 

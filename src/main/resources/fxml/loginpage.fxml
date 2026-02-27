@@ -13,81 +13,91 @@
 <?import javafx.scene.layout.StackPane?>
 
 
-<AnchorPane prefHeight="700.0" prefWidth="350.0" style="-fx-background-color: #ffed90;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.controller.page.LoginPageController">
-    <children>
-        <Pane layoutY="-2.0" prefHeight="700.0" prefWidth="360.0">
-            <children>
-                <StackPane layoutX="-13.0" layoutY="29.0">
+<?import javafx.scene.layout.VBox?>
+<AnchorPane prefHeight="700.0" prefWidth="350.0"
+            style="-fx-background-color: #ffed90;"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.page.LoginPageController">
 
-                    <ImageView fx:id="outerLogoImage"
-                               fitHeight="363.0"
-                               fitWidth="373.0"
-                               opacity="0.70"
-                               preserveRatio="true" />
+        <VBox alignment="TOP_CENTER" spacing="20"
+              AnchorPane.topAnchor="40"
+              AnchorPane.leftAnchor="20"
+              AnchorPane.rightAnchor="20">
 
-                    <ImageView fx:id="innerLogoImage"
-                               fitHeight="252.0"
-                               fitWidth="254.0"
-                               preserveRatio="true" />
-
+                <!-- Logo Section -->
+                <StackPane alignment="CENTER">
+                        <ImageView fx:id="outerLogoImage"
+                                   fitHeight="300.0"
+                                   opacity="0.70"
+                                   preserveRatio="true" />
+                        <ImageView fx:id="innerLogoImage"
+                                   fitHeight="200.0"
+                                   preserveRatio="true" />
                 </StackPane>
 
-                <Pane layoutX="26.0" layoutY="359.0" style="-fx-background-color: #f7e897;" prefHeight="264.0" prefWidth="298.0">
-                    <children>
-                        <Label layoutX="85.0" layoutY="14.0" prefHeight="23.0" prefWidth="128.0" text="Welcome Back!!" textAlignment="CENTER" underline="true">
-                            <font>
-                                <Font name="Broadway" size="15.0" />
-                            </font>
-                        </Label>
-                        <Label layoutX="17.0" layoutY="47.0" prefHeight="17.0" prefWidth="90.0" text="Username">
-                            <font>
-                                <Font name="Berlin Sans FB Demi Bold" size="14.0" />
-                            </font>
-                        </Label>
-                        <TextField layoutX="17.0" layoutY="64.0" prefHeight="26.0" prefWidth="245.0" fx:id="usernameInput"/>
-                        <Label layoutX="17.0" layoutY="99.0" prefHeight="17.0" prefWidth="90.0" text="Password">
-                            <font>
-                                <Font name="Berlin Sans FB Demi Bold" size="14.0" />
-                            </font>
-                        </Label>
-                        <PasswordField layoutX="17.0" layoutY="116.0" prefHeight="26.0" prefWidth="245.0" fx:id="passwordInput"/>
-                        <Label layoutX="195.0" layoutY="148.0" prefHeight="18.0" prefWidth="80.0" text="(forget password)" underline="true" onMouseClicked="#forgetPassword">
-                            <font>
-                                <Font size="8.0" />
-                            </font>
-                        </Label>
-                        <CheckBox allowIndeterminate="true" layoutX="14.0" layoutY="151.0" mnemonicParsing="false" prefHeight="18.0" prefWidth="90.0" text="show password">
-                            <font>
-                                <Font size="8.0" />
-                            </font>
-                        </CheckBox>
-                        <CheckBox allowIndeterminate="true" layoutX="14.0" layoutY="178.0" mnemonicParsing="false" prefHeight="18.0" prefWidth="90.0" text="remember me">
-                            <font>
-                                <Font size="8.0" />
-                            </font>
-                        </CheckBox>
-                        <Button layoutX="76.0" layoutY="210.0" style="-fx-background-color: #cca881;" mnemonicParsing="false" prefHeight="10.0" prefWidth="146.0" text="Log In" onAction="#handleLogin">
-                            <font>
-                                <Font name="Arial Black" size="18.0" />
-                            </font>
-                        </Button>
-                    </children>
-                </Pane>
-                <HBox layoutX="65.0" layoutY="633.0" spacing="5">
-                    <Label text="Don't have an account?">
-                        <font>
-                            <Font name="Bodoni MT" size="12.0" />
-                        </font>
-                    </Label>
+                <!-- Login Card -->
+                <VBox spacing="10"
+                      alignment="TOP_CENTER"
+                      style="-fx-background-color: #f7e897; -fx-padding: 25; -fx-background-radius: 10;"
+                      maxWidth="300">
 
-                    <Label text="Register here" textFill="#6aa8ff" underline="true" style="-fx-cursor: hand;" onMouseClicked="#goToSignupPage">
-                        <font>
-                            <Font name="Bodoni MT" size="12.0" />
-                        </font>
-                    </Label>
+                        <Label text="Welcome Back!!"
+                               underline="true"
+                               style="-fx-font-family: 'Broadway'; -fx-font-size: 15px;" />
+
+                        <VBox spacing="5" alignment="CENTER_LEFT">
+                                <Label text="Username"
+                                       style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
+                                <TextField fx:id="usernameField" />
+                        </VBox>
+
+                        <VBox spacing="5" alignment="CENTER_LEFT">
+                                <Label text="Password"
+                                       style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
+                                <PasswordField fx:id="passwordField" />
+                                <TextField fx:id="passwordTextField"
+                                           visible="false"
+                                           managed="false"/>
+
+                                <Label fx:id="errorLabel"
+                                       textFill="red"
+                                       style="-fx-font-size: 8px;" />
+
+                        </VBox>
+
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                                <CheckBox text="show password"
+                                          style="-fx-font-size: 10px;"
+                                          fx:id="showPasswordCheckBox" />
+                                <CheckBox text="remember me"
+                                          style="-fx-font-size: 10px;"
+                                          fx:id="rememberCheckBox" />
+                        </HBox>
+
+                        <Label text="(forget password)"
+                               underline="true"
+                               onMouseClicked="#forgetPassword"
+                               style="-fx-font-size: 8px; -fx-cursor: hand;"
+                               alignment="CENTER_RIGHT"
+                               maxWidth="Infinity" />
+
+                        <Button text="Log In"
+                                onAction="#handleLogin"
+                                maxWidth="Infinity"
+                                style="-fx-background-color: #cca881; -fx-font-family: 'Arial Black'; -fx-font-size: 18px;" />
+                </VBox>
+
+                <!-- Register Section -->
+                <HBox spacing="5" alignment="CENTER">
+                        <Label text="Don't have an account?"
+                               style="-fx-font-family: 'Bodoni MT'; -fx-font-size: 12px;" />
+                        <Label text="Register here"
+                               textFill="#6aa8ff"
+                               underline="true"
+                               onMouseClicked="#goToSignupPage"
+                               style="-fx-cursor: hand; -fx-font-family: 'Bodoni MT'; -fx-font-size: 12px;" />
                 </HBox>
 
-            </children>
-        </Pane>
-    </children>
+        </VBox>
 </AnchorPane>

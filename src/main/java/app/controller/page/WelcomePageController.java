@@ -1,6 +1,10 @@
 package app.controller.page;
 
 import app.core.Navigator;
+import app.core.Session;
+import app.database.UserDatabase;
+import app.model.User;
+import app.util.RememberUser;
 import javafx.fxml.FXML;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -25,16 +29,26 @@ public class WelcomePageController {
      */
     @FXML
     public void initialize() {
-        Image image = new Image(Objects.requireNonNull(getClass().getResource("/images/p1.jpg")).toExternalForm());
+        Image image = new Image(Objects.requireNonNull(getClass().getResource("/images/welcomeBackground.jpg")).toExternalForm());
         backgroundImage.setImage(image);
     }
 
     /**
      * Handle the button to proceed to login page
+     * Attempt to find any remembered user details saved, if yes then directly login
      * @throws IOException if the FXML file cannot be loaded
      */
-    @FXML
     public void switchLoginPage() throws IOException {
-        Navigator.goTo("loginpage", false);
+        // Retrieve remembered user login details
+        String[] savedUserDetails = RememberUser.getRememberedUser();
+        if (savedUserDetails != null) {
+            User user = UserDatabase.login(savedUserDetails[0], savedUserDetails[1]);
+            if (user != null) {
+                Session.setCurrentUser(user);
+                Navigator.goTo("statisticspage", true);
+            }
+        } else {
+            Navigator.goTo("loginpage", false);
+        }
     }
 }

@@ -36,6 +36,7 @@ public class MainLayoutController {
      * @throws IOException if the FXML file cannot be found or loaded
      */
     public void init() throws IOException {
+
         // Fetching resource from the welcomepage fxml file
         FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/welcomepage.fxml"));
         Node pageNode = loader.load();
@@ -75,7 +76,7 @@ public class MainLayoutController {
         // Check state of include top and navigation bar
         if (includeTopBottomBar != this.includeTopBottomBar) {
             this.includeTopBottomBar = includeTopBottomBar;
-            topBottomBarRefresh(this.includeTopBottomBar);
+            topBottomBarRefresh(includeTopBottomBar);
         }
     }
 

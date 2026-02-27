@@ -3,20 +3,19 @@ package app.controller.component;
 import javafx.fxml.FXML;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 
 import java.util.Objects;
 
 public class TopBarController {
 
     @FXML
-    private ImageView backgroundImage3, backgroundImage4, backgroundImage5, backgroundImage6;
+    private ImageView settingImage, logoImage, notificationImage, searchImage;
     @FXML
     private void initialize() {
-        backgroundImage3.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/horizontal.png")).toExternalForm()));
-        backgroundImage4.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/icon1.png")).toExternalForm()));
-        backgroundImage5.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/icon2.png")).toExternalForm()));
-        backgroundImage6.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/icon3.png")).toExternalForm()));
+        settingImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/settingIcon.png")).toExternalForm()));
+        logoImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/horizontalLogo.png")).toExternalForm()));
+        notificationImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/notificationIcon.png")).toExternalForm()));
+        searchImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/searchIcon.png")).toExternalForm()));
     }
 }
 
