@@ -56,7 +56,6 @@ public class ForgetPasswordController {
         String randomOTP = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
         currentOTP = randomOTP;
         emailKeyIn = emailField.getText();
-        System.out.println(randomOTP);
 
         // Email sending
         try {
