@@ -14,9 +14,18 @@ public class Session {
 
     /**
      * Current user setter method
+     *
+     * @param user user class needed to set
      */
     public static void setCurrentUser(User user) {
         currentUser = user;
+    }
+
+    /**
+     * Current session removal function
+     */
+    public static void removeCurrentUser() {
+        currentUser = null;
     }
 
 }

@@ -27,7 +27,7 @@
             </VBox>
 
             <VBox spacing="10" layoutY="20">
-                <Label text="Log Out" textFill="RED"/>
+                <Label text="Log Out" textFill="RED" onMouseClicked="#logOut"/>
                 <Label text="Delete Account" textFill="RED"/>
             </VBox>
     </VBox>

@@ -1,10 +1,13 @@
 package app.controller.component;
 
 import app.controller.page.SettingPageController;
+import app.core.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.Cursor;
 import javafx.scene.layout.AnchorPane;
+
+import java.io.IOException;
 
 /**
  * Navigation bar always stays bottom
@@ -48,6 +51,12 @@ public class NavigationBarController {
         });
     }
 
+
+    public void goToStatisticPage() throws IOException {
+        Navigator.goTo("statisticpage", true);
+    }
+
+
     public void setActive(String page) {
         // default style (light brown)
         String normal = "-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;";
@@ -64,25 +73,5 @@ public class NavigationBarController {
             case "solarpage" -> btnSolar.setStyle(active);
             default -> { /* do nothing */ }
         }
-    }
-
-//    @FXML
-//    public void initialize() {
-//        btnStatistics.setCursor(Cursor.HAND);
-//        btnControl.setCursor(Cursor.HAND);
-//        btnSolar.setCursor(Cursor.HAND);
-//
-//        // Bottom button clicks
-//        btnStatistics.setOnAction(event -> System.out.println("Statistics clicked"));
-//        btnControl.setOnAction(event -> System.out.println("Control clicked"));
-//        btnSolar.setOnAction(event -> System.out.println("Solar clicked"));
-//    }
-
-    public AnchorPane getSettingsPane() {
-        return settingsPane;
-    }
-
-    public SettingPageController getSettingController() {
-        return settingController;
     }
 }

@@ -123,8 +123,6 @@ public class SignUpPageController {
             Navigator.goTo("statisticspage", true);
         } else {
             errorLabel.setText("Username or email exists.");
-            passwordField.clear();
-            usernameInput.clear();
         }
     }
 
