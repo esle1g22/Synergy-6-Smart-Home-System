@@ -4,6 +4,7 @@ import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
 import app.model.User;
+import app.util.Formatter;
 import app.util.RememberUser;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
@@ -31,7 +32,7 @@ public class SignUpPageController {
 
     /** Text field for username and email input */
     @FXML
-    private TextField usernameInput, emailInput, passwordTextField, confirmPasswordTextField;
+    private TextField usernameField, emailField, otpField, passwordTextField, confirmPasswordTextField;
 
     /** Password field for password input & password confirmation */
     @FXML
@@ -55,7 +56,6 @@ public class SignUpPageController {
         // Application logo image initialize
         Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/outerLogo.png")).toExternalForm());
         outerLogoImage.setImage(outerLogo);
-
         Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/innerLogo.png")).toExternalForm());
         innerLogoImage.setImage(innerLogo);
 
@@ -85,6 +85,24 @@ public class SignUpPageController {
                 confirmPasswordField.setManaged(true);
             }
         });
+
+        // Input formatting - No space
+        usernameField.setTextFormatter(Formatter.noSpaceFormatter());
+        emailField.setTextFormatter(Formatter.noSpaceFormatter());
+        otpField.setTextFormatter(Formatter.noSpaceFormatter());
+        passwordField.setTextFormatter(Formatter.noSpaceFormatter());
+        passwordTextField.setTextFormatter(Formatter.noSpaceFormatter());
+        confirmPasswordField.setTextFormatter(Formatter.noSpaceFormatter());
+        confirmPasswordTextField.setTextFormatter(Formatter.noSpaceFormatter());
+
+        // Input formatting - Maximum length
+        Formatter.limitWords(usernameField, 30);
+        Formatter.limitWords(emailField, 30);
+        Formatter.limitWords(otpField, 6);
+        Formatter.limitWords(passwordField, 30);
+        Formatter.limitWords(passwordTextField, 30);
+        Formatter.limitWords(confirmPasswordField, 30);
+        Formatter.limitWords(confirmPasswordTextField, 30);
     }
 
     /**
@@ -94,10 +112,10 @@ public class SignUpPageController {
     public void handleSignUp() throws IOException {
 
         // Retrieve user input from the fields
-        String username = usernameInput.getText();
+        String username = usernameField.getText();
         String password = passwordField.getText();
         String confirmPassword = confirmPasswordField.getText();
-        String email = emailInput.getText();
+        String email = emailField.getText();
 
         // Check empty input
         if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || email.isEmpty()) {

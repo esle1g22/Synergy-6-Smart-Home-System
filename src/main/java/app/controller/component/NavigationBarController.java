@@ -18,60 +18,40 @@ public class NavigationBarController {
 
     /** Three pages buttons */
     @FXML
-    private Button btnStatistics, btnControl, btnSolar;
+    private Button statisticsButton, controlButton, solarButton;
 
     @FXML
     public void initialize() {
-        btnStatistics.setCursor(Cursor.HAND);
-        btnControl.setCursor(Cursor.HAND);
-        btnSolar.setCursor(Cursor.HAND);
+        statisticsButton.setCursor(Cursor.HAND);
+        controlButton.setCursor(Cursor.HAND);
+        solarButton.setCursor(Cursor.HAND);
+        setActive(statisticsButton);
+    }
 
-        btnStatistics.setOnAction(event -> {
-            try {
-                app.core.Navigator.goTo("statisticspage", true);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
+    public void goToStatisticsPage() throws IOException {
+        Navigator.goTo("statisticspage", true);
+        setActive(statisticsButton);
+    }
 
-        btnControl.setOnAction(event -> {
-            try {
-                app.core.Navigator.goTo("controlpage", true);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
+    public void goToControlPage() throws IOException {
+        Navigator.goTo("controlpage", true);
+        setActive(controlButton);
+    }
 
-        btnSolar.setOnAction(event -> {
-            try {
-                app.core.Navigator.goTo("solarpage", true);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
+    public void goToSolarPage() throws IOException {
+        Navigator.goTo("solarpage", true);
+        setActive(solarButton);
     }
 
 
-    public void goToStatisticPage() throws IOException {
-        Navigator.goTo("statisticpage", true);
-    }
-
-
-    public void setActive(String page) {
-        // default style (light brown)
-        String normal = "-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;";
-        // active style (dark brown)
+    public void setActive(Button selectedButton) {
+        // Inactive = Light brown && Active = Dark brown
+        String inactive = "-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;";
         String active = "-fx-background-color: #894e00; -fx-font-size: 12px; -fx-background-radius: 12;";
 
-        btnStatistics.setStyle(normal);
-        btnControl.setStyle(normal);
-        btnSolar.setStyle(normal);
-
-        switch (page) {
-            case "statisticspage" -> btnStatistics.setStyle(active);
-            case "controlpage" -> btnControl.setStyle(active);
-            case "solarpage" -> btnSolar.setStyle(active);
-            default -> { /* do nothing */ }
-        }
+        statisticsButton.setStyle(inactive);
+        controlButton.setStyle(inactive);
+        solarButton.setStyle(inactive);
+        selectedButton.setStyle(active);
     }
 }

@@ -5,14 +5,12 @@ import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
 import app.model.User;
+import app.util.Formatter;
 import app.util.RememberUser;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.Modality;
@@ -80,6 +78,17 @@ public class LoginPageController {
                 passwordField.setManaged(true);
             }
         });
+
+        // Input formatting - No space
+        usernameField.setTextFormatter(Formatter.noSpaceFormatter());
+        passwordTextField.setTextFormatter(Formatter.noSpaceFormatter());
+        passwordField.setTextFormatter(Formatter.noSpaceFormatter());
+
+        // Input formatting - Maximum length
+        int maximumLength = 30;
+        Formatter.limitWords(usernameField, maximumLength);
+        Formatter.limitWords(passwordField, maximumLength);
+        Formatter.limitWords(passwordTextField, maximumLength);
     }
 
     /**
