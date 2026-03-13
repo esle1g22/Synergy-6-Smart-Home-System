@@ -11,6 +11,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.Region?>
 
 
 <?import javafx.scene.layout.VBox?>
@@ -23,7 +24,8 @@
         <VBox alignment="TOP_CENTER" spacing="20"
               AnchorPane.topAnchor="40"
               AnchorPane.leftAnchor="20"
-              AnchorPane.rightAnchor="20">
+              AnchorPane.rightAnchor="20"
+              style="-fx-padding: 20;">
 
                 <!-- Logo Section -->
                 <StackPane alignment="CENTER">
@@ -66,21 +68,29 @@
 
                         </VBox>
 
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                                <CheckBox text="show password"
-                                          style="-fx-font-size: 10px;"
-                                          fx:id="showPasswordCheckBox" />
+                        <VBox spacing="5" alignment="CENTER_LEFT">
+
+                                <!-- Top row: Show Password + Forget Password -->
+                                <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <CheckBox text="show password"
+                                                  style="-fx-font-size: 10px;"
+                                                  fx:id="showPasswordCheckBox" />
+
+                                        <!-- Spacer to push forget password to the right -->
+                                        <Pane HBox.hgrow="ALWAYS"/>
+
+                                        <Label text="(forget password)"
+                                               underline="true"
+                                               onMouseClicked="#forgetPassword"
+                                               style="-fx-font-size: 8px; -fx-cursor: hand;" />
+                                </HBox>
+
+                                <!-- Bottom row: Remember Me -->
                                 <CheckBox text="remember me"
                                           style="-fx-font-size: 10px;"
                                           fx:id="rememberCheckBox" />
-                        </HBox>
 
-                        <Label text="(forget password)"
-                               underline="true"
-                               onMouseClicked="#forgetPassword"
-                               style="-fx-font-size: 8px; -fx-cursor: hand;"
-                               alignment="CENTER_RIGHT"
-                               maxWidth="Infinity" />
+                        </VBox>
 
                         <Button text="Log In"
                                 onAction="#handleLogin"
@@ -98,6 +108,8 @@
                                onMouseClicked="#goToSignupPage"
                                style="-fx-cursor: hand; -fx-font-family: 'Bodoni MT'; -fx-font-size: 12px;" />
                 </HBox>
+
+                <Region prefHeight="5"/>
 
         </VBox>
 </AnchorPane>
