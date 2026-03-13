@@ -17,12 +17,8 @@ import java.io.IOException;
  */
 public class MainApp extends Application {
 
-    /** Static variable for current user details */
-    public static User currentUser;
-
     /**
      * Called by the JavaFX runtime to start the application.
-     *
      * @param stage the primary stage provided by the JavaFX runtime
      * @throws IOException if application initialization fails
      */
@@ -32,20 +28,6 @@ public class MainApp extends Application {
         Navigator.init(stage);
         stage.setTitle("Synergy-6");
         stage.show();
-    }
-
-    /**
-     * Setter function for user details
-     */
-    public static void setCurrentUser(User user) {
-        currentUser = user;
-    }
-
-    /**
-     *Getter method for user details
-     */
-    public static User getCurrentUser() {
-        return currentUser;
     }
 
 }

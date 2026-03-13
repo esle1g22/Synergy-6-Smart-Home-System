@@ -1,11 +1,14 @@
 package app.controller.page;
 
-import app.MainApp;
 import app.core.Navigator;
+import app.core.Session;
 import app.database.UserDatabase;
 import app.model.User;
-import app.util.ErrorPopup;
+import app.util.Formatter;
+import app.util.RememberUser;
 import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -23,29 +26,25 @@ import java.util.Objects;
  */
 public class SignUpPageController {
 
-    /** Outer decorative logo image */
+    /** Outer decorative and inner logo image */
     @FXML
-    private ImageView outerLogoImage;
+    private ImageView outerLogoImage, innerLogoImage;
 
-    /** Inner main logo image */
+    /** Text field for username and email input */
     @FXML
-    private ImageView innerLogoImage;
+    private TextField usernameField, emailField, otpField, passwordTextField, confirmPasswordTextField;
 
-    /** Text field for username input */
+    /** Password field for password input & password confirmation */
     @FXML
-    private TextField usernameInput;
+    private PasswordField passwordField, confirmPasswordField;
 
-    /** Password field for password input */
+    /** Checkbox for show password & remember login function*/
     @FXML
-    private PasswordField passwordInput;
-
-    /** Text field for password confirmation */
+    private CheckBox showPasswordCheckBox, rememberCheckBox;
+    
+    /** Label for showing error */
     @FXML
-    private PasswordField confirmPasswordInput;
-
-    /** Text field for email input */
-    @FXML
-    private TextField emailInput;
+    private Label errorLabel;
 
     /**
      * Called automatically by JavaFX after the FXML is loaded.
@@ -53,55 +52,100 @@ public class SignUpPageController {
      */
     @FXML
     public void initialize() {
-        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/wave.png")).toExternalForm());
-        outerLogoImage.setImage(outerLogo);
 
-        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/logo.png")).toExternalForm());
+        // Application logo image initialize
+        Image outerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/outerLogo.png")).toExternalForm());
+        outerLogoImage.setImage(outerLogo);
+        Image innerLogo = new Image(Objects.requireNonNull(getClass().getResource("/images/innerLogo.png")).toExternalForm());
         innerLogoImage.setImage(innerLogo);
+
+        // Binding checkbox to show password field
+        passwordTextField.textProperty().bindBidirectional(passwordField.textProperty());
+        confirmPasswordTextField.textProperty().bindBidirectional(confirmPasswordField.textProperty());
+        showPasswordCheckBox.selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+            if (isSelected) {
+                // Show password as text
+                passwordTextField.setVisible(true);
+                passwordTextField.setManaged(true);
+                passwordField.setVisible(false);
+                passwordField.setManaged(false);
+                confirmPasswordTextField.setVisible(true);
+                confirmPasswordTextField.setManaged(true);
+                confirmPasswordField.setVisible(false);
+                confirmPasswordField.setManaged(false);
+            } else {
+                // Hide password
+                passwordTextField.setVisible(false);
+                passwordTextField.setManaged(false);
+                passwordField.setVisible(true);
+                passwordField.setManaged(true);
+                confirmPasswordTextField.setVisible(false);
+                confirmPasswordTextField.setManaged(false);
+                confirmPasswordField.setVisible(true);
+                confirmPasswordField.setManaged(true);
+            }
+        });
+
+        // Input formatting - No space
+        usernameField.setTextFormatter(Formatter.noSpaceFormatter());
+        emailField.setTextFormatter(Formatter.noSpaceFormatter());
+        otpField.setTextFormatter(Formatter.noSpaceFormatter());
+        passwordField.setTextFormatter(Formatter.noSpaceFormatter());
+        passwordTextField.setTextFormatter(Formatter.noSpaceFormatter());
+        confirmPasswordField.setTextFormatter(Formatter.noSpaceFormatter());
+        confirmPasswordTextField.setTextFormatter(Formatter.noSpaceFormatter());
+
+        // Input formatting - Maximum length
+        Formatter.limitWords(usernameField, 30);
+        Formatter.limitWords(emailField, 30);
+        Formatter.limitWords(otpField, 6);
+        Formatter.limitWords(passwordField, 30);
+        Formatter.limitWords(passwordTextField, 30);
+        Formatter.limitWords(confirmPasswordField, 30);
+        Formatter.limitWords(confirmPasswordTextField, 30);
     }
 
     /**
      * Handles the sign-up button click event and perform a sign-up process.
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public void handleSignUp() throws IOException {
 
         // Retrieve user input from the fields
-        String username = usernameInput.getText();
-        String password = passwordInput.getText();
-        String confirmPassword = confirmPasswordInput.getText();
-        String email = emailInput.getText();
+        String username = usernameField.getText();
+        String password = passwordField.getText();
+        String confirmPassword = confirmPasswordField.getText();
+        String email = emailField.getText();
 
         // Check empty input
         if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || email.isEmpty()) {
-            ErrorPopup.showSignupBlankError();
+            errorLabel.setText("All information must not be blank.");
             return;
         }
 
         // Password confirmation
         if (!password.equals(confirmPassword)) {
-            ErrorPopup.showSignupPasswordError();
-            confirmPasswordInput.clear();
+            errorLabel.setText("Passwords does not match.");
+            confirmPasswordField.clear();
             return;
         }
-        /**
+
         // Attempt to log in, fail will return null
         User user = UserDatabase.register(username, email, password);
         if (user != null) {
-            MainApp.setCurrentUser(user);
+            // Check does user require to remember login
+            if (rememberCheckBox.isSelected()) {
+                RememberUser.saveRememberedUser(username, password);
+            }
+            Session.setCurrentUser(user);
             Navigator.goTo("statisticspage", true);
         } else {
-            ErrorPopup.showSignupDuplicatedError();
-            passwordInput.clear();
-            usernameInput.clear();
+            errorLabel.setText("Username or email exists.");
         }
-         */
     }
 
     /**
      * Navigates the user to the sign-up page.
-     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public void goToLoginPage() throws IOException {

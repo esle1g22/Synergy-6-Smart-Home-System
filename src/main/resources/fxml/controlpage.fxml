@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="700.0" prefWidth="350.0"
+            style="-fx-background-color: #ffed90;"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.page.ControlPageController">
+
+    <children>
+        <Pane prefHeight="700.0" prefWidth="350.0" style="-fx-background-color: transparent;">
+            <children>
+
+                <Label layoutX="120" layoutY="70" text="Control Panel" underline="true">
+                    <font><Font name="System Bold" size="16"/></font>
+                </Label>
+
+                <!-- Room tabs swipe -->
+                <ScrollPane layoutX="28" layoutY="110"
+                            prefWidth="294" prefHeight="34"
+                            hbarPolicy="NEVER" vbarPolicy="NEVER"
+                            pannable="true" fitToHeight="true"
+                            style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
+                    <content>
+                        <HBox spacing="10" minWidth="520" style="-fx-background-color: transparent;">
+                            <Button text="All" prefWidth="50" prefHeight="24"
+                                    onAction="#onFilterAll"
+                                    style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+
+                            <Button text="Living Room" prefWidth="90" prefHeight="24"
+                                    onAction="#onFilterLivingRoom"
+                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+
+                            <Button text="Master Bedroom" prefWidth="110" prefHeight="24"
+                                    onAction="#onFilterMasterBedroom"
+                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+
+                            <Button text="Kitchen" prefWidth="70" prefHeight="24"
+                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+
+                            <Button text="Bathroom" prefWidth="80" prefHeight="24"
+                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                        </HBox>
+                    </content>
+                </ScrollPane>
+
+                <!-- Appliance cards (included components) -->
+                <fx:include fx:id="card1" source="appliancecard.fxml" layoutX="28" layoutY="155"/>
+                <fx:include fx:id="card2" source="appliancecard.fxml" layoutX="182" layoutY="155"/>
+
+                <fx:include fx:id="card3" source="appliancecard.fxml" layoutX="28" layoutY="235"/>
+                <fx:include fx:id="card4" source="appliancecard.fxml" layoutX="182" layoutY="235"/>
+
+                <fx:include fx:id="card5" source="appliancecard.fxml" layoutX="28" layoutY="315"/>
+                <fx:include fx:id="card6" source="appliancecard.fxml" layoutX="182" layoutY="315"/>
+
+                <!-- Add new switch -->
+                <Button layoutX="140" layoutY="430"
+                        prefWidth="70" prefHeight="70"
+                        text="+"
+                        style="-fx-background-color: transparent; -fx-font-size: 26px; -fx-text-fill: #000;"
+                        onAction="#onAddNewSwitch"/>
+
+                <Label layoutX="105" layoutY="480"
+                       text="Add New Switch"
+                       prefWidth="140" prefHeight="26"
+                       style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 11px; -fx-background-radius: 14;">
+                    <font><Font name="System Bold" size="10"/></font>
+                </Label>
+
+            </children>
+        </Pane>
+    </children>
+</AnchorPane>
