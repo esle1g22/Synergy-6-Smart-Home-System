@@ -17,7 +17,6 @@ public class TopBarController {
         settingImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/settingIcon.png")).toExternalForm()));
         logoImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/horizontalLogo.png")).toExternalForm()));
         notificationImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/notificationIcon.png")).toExternalForm()));
-        searchImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/searchIcon.png")).toExternalForm()));
     }
 
     public void goToSetting() throws IOException {

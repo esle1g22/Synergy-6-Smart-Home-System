@@ -1,4 +1,4 @@
-package app.controller.component;
+package app.util;
 
 import javafx.scene.text.Font;
 

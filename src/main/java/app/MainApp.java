@@ -1,9 +1,8 @@
 package app;
 
-import app.controller.component.FontLoader;
+import app.util.FontLoader;
 import app.core.Navigator;
 import app.database.DatabaseManager;
-import app.model.User;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
