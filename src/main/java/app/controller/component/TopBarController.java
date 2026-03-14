@@ -23,4 +23,3 @@ public class TopBarController {
         Navigator.goTo("settingpage", false);
     }
 }
-
