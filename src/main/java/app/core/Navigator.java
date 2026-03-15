@@ -51,6 +51,7 @@ public class Navigator {
      */
     public static void goTo(String page, Boolean includeTopBottomBar) throws IOException {
         if (mainController != null) {
+            Session.setLastPage(page, includeTopBottomBar);
             mainController.setPage(page, includeTopBottomBar);
         }
     }

@@ -50,14 +50,14 @@
             <VBox spacing="1" alignment="CENTER_LEFT">
                 <Label text="Username"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
-                <TextField fx:id="usernameInput" />
+                <TextField fx:id="usernameField" />
             </VBox>
 
             <!-- Email -->
             <VBox spacing="1" alignment="CENTER_LEFT">
                 <Label text="Email"
                        style="-fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 14px;" />
-                <TextField fx:id="emailInput" />
+                <TextField fx:id="emailField" />
             </VBox>
 
             <!-- OTP -->
@@ -67,7 +67,7 @@
 
                 <!-- StackPane for overlapping -->
                 <StackPane>
-                    <TextField fx:id="phoneInput"
+                    <TextField fx:id="otpField"
                                prefWidth="200" />
 
                     <!-- "Send" label on the right, overlapping -->
