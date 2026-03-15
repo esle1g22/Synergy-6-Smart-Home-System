@@ -20,7 +20,8 @@
 
         <!-- Message -->
         <Label text="Do you want to Log Out?"
-               style="-fx-font-family: 'Bell MT Bold'; -fx-font-size: 16px;"/>
+               style="-fx-font-family: 'Bell MT Bold'; -fx-font-size: 16px;"
+               fx:id="messageLabel"/>
 
         <!-- Buttons -->
         <HBox spacing="20" alignment="CENTER">

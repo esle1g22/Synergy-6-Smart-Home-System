@@ -33,11 +33,11 @@
             <VBox fx:id="spacer" VBox.vgrow="ALWAYS"/>
 
         <VBox spacing="10">
-            <Label text="Log Out" textFill="RED" onMouseClicked="#handleLogOutLabel" style="-fx-cursor: hand;"/>
+            <Label text="Log Out" textFill="RED" onMouseClicked="#logOut" style="-fx-cursor: hand;"/>
 
             <!-- Row with Delete Account on left and << Back button on right -->
             <HBox spacing="10">
-                <Label text="Delete Account" textFill="RED" onMouseClicked="#handleDeleteAccountLabel" style="-fx-cursor: hand;"/>
+                <Label text="Delete Account" textFill="RED" onMouseClicked="#deleteAccount" style="-fx-cursor: hand;"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label text="&lt;&lt; Back" onMouseClicked="#handleBackLabel" style="-fx-cursor: hand; -fx-font-family: 'Berlin Sans FB Demi Bold';"/>
             </HBox>
