@@ -1,0 +1,66 @@
+package app.database;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class EnergyConsumptionDatabase {
+
+    public static boolean addRecord(int applianceId, double consumption) {
+        String sql = "INSERT INTO energy_consumption (appliance_id, consumption) VALUES (?, ?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, applianceId);
+            pstmt.setDouble(2, consumption);
+            pstmt.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println("Add consumption record failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static double getTotalByAppliance(int applianceId) {
+        String sql = "SELECT SUM(consumption) AS total FROM energy_consumption WHERE appliance_id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, applianceId);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getDouble("total");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get total consumption failed: " + e.getMessage());
+        }
+
+        return 0.0;
+    }
+
+    public static double getTotalByUser(int userId) {
+        String sql = "SELECT SUM(ec.consumption) AS total FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id WHERE a.user_id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getDouble("total");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get user total consumption failed: " + e.getMessage());
+        }
+
+        return 0.0;
+    }
+}

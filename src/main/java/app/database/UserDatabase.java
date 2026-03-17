@@ -161,4 +161,30 @@ public class UserDatabase {
             return false;
         }
     }
+
+    public static boolean deleteAccount(String username, String password) {
+        String sql = "SELECT id FROM users WHERE username = ? AND password = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+            pstmt.setString(2, password);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                int userId = rs.getInt("id");
+                String deleteSql = "DELETE FROM users WHERE id = ?";
+                PreparedStatement deleteStmt = conn.prepareStatement(deleteSql);
+                deleteStmt.setInt(1, userId);
+                deleteStmt.executeUpdate();
+                return true;
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Delete account failed: " + e.getMessage());
+        }
+
+        return false;
+    }
 }
