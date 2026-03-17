@@ -4,7 +4,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
-public class DeleteAccountDialogController {
+public class LogOutController {
+
+
     @FXML
     private Label messageLabel;
 

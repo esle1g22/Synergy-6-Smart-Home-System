@@ -10,7 +10,7 @@
             style="-fx-background-color: #ffed90;"
             xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="app.controller.component.LogoutDialogController">
+            fx:controller="app.controller.component.LogOutController">
 
     <VBox spacing="20" alignment="CENTER"
           AnchorPane.topAnchor="10"

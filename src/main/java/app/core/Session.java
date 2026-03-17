@@ -28,6 +28,13 @@ public class Session {
     }
 
     /**
+     * Current user getter method
+     */
+    public static String getCurrentUser() {
+        return currentUser.getUsername();
+    }
+
+    /**
      * Current session removal function
      */
     public static void removeCurrentUser() {

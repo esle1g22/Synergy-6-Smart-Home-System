@@ -1,9 +1,10 @@
 package app.controller.page;
 
-import app.controller.component.DeleteAccountDialogController;
-import app.controller.component.LogoutDialogController;
+import app.controller.component.DeleteAccountController;
+import app.controller.component.LogOutController;
 import app.core.Navigator;
 import app.core.Session;
+import app.database.UserDatabase;
 import app.util.RememberUser;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -21,10 +22,10 @@ public class SettingPageController {
     }
 
     public void logOut() throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/ConfirmLogOut.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/logout.fxml"));
         Parent root = loader.load();
 
-        LogoutDialogController controller = loader.getController();
+        LogOutController controller = loader.getController();
         Stage stage = new Stage();
         stage.setScene(new Scene(root));
         stage.setTitle("Logout Confirmation");
@@ -39,19 +40,22 @@ public class SettingPageController {
     }
 
     public void deleteAccount() throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/ConfirmDeleteAccount.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/deleteaccount.fxml"));
         Parent root = loader.load();
 
-        DeleteAccountDialogController controller = loader.getController();
+        DeleteAccountController controller = loader.getController();
         Stage stage = new Stage();
         stage.setScene(new Scene(root));
         stage.setTitle("Account Deletion Confirmation");
         stage.showAndWait();
 
-        boolean result = controller.getAnswer();
-        if (result) {
-            /* PLACEHOLDER - database remove user function */
-            Navigator.goTo("welcomepage", false);
+        if (controller.getAnswer()) {
+            if (UserDatabase.deleteAccount(Session.getCurrentUser(), controller.getPasswordField())) {
+                Navigator.goTo("welcomepage", false);
+            }
+            else {
+                controller.showPasswordError();
+            }
         }
     }
 
