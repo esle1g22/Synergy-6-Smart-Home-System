@@ -64,7 +64,7 @@
 
                                 <Label fx:id="errorLabel"
                                        textFill="red"
-                                       style="-fx-font-size: 8px;" />
+                                       style="-fx-font-size: 12px;" />
 
                         </VBox>
 
@@ -73,7 +73,7 @@
                                 <!-- Top row: Show Password + Forget Password -->
                                 <HBox spacing="10" alignment="CENTER_LEFT">
                                         <CheckBox text="show password"
-                                                  style="-fx-font-size: 10px;"
+                                                  style="-fx-font-size: 12px;"
                                                   fx:id="showPasswordCheckBox" />
 
                                         <!-- Spacer to push forget password to the right -->
@@ -82,12 +82,12 @@
                                         <Label text="(forget password)"
                                                underline="true"
                                                onMouseClicked="#forgetPassword"
-                                               style="-fx-font-size: 8px; -fx-cursor: hand;" />
+                                               style="-fx-font-size: 12px; -fx-cursor: hand;" />
                                 </HBox>
 
                                 <!-- Bottom row: Remember Me -->
                                 <CheckBox text="remember me"
-                                          style="-fx-font-size: 10px;"
+                                          style="-fx-font-size: 12px;"
                                           fx:id="rememberCheckBox" />
 
                         </VBox>
@@ -101,12 +101,12 @@
                 <!-- Register Section -->
                 <HBox spacing="5" alignment="CENTER">
                         <Label text="Don't have an account?"
-                               style="-fx-font-family: 'Bodoni MT'; -fx-font-size: 12px;" />
+                               style="-fx-font-family: 'Bodoni MT'; -fx-font-size: 15px;" />
                         <Label text="Register here"
                                textFill="#6aa8ff"
                                underline="true"
                                onMouseClicked="#goToSignupPage"
-                               style="-fx-cursor: hand; -fx-font-family: 'Bodoni MT'; -fx-font-size: 12px;" />
+                               style="-fx-cursor: hand; -fx-font-family: 'Bodoni MT'; -fx-font-size: 15px;" />
                 </HBox>
 
                 <Region prefHeight="5"/>

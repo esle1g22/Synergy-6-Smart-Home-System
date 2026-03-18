@@ -1,37 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="200.0" prefWidth="300.0"
+<AnchorPane prefHeight="300.0" prefWidth="420.0"
             style="-fx-background-color: #ffed90;"
             xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="app.controller.component.DeleteAccountController">
 
-    <VBox spacing="20" alignment="CENTER"
-          AnchorPane.topAnchor="10"
-          AnchorPane.leftAnchor="10"
-          AnchorPane.rightAnchor="10"
-          AnchorPane.bottomAnchor="10">
+    <VBox spacing="18" alignment="CENTER"
+          AnchorPane.topAnchor="20"
+          AnchorPane.leftAnchor="25"
+          AnchorPane.rightAnchor="25"
+          AnchorPane.bottomAnchor="20">
 
-        <!-- Message -->
-        <Label text="Do you want to delete account permanently?"
-               style="-fx-font-family: 'Bell MT Bold'; -fx-font-size: 16px;"
-               fx:id="messageLabel"/>
+        <!-- Title -->
+        <Label text="Delete Account"
+               style="-fx-font-size: 20px; -fx-font-weight: bold;" />
 
-        <!-- Buttons -->
-        <HBox spacing="20" alignment="CENTER">
-            <Button text="Yes" onAction="#handleYes"
-                    style="-fx-background-color: green; -fx-text-fill: white; -fx-font-family: 'Berlin Sans FB'; -fx-font-size: 12px;"
-                    prefWidth="100" prefHeight="30"/>
-            <Button text="No" onAction="#handleNo"
-                    style="-fx-background-color: red; -fx-text-fill: white; -fx-font-family: 'Berlin Sans FB'; -fx-font-size: 12px;"
-                    prefWidth="100" prefHeight="30"/>
-        </HBox>
+        <!-- Warning -->
+        <Label text="This action is permanent. Please enter your password to confirm."
+               wrapText="true"
+               style="-fx-font-size: 13px; -fx-text-fill: #444;"
+               maxWidth="320"
+               alignment="CENTER"
+               textAlignment="CENTER"/>
 
+        <!-- Password Section -->
+        <VBox spacing="6" alignment="CENTER_LEFT">
+
+            <Label text="Password" style="-fx-font-size: 14px;" />
+
+            <!-- Stack for show/hide password -->
+            <StackPane>
+
+                <!-- Hidden Password -->
+                <PasswordField fx:id="passwordField"
+                               promptText="Enter your password"
+                               style="-fx-background-radius:8;" />
+
+                <!-- Visible Password -->
+                <TextField fx:id="passwordTextField"
+                           promptText="Enter your password"
+                           visible="false"
+                           managed="false"
+                           style="-fx-background-radius:8;" />
+
+            </StackPane>
+
+            <!-- Show Password Checkbox -->
+            <CheckBox fx:id="showPasswordCheckBox"
+                      text="Show Password"
+                      style="-fx-font-size: 11px;" />
+
+            <!-- Message Label (error / success SAME POSITION) -->
+            <Label fx:id="messageLabel"
+                   text=""
+                   style="-fx-font-size: 11px;"
+                   visible="false"
+                   managed="false"/>
+
+        </VBox>
+
+        <VBox spacing="15" alignment="CENTER">
+            <!-- Other fields (e.g., password, checkbox) -->
+
+            <!-- Buttons -->
+            <HBox spacing="20" alignment="CENTER">
+                <Button text="Cancel"
+                        onAction="#handleNo"
+                        prefWidth="120"
+                        style="-fx-background-color: #cccccc;
+                       -fx-background-radius:8;" />
+
+                <Button text="Delete Permanently"
+                        onAction="#handleYes"
+                        prefWidth="160"
+                        style="-fx-background-color: #d9534f;
+                       -fx-text-fill: white;
+                       -fx-background-radius:8;" />
+            </HBox>
+        </VBox>
     </VBox>
+
 </AnchorPane>
