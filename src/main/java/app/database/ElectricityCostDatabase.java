@@ -64,13 +64,14 @@ public class ElectricityCostDatabase {
         return 0.0;
     }
 
-    public static double getCostByMonth(int userId) {
-        String sql = "SELECT SUM(amount * rate) AS total FROM electricity_cost WHERE user_id = ? AND period = 'monthly'";
+    public static double getCostByMonth(int userId, String yearMonth) {
+        String sql = "SELECT SUM(amount * rate) AS total FROM electricity_cost WHERE user_id = ? AND period = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, userId);
+            pstmt.setString(2, yearMonth);
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
