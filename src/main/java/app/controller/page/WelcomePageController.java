@@ -29,7 +29,7 @@ public class WelcomePageController {
      */
     @FXML
     public void initialize() {
-        Image image = new Image(Objects.requireNonNull(getClass().getResource("/images/p1.jpg")).toExternalForm());
+        Image image = new Image(Objects.requireNonNull(getClass().getResource("/images/welcomeBackground.jpg")).toExternalForm());
         backgroundImage.setImage(image);
     }
 

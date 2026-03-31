@@ -1,54 +1,62 @@
 package app.controller.page;
 
-import javafx.animation.TranslateTransition;
+import app.controller.component.DeleteAccountController;
+import app.controller.component.LogOutController;
+import app.core.Navigator;
+import app.core.Session;
+import app.database.UserDatabase;
+import app.util.RememberUser;
 import javafx.fxml.FXML;
-import javafx.scene.layout.AnchorPane;
-import javafx.util.Duration;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class SettingPageController {
 
     @FXML
-    private AnchorPane settingPane; // Root pane of settingpage.fxml
-
-    private boolean isVisible = false; // track visibility
-
-    @FXML
-    public void initialize() {
-        // Initially hide above the screen
-        settingPane.setTranslateY(-200); // adjust to your pane height
-        settingPane.setVisible(false);
+    private void handleBackLabel() throws IOException {
+            Navigator.goTo(Session.getLastPage(), Session.getIncludeTopBottomBar());
     }
 
-    public void toggleSettingsPane() {
-        if (isVisible) {
-            hideSettingsPane();
-        } else {
-            showSettingsPane();
+    public void logOut() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/logout.fxml"));
+        Parent root = loader.load();
+
+        LogOutController controller = loader.getController();
+        Stage stage = new Stage();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Logout Confirmation");
+        stage.showAndWait();
+
+        boolean result = controller.getAnswer();
+        if (result) {
+            Session.removeCurrentUser();
+            RememberUser.removeRememberedUser();
+            Navigator.goTo("welcomepage", false);
         }
     }
 
-    public void showSettingsPane() {
-        settingPane.setVisible(true);
+    public void deleteAccount() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/deleteaccount.fxml"));
+        Parent root = loader.load();
 
-        TranslateTransition tt = new TranslateTransition(Duration.millis(300), settingPane);
-        tt.setFromY(-settingPane.getPrefHeight()); // slide from above
-        tt.setToY(64); // below top bar
-        tt.play();
+        DeleteAccountController controller = loader.getController();
+        Stage stage = new Stage();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Account Deletion Confirmation");
+        stage.showAndWait();
 
-        isVisible = true;
+        if (controller.getAnswer()) {
+            if (UserDatabase.deleteAccount(Session.getCurrentUser(), controller.getPasswordField())) {
+                Navigator.goTo("welcomepage", false);
+            }
+            else {
+                controller.showPasswordError();
+            }
+        }
     }
 
-    public void hideSettingsPane() {
-        TranslateTransition tt = new TranslateTransition(Duration.millis(300), settingPane);
-        tt.setFromY(settingPane.getTranslateY());
-        tt.setToY(-settingPane.getPrefHeight());
-        tt.setOnFinished(e -> settingPane.setVisible(false)); // hide after animation
-        tt.play();
-
-        isVisible = false;
-    }
-
-    public boolean isVisible() {
-        return isVisible;
-    }
 }

@@ -35,6 +35,7 @@ public class Navigator {
         // Load the main layout and get its controller
         FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/fxml/mainlayout.fxml"));
         Scene scene = new Scene(loader.load(), 350, 700);
+        scene.getStylesheets().add(Navigator.class.getResource("/css/app.css").toExternalForm());
         mainController = loader.getController();
         mainController.init(); // Initialize main layout content
 
@@ -50,6 +51,7 @@ public class Navigator {
      */
     public static void goTo(String page, Boolean includeTopBottomBar) throws IOException {
         if (mainController != null) {
+            Session.setLastPage(page, includeTopBottomBar);
             mainController.setPage(page, includeTopBottomBar);
         }
     }

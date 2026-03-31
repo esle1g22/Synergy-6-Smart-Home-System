@@ -87,4 +87,61 @@ public class ApplianceDatabase {
 
         return false;
     }
+
+    public static List<String> getTopFiveByConsumption(String username) {
+        String sql = "SELECT a.name FROM appliances a JOIN users u ON a.user_id = u.id WHERE u.username = ? ORDER BY a.power_consumption DESC LIMIT 5";
+        List<String> names = new ArrayList<>();
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                names.add(rs.getString("name"));
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get top five failed: " + e.getMessage());
+        }
+
+        return names;
+    }
+
+    public static double getTotalPowerConsumed(String username) {
+        String sql = "SELECT SUM(a.power_consumption) AS total FROM appliances a JOIN users u ON a.user_id = u.id WHERE u.username = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getDouble("total");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get total power failed: " + e.getMessage());
+        }
+
+        return 0.0;
+    }
+
+    public static boolean resetAllPowerConsumption(String username) {
+        String sql = "UPDATE appliances SET power_consumption = 0.0 WHERE user_id = (SELECT id FROM users WHERE username = ?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+            pstmt.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println("Reset power consumption failed: " + e.getMessage());
+            return false;
+        }
+    }
 }

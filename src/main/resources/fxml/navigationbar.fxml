@@ -5,7 +5,18 @@
 
 <HBox alignment="CENTER" maxHeight="70" maxWidth="350" prefHeight="70" prefWidth="350" spacing="40.0" style="-fx-background-color: transparent;" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/23.0.1" fx:controller="app.controller.component.NavigationBarController">
     <!-- Bottom navigation buttons -->
-    <Button fx:id="btnStatistics" prefWidth="70.0" style="-fx-background-color: #894e00; -fx-font-size: 12px;" text="Statistics" textFill="WHITE" />
-    <Button fx:id="btnControl"  prefWidth="70.0" style="-fx-background-color: #894e00; -fx-font-size: 12px;" text="Control" textFill="WHITE" />
-    <Button fx:id="btnSolar" prefWidth="70.0" style="-fx-background-color: #894e00; -fx-font-size: 12px;" text="Solar" textFill="WHITE" />
+    <Button fx:id="statisticsButton" prefWidth="70.0"
+            style="-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;"
+            text="Statistics" textFill="WHITE"
+            onMouseClicked="#goToStatisticsPage"/>
+
+    <Button fx:id="controlButton" prefWidth="70.0"
+            style="-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;"
+            text="Control" textFill="WHITE"
+            onMouseClicked="#goToControlPage"/>
+
+    <Button fx:id="solarButton" prefWidth="70.0"
+            style="-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;"
+            text="Solar" textFill="WHITE"
+            onMouseClicked="#goToSolarPage"/>
 </HBox>

@@ -5,6 +5,7 @@ module app {
     requires java.desktop;
     requires jdk.compiler;
     requires java.mail;
+    requires java.net.http;
 
     exports app;
     exports app.model;
