@@ -1,9 +1,11 @@
 package app;
 
+import app.util.FontLoader;
 import app.core.Navigator;
 import app.database.DatabaseManager;
-import app.model.User;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.stage.Stage;
 import java.io.IOException;
 
@@ -24,6 +26,9 @@ public class MainApp extends Application {
      */
     @Override
     public void start(Stage stage) throws IOException {
+        FontLoader.loadFonts(); // load all fonts
+        // Load first page
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/loginpage.fxml"));
         DatabaseManager.initialize();
         Navigator.init(stage);
         stage.setTitle("Synergy-6");
