@@ -71,8 +71,9 @@
                                prefWidth="200" />
 
                     <!-- "Send" label on the right, overlapping -->
-                    <Label text="Send"
-                           style="-fx-font-size: 10px; -fx-text-fill: black; -fx-padding: 2 6 2 6; -fx-cursor: hand;"
+                    <Label text="(Send)"
+                           underline="true"
+                           style="-fx-font-size: 12px; -fx-text-fill: black; -fx-padding: 2 6 2 6; -fx-cursor: hand;"
                            StackPane.alignment="CENTER_RIGHT"/>
                     <!-- onMouseClicked="#sendOTP" -->
                 </StackPane>
@@ -99,14 +100,14 @@
 
                 <Label fx:id="errorLabel"
                        textFill="red"
-                       style="-fx-font-size: 8px; -fx-padding: 4 0 6 0;"/>
+                       style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
 
                 <HBox spacing="5" alignment="CENTER_LEFT">
                     <CheckBox text="show password"
-                              style="-fx-font-size: 10px;"
+                              style="-fx-font-size: 12px;"
                               fx:id="showPasswordCheckBox" />
                     <CheckBox text="remember me"
-                              style="-fx-font-size: 10px;"
+                              style="-fx-font-size: 12px;"
                               fx:id="rememberCheckBox" />
                 </HBox>
             </VBox>
@@ -124,12 +125,12 @@
         <!-- Login Link -->
         <HBox spacing="3" alignment="CENTER">
             <Label text="Already a member?"
-                   style="-fx-font-family: 'Bodoni MT';" />
+                   style="-fx-font-family: 'Bodoni MT'; -fx-font-size: 15px;" />
             <Label text="Log in"
                    underline="true"
                    textFill="#6aa8ff"
                    onMouseClicked="#goToLoginPage"
-                   style="-fx-cursor: hand; -fx-font-family: 'Bodoni MT';" />
+                   style="-fx-cursor: hand; -fx-font-family: 'Bodoni MT'; -fx-font-size: 15px;" />
         </HBox>
 
         <Region prefHeight="7"/>
