@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS appliances (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     picture TEXT,
+    mac_address TEXT UNIQUE,
+    ip_address TEXT,
     group_id INTEGER,
     user_id INTEGER NOT NULL,
     status INTEGER NOT NULL DEFAULT 0,
