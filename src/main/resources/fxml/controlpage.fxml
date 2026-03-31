@@ -68,10 +68,10 @@
                         style="-fx-background-color: transparent; -fx-font-size: 26px; -fx-text-fill: #000;"
                         onAction="#onAddNewSwitch"/>
 
-                <Label layoutX="105" layoutY="480"
+                <Label layoutX="135" layoutY="480"
                        text="Add New Switch"
                        prefWidth="140" prefHeight="26"
-                       style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 11px; -fx-background-radius: 14;">
+                       style="-fx-text-fill: black; -fx-font-size: 11px; -fx-background-radius: 14;">
                     <font><Font name="System Bold" size="10"/></font>
                 </Label>
 
