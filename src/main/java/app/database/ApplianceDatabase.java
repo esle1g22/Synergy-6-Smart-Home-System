@@ -1,5 +1,7 @@
 package app.database;
 
+import app.model.Appliance;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -143,5 +145,83 @@ public class ApplianceDatabase {
             System.err.println("Reset power consumption failed: " + e.getMessage());
             return false;
         }
+    }
+
+    public static String getIpByMac(String macAddress) {
+        String sql = "SELECT ip_address FROM appliances WHERE mac_address = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, macAddress);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getString("ip_address");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get IP by MAC failed: " + e.getMessage());
+        }
+
+        return null;
+    }
+
+    public static boolean insertMacAndIp(String macAddress, String ipAddress) {
+        String checkSql = "SELECT id FROM appliances WHERE mac_address = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
+
+            checkStmt.setString(1, macAddress);
+            ResultSet rs = checkStmt.executeQuery();
+
+            if (rs.next()) {
+                return false;
+            }
+
+            String updateSql = "UPDATE appliances SET mac_address = ?, ip_address = ? WHERE mac_address IS NULL LIMIT 1";
+            PreparedStatement updateStmt = conn.prepareStatement(updateSql);
+            updateStmt.setString(1, macAddress);
+            updateStmt.setString(2, ipAddress);
+            int rows = updateStmt.executeUpdate();
+            return rows > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Insert MAC and IP failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static List<Appliance> getAllAppliancesByUser(int userId) {
+        String sql = "SELECT * FROM appliances WHERE user_id = ?";
+        List<Appliance> appliances = new ArrayList<>();
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                appliances.add(new Appliance(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getString("picture"),
+                        rs.getString("mac_address"),
+                        rs.getString("ip_address"),
+                        rs.getInt("group_id"),
+                        rs.getInt("user_id"),
+                        rs.getInt("status"),
+                        rs.getInt("lock_mode"),
+                        rs.getDouble("power_consumption")
+                ));
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get all appliances failed: " + e.getMessage());
+        }
+
+        return appliances;
     }
 }
