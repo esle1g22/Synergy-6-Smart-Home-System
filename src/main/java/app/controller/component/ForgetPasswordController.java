@@ -65,6 +65,14 @@ public class ForgetPasswordController {
         Formatter.limitWords(otp5, 1);
         Formatter.limitWords(otp6, 1);
 
+        // Only integer allowed
+        Formatter.onlyInteger(otp1);
+        Formatter.onlyInteger(otp2);
+        Formatter.onlyInteger(otp3);
+        Formatter.onlyInteger(otp4);
+        Formatter.onlyInteger(otp5);
+        Formatter.onlyInteger(otp6);
+
         // Connection between all otp field
         setupField(otp1, otp2, null);
         setupField(otp2, otp3, otp1);

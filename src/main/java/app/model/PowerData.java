@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 /**
  * A class used to build a model of the power data receive from the ESP32.
  * This class handles:
- * - Power data details
+ * - Power data details.
  */
 public class PowerData {
 

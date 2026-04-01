@@ -30,24 +30,36 @@ public class User {
     }
 
     /** User ID getter method.
-     * @return Unique user ID .
+     * @return Unique user ID.
      **/
     public int getId() {
         return id;
     }
 
+    /** Username getter method.
+     * @return Username.
+     **/
     public String getUsername() {
         return username;
     }
 
+    /** Email address getter method.
+     * @return User's email address.
+     **/
     public String getEmail() {
         return email;
     }
 
+    /** Role getter method.
+     * @return User's role, admin or else.
+     **/
     public String getRole() {
         return role;
     }
 
+    /** Admin checking method.
+     * @return True if role is admin, else false.
+     **/
     public boolean isAdmin() {
         return "admin".equals(role);
     }

@@ -24,6 +24,16 @@ public class Formatter {
         });
     }
 
+    public static void onlyInteger(TextInputControl field) {
+        field.setTextFormatter(new TextFormatter<>(change -> {
+            String newText = change.getControlNewText();
+            if (newText.matches("\\d*")) {
+                return change; // allow
+            }
+            return null; // reject non-integer input
+        }));
+    }
+
     public static LocalDateTime stringToDateTime(String stringDateTime) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         return LocalDateTime.parse(stringDateTime, formatter);
