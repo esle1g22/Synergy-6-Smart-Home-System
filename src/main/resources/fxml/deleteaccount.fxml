@@ -56,11 +56,10 @@
                       style="-fx-font-size: 11px;" />
 
             <!-- Message Label (error / success SAME POSITION) -->
-            <Label fx:id="messageLabel"
+            <Label fx:id="errorLabel"
                    text=""
-                   style="-fx-font-size: 11px;"
-                   visible="false"
-                   managed="false"/>
+                   textFill="red"
+                   style="-fx-font-size: 11px;"/>
 
         </VBox>
 

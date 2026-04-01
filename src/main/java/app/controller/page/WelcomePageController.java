@@ -46,9 +46,9 @@ public class WelcomePageController {
             if (user != null) {
                 Session.setCurrentUser(user);
                 Navigator.goTo("statisticspage", true);
+                return;
             }
-        } else {
-            Navigator.goTo("loginpage", false);
         }
+        Navigator.goTo("loginpage", false);
     }
 }

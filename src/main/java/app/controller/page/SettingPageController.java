@@ -50,12 +50,8 @@ public class SettingPageController {
         stage.showAndWait();
 
         if (controller.getAnswer()) {
-            if (UserDatabase.deleteAccount(Session.getCurrentUser(), controller.getPasswordField())) {
+                RememberUser.removeRememberedUser();
                 Navigator.goTo("welcomepage", false);
-            }
-            else {
-                controller.showPasswordError();
-            }
         }
     }
 

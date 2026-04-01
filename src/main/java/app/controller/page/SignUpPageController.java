@@ -4,6 +4,7 @@ import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
 import app.model.User;
+import app.util.EmailSender;
 import app.util.Formatter;
 import app.util.RememberUser;
 import javafx.fxml.FXML;
@@ -13,8 +14,11 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+
+import javax.mail.MessagingException;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 
 /**
@@ -27,24 +31,17 @@ import java.util.Objects;
 public class SignUpPageController {
 
     /** Outer decorative and inner logo image */
-    @FXML
-    private ImageView outerLogoImage, innerLogoImage;
-
+    @FXML private ImageView outerLogoImage, innerLogoImage;
     /** Text field for username and email input */
-    @FXML
-    private TextField usernameField, emailField, otpField, passwordTextField, confirmPasswordTextField;
-
+    @FXML private TextField usernameField, emailField, otpField, passwordTextField, confirmPasswordTextField;
     /** Password field for password input & password confirmation */
-    @FXML
-    private PasswordField passwordField, confirmPasswordField;
-
+    @FXML private PasswordField passwordField, confirmPasswordField;
     /** Checkbox for show password & remember login function*/
-    @FXML
-    private CheckBox showPasswordCheckBox, rememberCheckBox;
-    
-    /** Label for showing error */
-    @FXML
-    private Label errorLabel;
+    @FXML private CheckBox showPasswordCheckBox, rememberCheckBox;
+    /** Label for send otp & showing error */
+    @FXML private Label sendOtpLabel, errorLabel;
+    /** Current OTP & Email key-in **/
+    private String currentOTP, emailKeyIn;
 
     /**
      * Called automatically by JavaFX after the FXML is loaded.
@@ -114,12 +111,19 @@ public class SignUpPageController {
         // Retrieve user input from the fields
         String username = usernameField.getText();
         String password = passwordField.getText();
+        String otp = otpField.getText();
         String confirmPassword = confirmPasswordField.getText();
         String email = emailField.getText();
 
         // Check empty input
-        if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || email.isEmpty()) {
+        if (username.isEmpty() || password.isEmpty() || otp.isEmpty() || confirmPassword.isEmpty() || email.isEmpty()) {
             errorLabel.setText("All information must not be blank.");
+            return;
+        }
+
+        // OTP checking
+        if (!otp.equals(currentOTP)) {
+            errorLabel.setText("Incorrect OTP!");
             return;
         }
 
@@ -150,5 +154,31 @@ public class SignUpPageController {
      */
     public void goToLoginPage() throws IOException {
         Navigator.goTo("loginpage", false);
+    }
+
+    /**
+     * Generates a 6-digit OTP and sends it to the user's email.
+     * If the email field is empty, then stops.
+     */
+    public void sendOTP() {
+        // Check empty email
+        if (emailField.getText().isEmpty()) {
+            errorLabel.setText("Invalid email address!");
+        }
+
+        // OTP generation
+        String randomOTP = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
+        currentOTP = randomOTP;
+        emailKeyIn = emailField.getText();
+
+        // Email sending
+        try {
+            EmailSender.sendEmail(emailField.getText(), "New account verification.", randomOTP);
+            errorLabel.setText("");
+            errorLabel.setText("OTP sent successfully.");
+        } catch (MessagingException e) {
+            errorLabel.setText("Invalid email address!");
+            throw new RuntimeException(e);
+        }
     }
 }

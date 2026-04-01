@@ -34,6 +34,5 @@ public class MainApp extends Application {
         stage.setTitle("Synergy-6");
         stage.show();
     }
-
 }
 
