@@ -2,8 +2,11 @@ package app.controller.page;
 
 import app.core.Session;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -24,6 +27,9 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.control.ChoiceBox;
 
 public class StatisticsPageController {
+
+    @FXML
+    private ImageView backgroundImage7;
 
     // ===== Suggestions =====
     @FXML private AnchorPane suggestionPane1;
@@ -59,6 +65,14 @@ public class StatisticsPageController {
     // ----------------------------
     @FXML
     public void initialize() {
+        // Load image from resources folder
+        try {
+            Image img = new Image(getClass().getResourceAsStream("/images/weatherIcon.png"));
+            backgroundImage7.setImage(img);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         successLabel1.setVisible(false);
         successLabel2.setVisible(false);
 
@@ -80,7 +94,7 @@ public class StatisticsPageController {
         }
     }
     private void setupChoiceBoxes() {
-        showByChoice.getItems().addAll("Daily", "Weekly", "Monthly");
+        showByChoice.getItems().addAll("Hourly", "Daily", "Weekly", "Monthly");
         showByChoice.setValue("Daily");
 
         dataCountChoice.getItems().addAll(5, 10, 15, 20);
@@ -101,81 +115,171 @@ public class StatisticsPageController {
         List<EnergyData> dataList = fetchEnergyData(userId);
 
         XYChart.Series<String, Number> energySeries = new XYChart.Series<>();
-        energySeries.setName("Energy Use (Cost)");
+        energySeries.setName("Energy Use (kWh)");
 
         XYChart.Series<String, Number> billSeries = new XYChart.Series<>();
-        billSeries.setName("Current Bill (RM)");
+        billSeries.setName("Bill Impact (RM)");
 
         int maxCount = Math.min(dataCountChoice.getValue(), dataList.size());
-
         double maxEnergy = 0;
         double maxBill = 0;
 
-        DateTimeFormatter shortDateFormat = DateTimeFormatter.ofPattern("dd MMM"); // short label
-
         for (int i = 0; i < maxCount; i++) {
             EnergyData data = dataList.get(i);
-            String label = data.getStartDate().format(shortDateFormat); // short form
-            energySeries.getData().add(new XYChart.Data<>(label, data.getSolarCost()));
-            billSeries.getData().add(new XYChart.Data<>(label, data.getCurrentBill()));
+            String mode = showByChoice.getValue();
+            String label;
 
-            if (data.getSolarCost() > maxEnergy) maxEnergy = data.getSolarCost();
-            if (data.getCurrentBill() > maxBill) maxBill = data.getCurrentBill();
+            if ("Hourly".equals(mode)) {
+                label = data.getHour() + ":00"; // e.g., "0:00", "1:00" …
+            } else if ("Daily".equals(mode)) {
+                label = data.getStartDate().format(DateTimeFormatter.ofPattern("dd MMM"));
+            } else if ("Weekly".equals(mode)) {
+                label = data.getStartDate().format(DateTimeFormatter.ofPattern("dd MMM"));
+            } else {
+                label = data.getStartDate().format(DateTimeFormatter.ofPattern("MMM"));
+            }
+
+            energySeries.getData().add(new XYChart.Data<>(label, data.getEnergyUse()));
+            billSeries.getData().add(new XYChart.Data<>(label, data.getBillImpact()));
+
+            if (data.getEnergyUse() > maxEnergy) maxEnergy = data.getEnergyUse();
+            if (data.getBillImpact() > maxBill) maxBill = data.getBillImpact();
         }
 
         energyChart.getData().clear();
         energyChart.getData().addAll(energySeries, billSeries);
 
+        Platform.runLater(() -> {
+            for (XYChart.Series<String, Number> series : energyChart.getData()) {
+                for (XYChart.Data<String, Number> data : series.getData()) {
+                    if (series.getName().equals("Energy Use (kWh)")) {
+                        data.getNode().setStyle("-fx-bar-fill: black;");
+                    } else if (series.getName().equals("Bill Impact (RM)")) {
+                        data.getNode().setStyle("-fx-bar-fill: #D3D3D3;"); // light grey
+                    }
+                }
+            }
+        });
+
         xAxis.setTickLabelRotation(45);
         energyChart.setCategoryGap(20);
         energyChart.setBarGap(5);
 
-        double upper = Math.max(maxEnergy, maxBill) * 1.2;
-        yAxis.setAutoRanging(false);
-        yAxis.setLowerBound(0);
-        yAxis.setUpperBound(upper);
-        yAxis.setTickUnit(upper / 5);
+        double max = Math.max(maxEnergy, maxBill);
+        if (max == 0) yAxis.setAutoRanging(true);
+        else {
+            double niceUpper = Math.ceil(max / 10.0) * 10;
+            yAxis.setAutoRanging(false);
+            yAxis.setLowerBound(0);
+            yAxis.setUpperBound(niceUpper);
+            yAxis.setTickUnit(niceUpper / 5);
+        }
     }
 
     private List<EnergyData> fetchEnergyData(int userId) {
+        String mode = showByChoice.getValue();
+
+        return switch (mode) {
+            case "Hourly" -> fetchHourlyData(userId);
+            case "Daily" -> fetchDailyData(userId);
+            case "Weekly" -> fetchWeeklyData(userId);
+            default -> fetchMonthlyData(userId);
+        };
+    }
+
+
+    private List<EnergyData> fetchHourlyData(int userId) {
         List<EnergyData> list = new ArrayList<>();
-        try {
-            // Assuming you have a way to get number of records
-            int count = dataCountChoice.getValue();
+        LocalDate today = LocalDate.now();
 
-            for (int i = 0; i < count; i++) {
-                double solarCost = EnergyUseOverviewDatabase.getWeeklyCost(userId); // you can also implement daily fetching
-                double currentBill = BillImpactDatabase.calculateImpact(userId); // or get latest
-                LocalDate startDate = LocalDate.now().minusDays(count - i);
-                LocalDate endDate = startDate;
+        // Assuming your database can give hourly data
+        for (int hour = 0; hour < 24; hour++) {
+            double energyUse = EnergyUseOverviewDatabase.getEnergyUseByHour(userId, today, hour);
+            double billImpact = BillImpactDatabase.getBillByHour(userId, today, hour);
 
-                list.add(new EnergyData(startDate, endDate, solarCost, currentBill));
-            }
+            // For hourly, startDate will carry the hour info
+            list.add(new EnergyData(today, today, energyUse, billImpact, hour));
+        }
 
-        } catch (Exception e) {
-            e.printStackTrace();
+        return list;
+    }
+
+    private List<EnergyData> fetchDailyData(int userId) {
+        List<EnergyData> list = new ArrayList<>();
+        int count = dataCountChoice.getValue();
+
+        for (int i = 0; i < count; i++) {
+            LocalDate date = LocalDate.now().minusDays(count - 1 - i);
+
+            double energyUse = EnergyUseOverviewDatabase.getEnergyUseByDate(userId, date);
+            double billImpact = BillImpactDatabase.getBillByDate(userId, date);
+
+            list.add(new EnergyData(date, date, energyUse, billImpact));
         }
         return list;
     }
 
-    // ================= EnergyData Model =================
+    private List<EnergyData> fetchWeeklyData(int userId) {
+        List<EnergyData> list = new ArrayList<>();
+        int weeks = Math.min(dataCountChoice.getValue(), 4);
+
+        for (int i = 0; i < weeks; i++) {
+            LocalDate end = LocalDate.now().minusWeeks(i);
+            LocalDate start = end.minusDays(6);
+
+            double energyUse = EnergyUseOverviewDatabase.getEnergyUseBetween(userId, start, end);
+            double billImpact = BillImpactDatabase.getBillBetween(userId, start, end);
+
+            list.add(0, new EnergyData(start, end, energyUse, billImpact));
+        }
+        return list;
+    }
+
+    private List<EnergyData> fetchMonthlyData(int userId) {
+        List<EnergyData> list = new ArrayList<>();
+        int count = Math.min(dataCountChoice.getValue(), 12); // max 12 months
+
+        int currentYear = LocalDate.now().getYear(); // get current year
+
+        // Loop from January to December
+        for (int m = 1; m <= count; m++) {
+            LocalDate start = LocalDate.of(currentYear, m, 1);
+            LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+
+            double energyUse = EnergyUseOverviewDatabase.getEnergyUseBetween(userId, start, end);
+            double billImpact = BillImpactDatabase.getBillBetween(userId, start, end);
+
+            list.add(new EnergyData(start, end, energyUse, billImpact));
+        }
+
+        return list;
+    }
+
     public static class EnergyData {
         private LocalDate startDate;
         private LocalDate endDate;
-        private double solarCost;
-        private double currentBill;
+        private double energyUse;
+        private double billImpact;
+        private int hour; // 0–23 for hourly, -1 otherwise
 
-        public EnergyData(LocalDate startDate, LocalDate endDate, double solarCost, double currentBill) {
+        public EnergyData(LocalDate startDate, LocalDate endDate, double energyUse, double billImpact, int hour) {
             this.startDate = startDate;
             this.endDate = endDate;
-            this.solarCost = solarCost;
-            this.currentBill = currentBill;
+            this.energyUse = energyUse;
+            this.billImpact = billImpact;
+            this.hour = hour;
+        }
+
+        // convenience constructor for daily/weekly/monthly
+        public EnergyData(LocalDate startDate, LocalDate endDate, double energyUse, double billImpact) {
+            this(startDate, endDate, energyUse, billImpact, -1);
         }
 
         public LocalDate getStartDate() { return startDate; }
         public LocalDate getEndDate() { return endDate; }
-        public double getSolarCost() { return solarCost; }
-        public double getCurrentBill() { return currentBill; }
+        public double getEnergyUse() { return energyUse; }
+        public double getBillImpact() { return billImpact; }
+        public int getHour() { return hour; }
     }
 
     private void refreshSuggestions() {

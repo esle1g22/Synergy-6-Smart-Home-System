@@ -58,7 +58,7 @@ public class DeleteAccountController {
 
     @FXML
     private void handleYes() {
-        if (UserDatabase.deleteAccount(Session.getCurrentUser(), passwordField.getText())) {
+        if (UserDatabase.deleteAccount(Session.getCurrentUsername(), passwordField.getText())) {
             answer = true;
             close();
         } else {

@@ -36,7 +36,8 @@
                                 <ImageView fx:id="backgroundImage7"
                                            fitWidth="160"
                                            fitHeight="150"
-                                           preserveRatio="false"/>
+                                           preserveRatio="false">
+                                </ImageView>
 
                                 <!-- Overlay text -->
                                 <VBox alignment="TOP_RIGHT"
@@ -262,25 +263,39 @@
                         <!-- Green for Energy Cost -->
                         <Label text="Energy" style="-fx-font-size: 9px;">
                                 <graphic>
-                                        <javafx.scene.shape.Rectangle width="6" height="3" fill="green"/>
+                                        <javafx.scene.shape.Rectangle width="6" height="3" fill="black"/>
                                 </graphic>
                         </Label>
 
                         <!-- Red for Bill Impact -->
                         <Label text="Bill" style="-fx-font-size: 9px;">
                                 <graphic>
-                                        <javafx.scene.shape.Rectangle width="6" height="3" fill="red"/>
+                                        <javafx.scene.shape.Rectangle width="6" height="3" fill="#D3D3D3"/>
                                 </graphic>
                         </Label>
                 </HBox>
 
-                <BarChart fx:id="energyChart" prefHeight="200">
+                <BarChart fx:id="energyChart"
+                          layoutX="25.0" layoutY="480.0"
+                          prefHeight="190.0" prefWidth="294.0"
+                          animated="false"
+                          legendVisible="true"
+                          horizontalGridLinesVisible="true"
+                          verticalGridLinesVisible="false"
+                          style="-fx-background-color: transparent;">
+
                         <xAxis>
                                 <CategoryAxis fx:id="xAxis"/>
                         </xAxis>
+
                         <yAxis>
-                                <NumberAxis fx:id="yAxis"/>
+                                <NumberAxis fx:id="yAxis"
+                                            autoRanging="false"
+                                            lowerBound="0.0"
+                                            upperBound="20.0"
+                                            tickUnit="2.0"/>
                         </yAxis>
+
                 </BarChart>
 
                 <HBox spacing="5" alignment="CENTER_LEFT">
