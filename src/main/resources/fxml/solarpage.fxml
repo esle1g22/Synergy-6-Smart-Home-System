@@ -178,14 +178,14 @@
             </Pane>
 
             <!-- Chart title -->
-            <Label layoutX="63.0" layoutY="500.0" text="Solar Panel Production &amp; Grid Energy Used" underline="true">
+            <Label layoutX="63.0" layoutY="495.0" text="Solar Panel Production &amp; Grid Energy Used" underline="true">
                 <font>
                     <Font name="System Bold" size="12.0"/>
                 </font>
             </Label>
 
             <!-- Line chart -->
-            <LineChart fx:id="solarChart" layoutX="25.0" layoutY="480.0" prefHeight="190.0" prefWidth="294.0"
+            <LineChart fx:id="solarChart" layoutX="25.0" layoutY="475.0" prefHeight="190.0" prefWidth="294.0"
                        animated="false" createSymbols="true" legendVisible="true"
                        horizontalGridLinesVisible="true" verticalGridLinesVisible="false"
                        style="-fx-background-color: transparent;">

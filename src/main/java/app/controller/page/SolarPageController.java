@@ -94,10 +94,6 @@ public class SolarPageController {
         gridContributionLabel.setLayoutX(solarWidth + Math.max(5, (gridWidth / 2) - 10));
     }
 
-//    private void setupChart() {
-//        solarChart.setTitle("");
-//        refreshChart();
-//    }
     private void setupChart() {
         solarChart.setTitle("");
         solarChart.setLegendVisible(true);
