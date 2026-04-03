@@ -79,11 +79,18 @@
                       text="Show Password"
                       style="-fx-font-size: 11px;" />
 
-            <!-- Message Label (error / success SAME POSITION) -->
-            <Label fx:id="errorLabel"
-                   text=""
-                   textFill="red"
-                   style="-fx-font-size: 11px;"/>
+            <StackPane>
+                <!-- Message Label (error / success SAME POSITION) -->
+                <Label fx:id="errorLabel"
+                    text=""
+                    textFill="red"
+                    style="-fx-font-size: 11px;"/>
+
+                <Label fx:id="correctLabel"
+                    text=""
+                    textFill="green"
+                    style="-fx-font-size: 11px;"/>
+            <StackPane/>
 
         </VBox>
 
