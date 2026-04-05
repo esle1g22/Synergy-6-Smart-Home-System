@@ -7,6 +7,8 @@ import java.net.URI;
 import java.net.http.*;
 import java.util.ArrayList;
 import java.util.Random;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 /**
  * A class where will handle all API connection, includes ESP32.
@@ -31,8 +33,8 @@ public class APIHandler {
     public static void main(String[] args) throws IOException, InterruptedException {
         APIHandler apiHandler = new APIHandler();
         // apiHandler.toggleSwitch("ABCD");
-        System.out.println(apiHandler.getData("ABCD").getFirst().getValue());
-        //apiHandler.connectInternet("wpa", "USMC", "hyo1u23", "");
+        //System.out.println(apiHandler.getData("ABCD").getFirst().getValue());
+        System.out.println(apiHandler.connectInternet("normal", "Ong-2.4G", "", "unifi6601"));
     }
 
     /**
@@ -42,28 +44,59 @@ public class APIHandler {
      * @param ssid Wi-Fi name.
      * @param username Username for wpa mode, if normal mode keep null.
      * @param password Password for Wi-Fi.
-     * @throws IOException When the client shutdown.
-     * @throws InterruptedException The POST been interrupted.
-     * @return The status of the internet connection.
+     * @return Return null if failed, if success a list with [MAC, IP].
      */
-    public boolean connectInternet(String mode, String ssid, String username, String password) throws IOException, InterruptedException {
-        // POST data as URL-encoded
-        String formData = "type=" + mode
-                + "&ssid=" + ssid
-                + "&username=" + username
-                + "&password=" + password;
+    public ArrayList<String> connectInternet(String mode, String ssid, String username, String password) {
+        try {
+            // Return value holder
+            ArrayList<String> returnArrayList = new ArrayList<>();
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("http://192.168.4.1/connect"))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(formData))
-                .build();
+            // POST data as URL-encoded
+            String formData = "type=" + mode
+                    + "&ssid=" + ssid
+                    + "&username=" + username
+                    + "&password=" + password;
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://192.168.4.1/connect"))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(formData))
+                    .build();
+            HttpResponse<String> response = HttpClient.newHttpClient()
+                    .send(request, HttpResponse.BodyHandlers.ofString());
 
-        HttpResponse<String> response = HttpClient.newHttpClient()
-                        .send(request, HttpResponse.BodyHandlers.ofString());
+            // Check HTTP status first
+            int statusCode = response.statusCode();
+            if (statusCode == 200) {
+                // Parse JSON body
+                JsonObject jsonObject = JsonParser
+                        .parseString(response.body())
+                        .getAsJsonObject();
 
-        System.out.println("ESP32 Response: " + response.body());
-        return response.statusCode() == 200 && response.body().contains("\"status\":1");
+                // If success then save details for return
+                String status = jsonObject.get("status").getAsString();
+                if (status.equals("success")) {
+                    if (jsonObject.has("mac")) {
+                        String ipAddress = jsonObject.get("mac").getAsString();
+                        returnArrayList.add(ipAddress);
+                    }
+                    if (jsonObject.has("ip")) {
+                        String ipAddress = jsonObject.get("ip").getAsString();
+                        returnArrayList.add(ipAddress);
+                    }
+                } else {
+                    System.out.println("Connection failed");
+                }
+            } else if (statusCode == 404) {
+                System.out.println("Endpoint not found (404)");
+            } else {
+                System.out.println("HTTP Error: " + statusCode);
+            }
+            if (returnArrayList.isEmpty()) returnArrayList = null;
+            return returnArrayList;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     /**
