@@ -35,7 +35,6 @@ public class DailySummaryDatabase {
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Add daily summary failed: " + e.getMessage());
             return false;
         }
     }
@@ -54,20 +53,15 @@ public class DailySummaryDatabase {
             pstmt.setInt(1, userId);
             pstmt.setString(2, date);
 
-            System.out.println("Executing SQL: " + sql + " | userId=" + userId + " | date=" + date);
-
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
                 int id = rs.getInt("id");
                 double energy = rs.getDouble("total_energy_consumed");
                 String description = rs.getString("description");
-                System.out.println("Fetched: " + id + ", " + energy + ", " + description);
                 list.add(new DailySummaryEntry(id, energy, description));
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Fetching daily summary for userId=" + userId + " date=" + date);
         }
 
         return list;
@@ -86,7 +80,7 @@ public class DailySummaryDatabase {
             if (rs.next()) return rs.getDouble("total");
 
         } catch (SQLException e) {
-            System.err.println("Get daily total failed: " + e.getMessage());
+            return 0.0;
         }
         return 0.0;
     }
