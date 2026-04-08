@@ -4,6 +4,8 @@ import app.core.Session;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.chart.*;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -15,15 +17,12 @@ import app.database.SuggestionDatabase;
 import app.database.DailySummaryDatabase;
 import app.model.User;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import app.database.EnergyUseOverviewDatabase;
 import app.database.BillImpactDatabase;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.XYChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.NumberAxis;
 import javafx.scene.control.ChoiceBox;
 
 public class StatisticsPageController {
@@ -39,7 +38,7 @@ public class StatisticsPageController {
     @FXML private AnchorPane suggestionPane2;
     @FXML private HBox buttonBox2;
     @FXML private Label successLabel2;
-
+    @FXML private Label noSuggestionLabel;
     private final List<SuggestionDatabase.Suggestion> suggestionQueue = new ArrayList<>();
 
     // ===== Daily Summary =====
@@ -54,8 +53,10 @@ public class StatisticsPageController {
     @FXML private Label energy3;
     @FXML private Label energy4;
     @FXML private Label energy5;
+    @FXML
+    private Label noDataLabel; // <-- add this in FXML, initially invisible
 
-    @FXML private BarChart<String, Number> energyChart;
+    @FXML private LineChart<String, Number> energyChart;
     @FXML private CategoryAxis xAxis;
     @FXML private NumberAxis yAxis;
 
@@ -97,18 +98,59 @@ public class StatisticsPageController {
         showByChoice.getItems().addAll("Hourly", "Daily", "Weekly", "Monthly");
         showByChoice.setValue("Daily");
 
-        dataCountChoice.getItems().addAll(5, 10, 15, 20);
-        dataCountChoice.setValue(10);
+        updateDataCountOptions("Daily"); // set initial options
 
         showByChoice.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
+            if (newV == null) return; // 🔥 PREVENT NULL MODE
+            updateDataCountOptions(newV); // update options dynamically
             User u = Session.getCurrentUser();
             if (u != null) loadEnergyBillChart(u.getId());
         });
 
         dataCountChoice.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
+            if (newV == null) return; // 🔥 PREVENT CRASH
             User u = Session.getCurrentUser();
             if (u != null) loadEnergyBillChart(u.getId());
         });
+    }
+
+    private int getSafeCount(String mode) {
+        Integer value = dataCountChoice.getValue();
+
+        if (value == null) {
+            // STRICT: always use first available option (no "default logic")
+            if (!dataCountChoice.getItems().isEmpty()) {
+                value = dataCountChoice.getItems().get(0);
+                dataCountChoice.setValue(value); // fix UI too
+            } else {
+                return 0; // fallback (should never happen)
+            }
+        }
+
+        return switch (mode) {
+            case "Hourly" -> Math.min(value, 24);
+            case "Daily" -> Math.min(value, 15);
+            case "Weekly" -> Math.min(value, 5);
+            case "Monthly" -> Math.min(value, 12);
+            default -> value;
+        };
+    }
+
+    private void updateDataCountOptions(String mode) {
+        dataCountChoice.getItems().clear();
+
+        switch (mode) {
+            case "Hourly" -> dataCountChoice.getItems().addAll(6, 12, 18, 24);
+            case "Daily"  -> dataCountChoice.getItems().addAll(5, 10, 15);
+            case "Weekly" -> dataCountChoice.getItems().addAll(4, 5);
+            case "Monthly"-> dataCountChoice.getItems().addAll(6, 12);
+            default -> dataCountChoice.getItems().add(10); // fallback
+        }
+
+        // set default value to the first item
+        if (!dataCountChoice.getItems().isEmpty()) {
+            dataCountChoice.setValue(dataCountChoice.getItems().get(0));
+        }
     }
 
     private void loadEnergyBillChart(int userId) {
@@ -120,60 +162,102 @@ public class StatisticsPageController {
         XYChart.Series<String, Number> billSeries = new XYChart.Series<>();
         billSeries.setName("Bill Impact (RM)");
 
-        int maxCount = Math.min(dataCountChoice.getValue(), dataList.size());
-        double maxEnergy = 0;
-        double maxBill = 0;
+        int maxCount = Math.min(getMaxPointsForMode(showByChoice.getValue()), dataList.size());
+        // 🔥 IMPORTANT: reset categories
+        xAxis.setAutoRanging(false);
+        xAxis.getCategories().clear();
 
         for (int i = 0; i < maxCount; i++) {
             EnergyData data = dataList.get(i);
             String mode = showByChoice.getValue();
             String label;
 
-            if ("Hourly".equals(mode)) {
-                label = data.getHour() + ":00"; // e.g., "0:00", "1:00" …
-            } else if ("Daily".equals(mode)) {
-                label = data.getStartDate().format(DateTimeFormatter.ofPattern("dd MMM"));
-            } else if ("Weekly".equals(mode)) {
-                label = data.getStartDate().format(DateTimeFormatter.ofPattern("dd MMM"));
-            } else {
-                label = data.getStartDate().format(DateTimeFormatter.ofPattern("MMM"));
+            switch (mode) {
+                case "Hourly" -> label = data.getHour() + ":00";
+                case "Daily", "Weekly" -> label = data.getStartDate().format(DateTimeFormatter.ofPattern("dd MMM"));
+                default -> label = data.getStartDate().format(DateTimeFormatter.ofPattern("MMM"));
             }
 
+            // ✅ MAKE DUPLICATE LABEL UNIQUE (INVISIBLE)
+            String originalLabel = label;
+            while (xAxis.getCategories().contains(label)) {
+                label += " "; // add invisible space
+            }
+
+            // ✅ THIS LINE IS MISSING
+            xAxis.getCategories().add(label);
+
+            double offset = 0.2; // small value
             energySeries.getData().add(new XYChart.Data<>(label, data.getEnergyUse()));
             billSeries.getData().add(new XYChart.Data<>(label, data.getBillImpact()));
-
-            if (data.getEnergyUse() > maxEnergy) maxEnergy = data.getEnergyUse();
-            if (data.getBillImpact() > maxBill) maxBill = data.getBillImpact();
         }
 
-        energyChart.getData().clear();
-        energyChart.getData().addAll(energySeries, billSeries);
-
         Platform.runLater(() -> {
-            for (XYChart.Series<String, Number> series : energyChart.getData()) {
+            // Clear old data
+            energyChart.getData().clear();
+            energyChart.layout(); // 🔥 force UI refresh
+
+            // Add new series
+            energyChart.getData().addAll(energySeries, billSeries);
+
+            // Rotate labels
+            xAxis.setTickLabelRotation(45);
+
+            // Auto-scale Y-axis
+            yAxis.setAutoRanging(true);
+
+            // Show symbols
+            boolean tooManyPoints = maxCount > 12;
+            if (tooManyPoints) {
+                // Optionally, you can show a tooltip or allow mouse drag zoom
+                energyChart.setOnScroll(event -> {
+                    double deltaY = event.getDeltaY();
+                    if (deltaY != 0) {
+                        yAxis.setUpperBound(yAxis.getUpperBound() * (deltaY > 0 ? 0.9 : 1.1));
+                        yAxis.setLowerBound(yAxis.getLowerBound() * (deltaY > 0 ? 0.9 : 1.1));
+                    }
+                });
+            }
+            energyChart.setCreateSymbols(!tooManyPoints);
+            energyChart.setAnimated(false);
+
+
+            // Color lines
+            for (int i = 0; i < energyChart.getData().size(); i++) {
+                XYChart.Series<String, Number> series = energyChart.getData().get(i);
+
+                String color = (i == 0) ? "black" : "#D3D3D3";
+
+                // ✅ Line color (same as before)
+                Node line = series.getNode().lookup(".chart-series-line");
+                if (line != null) {
+                    line.setStyle("-fx-stroke: " + color + "; -fx-stroke-width: 2px;");
+                }
+
+                // ✅ ADD THIS → Bullet color
                 for (XYChart.Data<String, Number> data : series.getData()) {
-                    if (series.getName().equals("Energy Use (kWh)")) {
-                        data.getNode().setStyle("-fx-bar-fill: black;");
-                    } else if (series.getName().equals("Bill Impact (RM)")) {
-                        data.getNode().setStyle("-fx-bar-fill: #D3D3D3;"); // light grey
+                    if (data.getNode() != null) {
+                        data.getNode().setStyle(
+                                "-fx-background-color: " + color + ", white;"
+                        );
                     }
                 }
             }
         });
+    }
 
-        xAxis.setTickLabelRotation(45);
-        energyChart.setCategoryGap(20);
-        energyChart.setBarGap(5);
+    private int getMaxPointsForMode(String mode) {
+        return getSafeCount(mode);
+    }
 
-        double max = Math.max(maxEnergy, maxBill);
-        if (max == 0) yAxis.setAutoRanging(true);
-        else {
-            double niceUpper = Math.ceil(max / 10.0) * 10;
-            yAxis.setAutoRanging(false);
-            yAxis.setLowerBound(0);
-            yAxis.setUpperBound(niceUpper);
-            yAxis.setTickUnit(niceUpper / 5);
-        }
+    private int getDefaultDataCount(String mode) {
+        return switch (mode) {
+            case "Hourly" -> 24;
+            case "Daily" -> 15;
+            case "Weekly" -> 5;
+            case "Monthly" -> 12;
+            default -> 10;
+        };
     }
 
     private List<EnergyData> fetchEnergyData(int userId) {
@@ -183,7 +267,8 @@ public class StatisticsPageController {
             case "Hourly" -> fetchHourlyData(userId);
             case "Daily" -> fetchDailyData(userId);
             case "Weekly" -> fetchWeeklyData(userId);
-            default -> fetchMonthlyData(userId);
+            case "Monthly" -> fetchMonthlyData(userId);
+            default -> new ArrayList<>();
         };
     }
 
@@ -191,13 +276,18 @@ public class StatisticsPageController {
     private List<EnergyData> fetchHourlyData(int userId) {
         List<EnergyData> list = new ArrayList<>();
         LocalDate today = LocalDate.now();
+        int currentHour = LocalTime.now().getHour();
 
-        // Assuming your database can give hourly data
-        for (int hour = 0; hour < 24; hour++) {
+        int count = getSafeCount("Hourly");
+
+        for (int i = 0; i < count; i++) {
+            int hour = currentHour - (count - 1 - i);
+
+            if (hour < 0) continue; // avoid negative
+
             double energyUse = EnergyUseOverviewDatabase.getEnergyUseByHour(userId, today, hour);
             double billImpact = BillImpactDatabase.getBillByHour(userId, today, hour);
 
-            // For hourly, startDate will carry the hour info
             list.add(new EnergyData(today, today, energyUse, billImpact, hour));
         }
 
@@ -206,7 +296,8 @@ public class StatisticsPageController {
 
     private List<EnergyData> fetchDailyData(int userId) {
         List<EnergyData> list = new ArrayList<>();
-        int count = dataCountChoice.getValue();
+
+        int count = getSafeCount("Daily");
 
         for (int i = 0; i < count; i++) {
             LocalDate date = LocalDate.now().minusDays(count - 1 - i);
@@ -216,12 +307,14 @@ public class StatisticsPageController {
 
             list.add(new EnergyData(date, date, energyUse, billImpact));
         }
+
         return list;
     }
 
     private List<EnergyData> fetchWeeklyData(int userId) {
         List<EnergyData> list = new ArrayList<>();
-        int weeks = Math.min(dataCountChoice.getValue(), 4);
+
+        int weeks = getSafeCount("Weekly");
 
         for (int i = 0; i < weeks; i++) {
             LocalDate end = LocalDate.now().minusWeeks(i);
@@ -230,20 +323,20 @@ public class StatisticsPageController {
             double energyUse = EnergyUseOverviewDatabase.getEnergyUseBetween(userId, start, end);
             double billImpact = BillImpactDatabase.getBillBetween(userId, start, end);
 
-            list.add(0, new EnergyData(start, end, energyUse, billImpact));
+            list.add(0, new EnergyData(start, end, energyUse, billImpact)); // ✅ oldest first
         }
+
         return list;
     }
 
     private List<EnergyData> fetchMonthlyData(int userId) {
         List<EnergyData> list = new ArrayList<>();
-        int count = Math.min(dataCountChoice.getValue(), 12); // max 12 months
 
-        int currentYear = LocalDate.now().getYear(); // get current year
+        int count = getSafeCount("Monthly");
+        LocalDate now = LocalDate.now();
 
-        // Loop from January to December
-        for (int m = 1; m <= count; m++) {
-            LocalDate start = LocalDate.of(currentYear, m, 1);
+        for (int i = 0; i < count; i++) {
+            LocalDate start = now.minusMonths(count - 1 - i).withDayOfMonth(1);
             LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
 
             double energyUse = EnergyUseOverviewDatabase.getEnergyUseBetween(userId, start, end);
@@ -283,17 +376,45 @@ public class StatisticsPageController {
     }
 
     private void refreshSuggestions() {
-        if (!suggestionQueue.isEmpty()) {
+        // ✅ CASE 1: NO SUGGESTIONS
+        if (suggestionQueue.isEmpty()) {
+
+            suggestionPane1.setVisible(false);
+            suggestionPane1.setManaged(false);
+
+            suggestionPane2.setVisible(false);
+            suggestionPane2.setManaged(false);
+
+            buttonBox1.setVisible(false);
+            buttonBox1.setManaged(false);
+
+            buttonBox2.setVisible(false);
+            buttonBox2.setManaged(false);
+
+            successLabel1.setVisible(false);
+            successLabel2.setVisible(false);
+
+            // ⭐ SHOW "NO SUGGESTION"
+            noSuggestionLabel.setVisible(true);
+            noSuggestionLabel.setManaged(true);
+
+            return;
+        }
+
+        // ❌ HIDE empty message if we have data
+        noSuggestionLabel.setVisible(false);
+        noSuggestionLabel.setManaged(false);
+
+        // ✅ FIRST suggestion
+        if (suggestionQueue.size() >= 1) {
             SuggestionDatabase.Suggestion s1 = suggestionQueue.get(0);
             ((Label) suggestionPane1.getChildren().get(0)).setText(s1.getMessage());
+
             suggestionPane1.setVisible(true);
             suggestionPane1.setManaged(true);
             buttonBox1.setVisible(true);
             buttonBox1.setManaged(true);
             successLabel1.setVisible(false);
-        } else {
-            suggestionPane1.setVisible(false);
-            suggestionPane1.setManaged(false);
         }
 
         if (suggestionQueue.size() >= 2) {
@@ -349,6 +470,24 @@ public class StatisticsPageController {
         String today = LocalDate.now().toString();
         List<DailySummaryDatabase.DailySummaryEntry> entries =
                 DailySummaryDatabase.getDailySummaryByDate(currentUser.getId(), today);
+
+        if (entries.isEmpty()) {
+            // Hide the grid and show the no-data label
+            summaryGrid.setVisible(false);
+            summaryGrid.setManaged(false);
+
+            noDataLabel.setVisible(true);
+            noDataLabel.setManaged(true);
+            noDataLabel.setText("No data available");
+            return;
+        }
+
+        // If we have data, show the grid and hide the no-data label
+        summaryGrid.setVisible(true);
+        summaryGrid.setManaged(true);
+
+        noDataLabel.setVisible(false);
+        noDataLabel.setManaged(false);
 
         // Clear old data
         desc1.setText("N/A");

@@ -99,9 +99,15 @@
                            visible="false"
                            managed="false"/>
 
-                <Label fx:id="errorLabel"
-                       textFill="red"
-                       style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
+                <StackPane>
+                    <Label fx:id="errorLabel"
+                           textFill="red"
+                           style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
+
+                    <Label fx:id="successLabel"
+                           textFill="green"
+                           style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
+                </StackPane>
 
                 <HBox spacing="5" alignment="CENTER_LEFT">
                     <CheckBox text="show password"
