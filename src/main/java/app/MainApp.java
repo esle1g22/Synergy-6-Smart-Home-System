@@ -1,5 +1,6 @@
 package app;
 
+import app.core.DataPollingService;
 import app.util.FontLoader;
 import app.core.Navigator;
 import app.database.DatabaseManager;
@@ -33,6 +34,17 @@ public class MainApp extends Application {
         Navigator.init(stage);
         stage.setTitle("Synergy-6");
         stage.show();
+        DataPollingService.start(1,10);
+    }
+
+    /**
+     * Called automatically by JavaFX when the app window is closed.
+     * Ensures background threads are shut down cleanly.
+     */
+    @Override
+    public void stop() {
+        DataPollingService.shutdown();
+        System.out.println("App closed cleanly.");
     }
 }
 

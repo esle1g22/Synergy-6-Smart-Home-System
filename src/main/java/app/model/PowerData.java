@@ -9,36 +9,34 @@ import java.time.LocalDateTime;
  */
 public class PowerData {
 
-    /** The type of the data, might be: hourly or daily. **/
-    private String type;
     /** Date time of the data. **/
-    private LocalDateTime datetime;
+    private LocalDateTime startDateTime, endDateTime;
     /** Power consumed in Watt (W).**/
     private double value;
 
 
     /** Constructor for the power data class.
-     * @param type Data's type such as hourly or daily.
-     * @param datetime Data's timestamp.
+     * @param startDateTime Data starting timestamp.
+     * @param endDateTime Data ending timestamp.
      * @param value Power consumed in unit of Watt (W). **/
-    public PowerData(String type, LocalDateTime datetime, double value) {
-        this.type = type;
-        this.datetime = datetime;
+    public PowerData(LocalDateTime startDateTime, LocalDateTime endDateTime, double value) {
+        this.startDateTime = startDateTime;
+        this.endDateTime = endDateTime;
         this.value = value;
     }
 
-    /** Type getter method.
-     * @return Data type which is hourly or daily.
+    /** Starting date time getter method.
+     * @return Data starting timestamp.
      * **/
-    public String getType() {
-        return type;
+    public LocalDateTime getStartDateTime() {
+        return startDateTime;
     }
 
-    /** DateTime getter method.
-     * @return Data timestamp.
+    /** Ending date time getter method.
+     * @return Data ending timestamp.
      * **/
-    public LocalDateTime getDateTime() {
-        return datetime;
+    public LocalDateTime getEndDateTime() {
+        return endDateTime;
     }
 
     /** Value getter method.

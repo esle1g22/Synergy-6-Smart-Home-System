@@ -7,6 +7,10 @@ import java.net.URI;
 import java.net.http.*;
 import java.util.ArrayList;
 import java.util.Random;
+import java.util.Scanner;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -21,8 +25,7 @@ public class APIHandler {
 
     /** Initialize of the API HTTP Client **/
     private static final HttpClient client = HttpClient.newHttpClient();
-    /** Dummy variable for the switch status **/
-    private boolean dummySwitch = false;
+
 
 
     /**
@@ -31,10 +34,23 @@ public class APIHandler {
      * @throws InterruptedException The POST been interrupted
      */
     public static void main(String[] args) throws IOException, InterruptedException {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Enter your option: ");
+        String name = scanner.nextLine();
         APIHandler apiHandler = new APIHandler();
-        // apiHandler.toggleSwitch("ABCD");
-        //System.out.println(apiHandler.getData("ABCD").getFirst().getValue());
-        System.out.println(apiHandler.connectInternet("normal", "Ong-2.4G", "", "unifi6601"));
+        switch (Integer.parseInt(name)) {
+            case 1:
+                System.out.println(apiHandler.toggleSwitch(1));
+                break;
+            case 2:
+                System.out.println(apiHandler.getData(1));
+                break;
+            case 3:
+                for (int i = 0; i < 5; i++) {
+                    System.out.println(apiHandler.connectInternet("wpa", "USMC", "hyo1u23", "Onghuayu123"));
+                }
+                break;
+        }
     }
 
     /**
@@ -101,62 +117,113 @@ public class APIHandler {
 
     /**
      * To run this function, please make sure ESP32 connect to the Wi-Fi.
+     * Dummy mode if boolean passed.
+     * @param status Previous state of the switch.
+     * @return The status of switch in dummy mode.
+     */
+    public boolean toggleSwitch(boolean status) {
+        return !status;
+    }
+
+    /**
+     * To run this function, please make sure ESP32 connect to the Wi-Fi.
      * Dummy code build to have an internal state, it switches off if it is on.
-     * @param mac The MAC address of the device wanted to control.
-     * @throws IOException The client has been shutdown.
-     * @throws InterruptedException The post been interrupted.
+     * @param applianceID The appliance ID of the device wanted to control.
      * @return The status of switch, if failed also shows false.
      */
-    public boolean toggleSwitch(String mac) throws IOException, InterruptedException {
+    public boolean toggleSwitch(int applianceID) {
+        try {
+            /* WAITING : Need a MAC to IP function */
+            String ipAddress = "10.100.16.150";
+            String api = "http://" + ipAddress + "/toggle";
 
-        /* WAITING : Need a MAC to IP function */
-        String ipAddress = "10.100.16.90";
-        String api = "http://" + ipAddress + "/toggle";
+            // POST data as URL-encoded
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(api))
+                    .GET()
+                    .build();
+            HttpResponse<String> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(api))
-                .GET()
-                .build();
-        HttpResponse<String> response =
-                client.send(request, HttpResponse.BodyHandlers.ofString());
+            // Check HTTP status first
+            int statusCode = response.statusCode();
+            if (statusCode == 200) {
+                // Parse JSON body
+                JsonObject jsonObject = JsonParser
+                        .parseString(response.body())
+                        .getAsJsonObject();
 
-        /* WAITING : Will change to return base on api return value, open = 1 */
-        System.out.println(response.body());
+               return jsonObject.get("status").getAsBoolean();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-        /* Dummy code to get turn on or off */
-        dummySwitch = !dummySwitch;
-        return dummySwitch;
+        // If didn't stop then always return false
+        return false;
     }
 
     /**
      * To run this function, please make sure ESP32 connect to the Wi-Fi.
      * Dummy code build return data randomly.
-     * @param mac The MAC address of the device wanted to control.
-     * @throws IOException The client has been shutdown.
-     * @throws InterruptedException The post been interrupted.
+     * @param dataCount The dummy data count required.
      * @return A list of PowerData where include.
      */
-    public ArrayList<PowerData> getData(String mac) throws IOException, InterruptedException {
-        /* WAITING : Need a MAC to IP function
-        String ipAddress = "10.100.16.90";
-        String api = "http://" + ipAddress + "/data";
+    public ArrayList<PowerData> getDummyData(int dataCount) {
+            Random random = new Random();
+            ArrayList<PowerData> dummyDataList = new ArrayList<>();
+            for (int i=0; i < dataCount; i++) {
+                PowerData dummyData = new PowerData(Formatter.stringToDateTime("2026-03-31 10:00:00"),
+                        Formatter.stringToDateTime("2026-03-31 10:02:00"),
+                        (10 * random.nextDouble()) / 1000);
+                dummyDataList.add(dummyData);
+            }
+            return dummyDataList;
+    }
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(api))
-                .GET()
-                .build();
-        HttpResponse<String> response =
-                client.send(request, HttpResponse.BodyHandlers.ofString());
+    /**
+     * To run this function, please make sure ESP32 connect to the Wi-Fi.
+     * Dummy code build return data randomly.
+     * @param applianceID The appliance ID of the device wanted to control.
+     * @return A list of PowerData where include.
+     */
+    public ArrayList<PowerData> getData(int applianceID) {
+        try {
+            // WAITING : Need an App ID to IP function
+            String ipAddress = "10.100.16.150";
+            String api = "http://" + ipAddress + "/data";
 
-        /* WAITING : Will change to return base on api return value, in form of (data, date, power)
-        System.out.println(response.body());*/
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(api))
+                    .GET()
+                    .build();
+            HttpResponse<String> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        Random random = new Random();
-        ArrayList<PowerData> dummyDataList = new ArrayList<>();
-        PowerData dummyData = new PowerData("hourly",
-                Formatter.stringToDateTime("2026-03-31 10:00:00"),
-                10 * random.nextDouble());
-        dummyDataList.add(dummyData);
-        return dummyDataList;
+            // List preparation & json conversion
+            ArrayList<PowerData> returnDataList = new ArrayList<>();
+            JsonObject jsonObject = JsonParser.parseString(response.body()).getAsJsonObject();
+            JsonArray readings = jsonObject.getAsJsonArray("readings");
+
+            // Json data append to list
+            for (JsonElement entry : readings) {
+                JsonObject obj = entry.getAsJsonObject();
+                String startTimestamp = obj.get("start_timestamp").getAsString();
+                String endTimestamp = obj.get("end_timestamp").getAsString();
+                double power     = obj.get("power_consumed").getAsDouble();
+                PowerData returnData = new PowerData(
+                        Formatter.stringToDateTime(startTimestamp),
+                        Formatter.stringToDateTime(endTimestamp),
+                        power
+                );
+                returnDataList.add(returnData);
+            }
+
+            return returnDataList;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("No data available.");
+        }
+        return null;
     }
 }
