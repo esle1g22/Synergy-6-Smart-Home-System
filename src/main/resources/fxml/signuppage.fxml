@@ -74,8 +74,9 @@
                     <Label text="(Send)"
                            underline="true"
                            style="-fx-font-size: 12px; -fx-text-fill: black; -fx-padding: 2 6 2 6; -fx-cursor: hand;"
-                           StackPane.alignment="CENTER_RIGHT"/>
-                    <!-- onMouseClicked="#sendOTP" -->
+                           StackPane.alignment="CENTER_RIGHT"
+                           fx:id="sendOtpLabel"
+                           onMouseClicked="#sendOTP"/>
                 </StackPane>
             </VBox>
 
@@ -98,9 +99,15 @@
                            visible="false"
                            managed="false"/>
 
-                <Label fx:id="errorLabel"
-                       textFill="red"
-                       style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
+                <StackPane>
+                    <Label fx:id="errorLabel"
+                           textFill="red"
+                           style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
+
+                    <Label fx:id="successLabel"
+                           textFill="green"
+                           style="-fx-font-size: 12px; -fx-padding: 4 0 6 0;"/>
+                </StackPane>
 
                 <HBox spacing="5" alignment="CENTER_LEFT">
                     <CheckBox text="show password"

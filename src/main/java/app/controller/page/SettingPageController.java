@@ -2,14 +2,18 @@ package app.controller.page;
 
 import app.controller.component.DeleteAccountController;
 import app.controller.component.LogOutController;
+import app.core.DataPollingService;
 import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
 import app.util.RememberUser;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -35,7 +39,31 @@ public class SettingPageController {
         if (result) {
             Session.removeCurrentUser();
             RememberUser.removeRememberedUser();
+            DataPollingService.shutdown();
             Navigator.goTo("welcomepage", false);
+        }
+    }
+
+    // Method that will be called by FXML
+    public void openTerms(Event event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/terms.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Terms & Conditions");
+            stage.setScene(new Scene(root));
+
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setResizable(false);
+
+            // Tie the popup to the current window
+            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
+
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -50,12 +78,9 @@ public class SettingPageController {
         stage.showAndWait();
 
         if (controller.getAnswer()) {
-            if (UserDatabase.deleteAccount(Session.getCurrentUser(), controller.getPasswordField())) {
-                Navigator.goTo("welcomepage", false);
-            }
-            else {
-                controller.showPasswordError();
-            }
+            RememberUser.removeRememberedUser();
+            DataPollingService.shutdown();
+            Navigator.goTo("welcomepage", false);
         }
     }
 

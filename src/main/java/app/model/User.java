@@ -1,11 +1,27 @@
 package app.model;
 
+/**
+ * A class used to build a model of a user.
+ * This class handles:
+ * - Setting and retrieve user's data.
+ */
 public class User {
+
+    /** Unique user id **/
     private int id;
+    /** Username **/
     private String username;
+    /** User's email address **/
     private String email;
+    /** User's role: admin or others **/
     private String role;
 
+
+    /** Constructor for the user class.
+     * @param id User ID from database.
+     * @param username Username of this user.
+     * @param email User's email address.
+     * @param role User's role, might be admin. **/
     public User(int id, String username, String email, String role) {
         this.id = id;
         this.username = username;
@@ -13,27 +29,37 @@ public class User {
         this.role = role;
     }
 
-    public User(String username) {
-        this.username = username;
-        this.role = "user";
-    }
-
+    /** User ID getter method.
+     * @return Unique user ID.
+     **/
     public int getId() {
         return id;
     }
 
+    /** Username getter method.
+     * @return Username.
+     **/
     public String getUsername() {
         return username;
     }
 
+    /** Email address getter method.
+     * @return User's email address.
+     **/
     public String getEmail() {
         return email;
     }
 
+    /** Role getter method.
+     * @return User's role, admin or else.
+     **/
     public String getRole() {
         return role;
     }
 
+    /** Admin checking method.
+     * @return True if role is admin, else false.
+     **/
     public boolean isAdmin() {
         return "admin".equals(role);
     }

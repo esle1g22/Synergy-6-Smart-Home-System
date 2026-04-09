@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="300.0" prefWidth="420.0"
+<AnchorPane prefHeight="320.0" prefWidth="350.0"
             style="-fx-background-color: #ffed90;"
             xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -50,17 +50,47 @@
 
             </StackPane>
 
+            <!-- Confirm Password Section -->
+            <VBox spacing="6" alignment="CENTER_LEFT">
+
+                <Label text="Confirm Password" style="-fx-font-size: 14px;" />
+
+                <!-- Stack for show/hide confirm password -->
+                <StackPane>
+
+                    <!-- Hidden Confirm Password -->
+                    <PasswordField fx:id="confirmPasswordField"
+                                   promptText="Confirm your password"
+                                   style="-fx-background-radius:8;" />
+
+                    <!-- Visible Confirm Password -->
+                    <TextField fx:id="confirmPasswordTextField"
+                               promptText="Confirm your password"
+                               visible="false"
+                               managed="false"
+                               style="-fx-background-radius:8;" />
+
+                </StackPane>
+
+            </VBox>
+
             <!-- Show Password Checkbox -->
             <CheckBox fx:id="showPasswordCheckBox"
                       text="Show Password"
                       style="-fx-font-size: 11px;" />
 
-            <!-- Message Label (error / success SAME POSITION) -->
-            <Label fx:id="messageLabel"
-                   text=""
-                   style="-fx-font-size: 11px;"
-                   visible="false"
-                   managed="false"/>
+            <StackPane>
+                <!-- Message Label (error / success SAME POSITION) -->
+                <Label fx:id="errorLabel"
+                    text=""
+                    textFill="red"
+                    style="-fx-font-size: 11px;"/>
+
+                <Label fx:id="correctLabel"
+                    text=""
+                    textFill="green"
+                    style="-fx-font-size: 11px;"/>
+            <StackPane/>
 
         </VBox>
 

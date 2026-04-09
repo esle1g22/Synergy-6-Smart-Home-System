@@ -1,5 +1,7 @@
 package app.controller.component;
 
+import app.core.Session;
+import app.database.UserDatabase;
 import app.util.Formatter;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
@@ -11,7 +13,7 @@ import org.w3c.dom.Text;
 
 public class DeleteAccountController {
     @FXML
-    private Label messageLabel, errorLabel;
+    private Label errorLabel;
 
     @FXML
     private PasswordField passwordField;
@@ -54,18 +56,14 @@ public class DeleteAccountController {
         return answer;
     }
 
-    public String getPasswordField() {
-        return passwordField.getText();
-    }
-
-    public void showPasswordError() {
-        errorLabel.setText("Password incorrect!");
-    }
-
     @FXML
     private void handleYes() {
-        answer = true;
-        close();
+        if (UserDatabase.deleteAccount(Session.getCurrentUsername(), passwordField.getText())) {
+            answer = true;
+            close();
+        } else {
+            errorLabel.setText("Password incorrect!");
+        }
     }
 
     @FXML
@@ -75,7 +73,7 @@ public class DeleteAccountController {
     }
 
     private void close() {
-        Stage stage = (Stage) messageLabel.getScene().getWindow();
+        Stage stage = (Stage) errorLabel.getScene().getWindow();
         stage.close();
     }
 }
