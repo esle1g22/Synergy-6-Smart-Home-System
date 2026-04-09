@@ -1,5 +1,6 @@
 package app.core;
 
+import app.database.ApplianceDatabase;
 import app.model.PowerData;
 import app.util.Formatter;
 import java.io.IOException;
@@ -22,7 +23,7 @@ import com.google.gson.JsonParser;
  * - ESP32 switch control.
  * - ESP32 data fetching.
  */
-public class APIHandler {
+public class ApiHandler {
 
     /** Initialize of the API HTTP Client **/
     private static final HttpClient client = HttpClient.newHttpClient();
@@ -34,11 +35,11 @@ public class APIHandler {
      * @throws IOException When the client shutdown.
      * @throws InterruptedException The POST been interrupted
      */
-    public static void main(String[] args) throws IOException, InterruptedException {
+    public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         System.out.print("Enter your option: ");
         String name = scanner.nextLine();
-        APIHandler apiHandler = new APIHandler();
+        ApiHandler apiHandler = new ApiHandler();
         switch (Integer.parseInt(name)) {
             case 1:
                 System.out.println(apiHandler.toggleSwitch(1));
@@ -209,7 +210,7 @@ public class APIHandler {
     public ArrayList<PowerData> getData(int applianceID) {
         try {
             // WAITING : Need an App ID to IP function
-            String ipAddress = "10.100.16.150";
+            String ipAddress = ApplianceDatabase.getIpById(applianceID);
             String api = "http://" + ipAddress + "/data";
 
             HttpRequest request = HttpRequest.newBuilder()
@@ -243,6 +244,7 @@ public class APIHandler {
             e.printStackTrace();
             System.out.println("No data available.");
         }
+        ApplianceDatabase.updateIpById(applianceID, null);
         return null;
     }
 }
