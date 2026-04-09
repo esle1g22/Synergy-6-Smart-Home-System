@@ -54,6 +54,47 @@ public class ApplianceDatabase {
         return names;
     }
 
+    public static List<Integer> getApplianceIdsByUser(int userId) {
+        String sql = "SELECT id FROM appliances WHERE user_id = ?";
+        List<Integer> ids = new ArrayList<>();
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getInt("id"));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get appliance IDs failed: " + e.getMessage());
+        }
+
+        return ids;
+    }
+
+    public static String getIpById(int applianceId) {
+        String sql = "SELECT ip_address FROM appliances WHERE id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, applianceId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("ip_address");
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get IP by ID failed: " + e.getMessage());
+        }
+
+        return null;
+    }
+
     public static boolean toggleAppliance(int applianceId) {
         String sql = "UPDATE appliances SET status = CASE WHEN status = 0 THEN 1 ELSE 0 END WHERE id = ?";
 
