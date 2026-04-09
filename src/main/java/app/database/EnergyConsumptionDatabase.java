@@ -1,9 +1,12 @@
 package app.database;
 
+import app.model.PowerData;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 public class EnergyConsumptionDatabase {
 
@@ -20,6 +23,37 @@ public class EnergyConsumptionDatabase {
 
         } catch (SQLException e) {
             System.err.println("Add consumption record failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean importPowerData(int applianceId, List<PowerData> dataList) {
+        if (dataList == null || dataList.isEmpty()) {
+            return true;
+        }
+
+        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, recorded_at) VALUES (?, ?, ?)";
+
+        try (Connection conn = DatabaseManager.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                for (PowerData data : dataList) {
+                    pstmt.setInt(1, applianceId);
+                    pstmt.setDouble(2, data.getValue());
+                    pstmt.setString(3, data.getDate());
+                    pstmt.addBatch();
+                }
+                pstmt.executeBatch();
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Import power data failed: " + e.getMessage());
             return false;
         }
     }
