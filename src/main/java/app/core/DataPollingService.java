@@ -1,5 +1,7 @@
 package app.core;
 
+import app.database.ApplianceDatabase;
+import app.model.Appliance;
 import app.model.PowerData;
 import javafx.application.Platform;
 
@@ -44,18 +46,16 @@ public class DataPollingService {
         // Schedule with timer
         executor.scheduleAtFixedRate(() -> {
             try {
-                ArrayList<Integer> applianceIdArrayList = new ArrayList<>();
-                applianceIdArrayList.add(1);
-                applianceIdArrayList.add(2);
-                for (Integer applianceId : applianceIdArrayList) {
+                List<Appliance> applianceArrayList = ApplianceDatabase.getAllAppliancesByUser(currentUserId);
+                for (Appliance appliance : applianceArrayList) {
                     List<PowerData> data;
-                    if (false) {
-                        data = apiHandler.getData(applianceId);
+                    if (appliance.getIpAddress() != null) {
+                        data = apiHandler.getData(appliance.getId());
                     } else {
                         data = apiHandler.getDummyData(2);
                     }
                     if (data != null && !data.isEmpty()) {
-                        System.out.println(applianceId + " consumed " + data.getFirst().getValue() + " from " + data.getFirst().getStartDateTime() + " to " + data.getFirst().getEndDateTime());
+                        System.out.println(appliance.getId() + " consumed " + data.getFirst().getValue() + " from " + data.getFirst().getStartDateTime() + " to " + data.getFirst().getEndDateTime());
                     }
                     //** UPDATE DATA BASED ON APP ID **//
                 }
