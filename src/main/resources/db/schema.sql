@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS energy_consumption (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     appliance_id INTEGER NOT NULL,
     consumption REAL NOT NULL,
-    recorded_at TEXT NOT NULL DEFAULT (datetime('now')),
+    recorded_at DATETIME NOT NULL DEFAULT (datetime('now')),
+    end_time DATETIME,
     FOREIGN KEY (appliance_id) REFERENCES appliances(id)
 );
 
