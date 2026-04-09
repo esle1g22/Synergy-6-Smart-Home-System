@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            prefHeight="400.0" prefWidth="350.0"
+            style="-fx-background-color: #ffed90; -fx-padding: 20">
+
+    <VBox spacing="15" alignment="CENTER" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0"
+          AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+
+        <!-- Title -->
+        <Label text="About Us"
+               style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+        <!-- Scrollable Content -->
+        <ScrollPane fitToWidth="true" prefHeight="380" pannable="true"
+                    hbarPolicy="NEVER" vbarPolicy="NEVER">
+            <content>
+                <VBox spacing="10">
+
+                    <Label wrapText="true"
+                           text="Welcome to SYnergy6! We are passionate about creating smart, user-friendly applications that help you manage your energy and resources efficiently." />
+
+                    <Label wrapText="true"
+                           text="Our mission is to empower users with actionable insights and innovative tools to reduce energy consumption and save costs, all while maintaining convenience and comfort." />
+
+                    <Label wrapText="true"
+                           text="Founded in 2025, our team combines expertise in software development, energy analytics, and user experience design to deliver reliable solutions that truly make a difference." />
+
+                    <Label wrapText="true"
+                           text="We value your feedback and continuously improve our app based on your suggestions. Our commitment is to provide a secure, transparent, and enjoyable experience for all users." />
+
+                    <Label wrapText="true"
+                           text="Thank you for choosing SYnergy6. Together, we can create a smarter and more sustainable future." />
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </VBox>
+</AnchorPane>

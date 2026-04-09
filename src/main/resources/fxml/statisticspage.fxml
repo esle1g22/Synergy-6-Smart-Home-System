@@ -20,7 +20,7 @@
 
         <VBox spacing="10"
               AnchorPane.topAnchor="50"
-              AnchorPane.bottomAnchor="20"
+              AnchorPane.bottomAnchor="30"
               AnchorPane.leftAnchor="0"
               AnchorPane.rightAnchor="0">
 
@@ -82,12 +82,12 @@
                                         <!-- StackPane to overlay grid and no-data label -->
                                         <StackPane>
                                                 <!-- Grid with daily summary data -->
-                                                <GridPane fx:id="summaryGrid" hgap="10" vgap="2">
+                                                <GridPane fx:id="summaryGrid" hgap="10" vgap="5">
 
                                                         <!-- Column constraints -->
                                                         <columnConstraints>
-                                                                <ColumnConstraints minWidth="50" maxWidth="80" hgrow="ALWAYS"/>
-                                                                <ColumnConstraints minWidth="10" hgrow="NEVER"/>
+                                                                <ColumnConstraints minWidth="50" hgrow="NEVER"/>
+                                                                <ColumnConstraints hgrow="ALWAYS"/>
                                                         </columnConstraints>
 
                                                         <!-- Row 0 -->
@@ -141,15 +141,13 @@
                                                                alignment="CENTER_RIGHT"/>
                                                 </GridPane>
 
-                                                <!-- No data label -->
-                                                <Label fx:id="noDataLabel"
-                                                       text="No data available"
-                                                       style="-fx-text-fill: grey; -fx-font-weight: bold; -fx-font-size: 15px;"
-                                                       visible="false"
-                                                       managed="false"
-                                                       wrapText="true"
-                                                       alignment="CENTER"
-                                                       StackPane.alignment="TOP_CENTER"/>
+                                                <ImageView fx:id="backgroundImage8"
+                                                           fitWidth="120"
+                                                           fitHeight="150"
+                                                           preserveRatio="false"
+                                                           visible="false"
+                                                           managed="false">
+                                                </ImageView>
                                         </StackPane>
                                 </VBox>
                         </ScrollPane>
@@ -165,108 +163,57 @@
                 <!-- ===== SUGGESTION SECTION ===== -->
                 <Label text="Suggestion"
                        underline="true"
-                       style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
+                       style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
 
-                <ScrollPane fitToWidth="true"
-                            pannable="true"
-                            hbarPolicy="NEVER"
-                            vbarPolicy="NEVER"
-                            prefHeight="250"
-                            style="-fx-background-color: transparent;">
+                <VBox spacing="4" VBox.vgrow="ALWAYS">
+                        <ScrollPane fitToWidth="true"
+                                    pannable="true"
+                                    hbarPolicy="NEVER"
+                                    vbarPolicy="NEVER"
+                                    VBox.vgrow="ALWAYS"
+                                    style="-fx-background-color: transparent;">
 
-                        <VBox spacing="4">
+                                <VBox spacing="4">
+                                        <!-- Suggestion 1 -->
+                                        <VBox fx:id="suggestionPane1" spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 5;">
+                                                <Label text="Water heater #1 is idling. (Power using 10W but normal 500W). Closing it may help you save RM0.02 per hour."
+                                                       wrapText="true"
+                                                       maxWidth="Infinity"
+                                                       style="-fx-font-size: 10px;"/>
+                                                <Label fx:id="successLabel1" text="Switch off successfully" visible="false" style="-fx-font-size: 12px; -fx-text-fill: green;"/>
+                                                <HBox fx:id="buttonBox1" spacing="6" alignment="CENTER_RIGHT">
+                                                        <Button text="Dismiss" prefWidth="75" onAction="#handleDismiss1" style="-fx-background-color: #cca881; -fx-font-size: 10px;"/>
+                                                        <Button text="Switch Off" prefWidth="75" onAction="#handleSwitchOff1" style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px;"/>
+                                                </HBox>
+                                        </VBox>
 
-                                <!-- Suggestion 1 -->
-                                <AnchorPane fx:id="suggestionPane1"
-                                            style="-fx-background-color: #f7e897; -fx-padding: 5;"
-                                            prefHeight="70">
+                                        <!-- Suggestion 2 -->
+                                        <VBox fx:id="suggestionPane2" spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 5;">
+                                                <Label text="Fridge power usage abnormal high. Please check the appliance. (Power using 1500W but normal 700W)."
+                                                       wrapText="true"
+                                                       maxWidth="Infinity"
+                                                       style="-fx-font-size: 10px;"/>
+                                                <Label fx:id="successLabel2" text="Switch off successfully" visible="false" style="-fx-font-size: 12px; -fx-text-fill: green;"/>
+                                                <HBox fx:id="buttonBox2" spacing="6" alignment="CENTER_RIGHT">
+                                                        <Button text="Dismiss" prefWidth="75" onAction="#handleDismiss2" style="-fx-background-color: #cca881; -fx-font-size: 10px;"/>
+                                                        <Button text="Switch Off" prefWidth="75" onAction="#handleSwitchOff2" style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px;"/>
+                                                </HBox>
+                                        </VBox>
 
-                                        <Label text="Water heater #1 is idling. (Power using 10W but normal 500W). Closing it may help you save RM0.02 per hour."
-                                               wrapText="true"
-                                               style="-fx-font-size: 10px;"
-                                               AnchorPane.topAnchor="4"
-                                               AnchorPane.leftAnchor="4"
-                                               AnchorPane.rightAnchor="4"
-                                               AnchorPane.bottomAnchor="36"/>
-
-                                        <!-- SUCCESS MESSAGE -->
-                                        <Label fx:id="successLabel1"
-                                               text="Switch off successfully"
-                                               visible="false"
-                                               style="-fx-font-size: 12px; -fx-text-fill: green;"
-                                               AnchorPane.bottomAnchor="8"
-                                               AnchorPane.leftAnchor="4"/>
-
-                                        <HBox fx:id = "buttonBox1"
-                                              spacing="6"
-                                              alignment="CENTER_RIGHT"
-                                              AnchorPane.bottomAnchor="4"
-                                              AnchorPane.rightAnchor="4">
-
-                                                <Button text="Dismiss"
-                                                        prefWidth="75"
-                                                        prefHeight="20"
-                                                        onAction="#handleDismiss1"
-                                                        style="-fx-background-color: #cca881; -fx-font-size: 10px;"/>
-
-                                                <Button text="Switch Off"
-                                                        prefWidth="75"
-                                                        prefHeight="20"
-                                                        onAction="#handleSwitchOff1"
-                                                        style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px;"/>
-                                        </HBox>
-                                </AnchorPane>
-
-                                <!-- Suggestion 2 -->
-                                <AnchorPane fx:id="suggestionPane2" style="-fx-background-color: #f7e897; -fx-padding: 5;"
-                                            prefHeight="70">
-
-                                        <Label text="Fridge power usage abnormal high. Please check the appliance. (Power using 1500W but normal 700W)."
-                                               wrapText="true"
-                                               style="-fx-font-size: 10px;"
-                                               AnchorPane.topAnchor="4"
-                                               AnchorPane.leftAnchor="4"
-                                               AnchorPane.rightAnchor="4"
-                                               AnchorPane.bottomAnchor="36"/>
-
-                                        <!-- SUCCESS MESSAGE -->
-                                        <Label fx:id="successLabel2"
-                                               text="Switch off successfully"
-                                               visible="false"
-                                               style="-fx-font-size: 12px; -fx-text-fill: green;"
-                                               AnchorPane.bottomAnchor="10"
-                                               AnchorPane.leftAnchor="8"/>
-
-                                        <HBox spacing="10"
-                                              fx:id = "buttonBox2"
-                                              alignment="CENTER_RIGHT"
-                                              AnchorPane.bottomAnchor="8"
-                                              AnchorPane.rightAnchor="8">
-
-                                                <Button text="Dismiss"
-                                                        prefWidth="75"
-                                                        prefHeight="20"
-                                                        onAction="#handleDismiss2"
-                                                        style="-fx-background-color: #cca881; -fx-font-size: 10px;"/>
-
-                                                <Button text="Switch Off"
-                                                        prefWidth="75"
-                                                        prefHeight="20"
-                                                        onAction="#handleSwitchOff2"
-                                                        style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px;"/>
-                                        </HBox>
-                                </AnchorPane>
-                                <StackPane prefWidth="400" prefHeight="200">
-                                        <Label fx:id="noSuggestionLabel"
-                                               text="No suggestions available"
-                                               style="-fx-text-fill: grey; -fx-font-weight: bold; -fx-font-size: 15px;"
-                                               visible="false"
-                                               managed="false"
-                                               alignment="CENTER"
-                                               StackPane.alignment="TOP_CENTER"/>
-                                </StackPane>
-                        </VBox>
-                </ScrollPane>
+                                        <!-- No suggestions label -->
+                                        <StackPane style="-fx-background-color: #f7e897; -fx-background-radius: 5;">
+                                                <Label fx:id="noSuggestionLabel"
+                                                       text="No suggestions available"
+                                                       visible="false"
+                                                       managed="false"
+                                                       alignment="CENTER"
+                                                       maxWidth="Infinity"
+                                                       wrapText="true"
+                                                       style="-fx-text-fill: grey; -fx-font-weight: bold; -fx-font-size: 15px;"/>
+                                        </StackPane>
+                                </VBox>
+                        </ScrollPane>
+                </VBox>
 
                 <!-- Divider -->
                 <HBox spacing="5" alignment="CENTER">
@@ -278,52 +225,57 @@
                 <!-- ===== ENERGY OVERVIEW ===== -->
                 <Label text="Energy User Overview"
                        underline="true"
-                       style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
+                       style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
 
                 <!-- ===== Legend (Compact) ===== -->
-                <HBox alignment="CENTER" spacing="1">
+                <HBox alignment="CENTER" spacing="4">
                         <!-- Green for Energy Cost -->
-                        <Label text="Energy" style="-fx-font-size: 12px;">
+                        <Label text="Energy Consumed (kWh)" style="-fx-font-size: 12px;">
                                 <graphic>
                                         <javafx.scene.shape.Rectangle width="8" height="8" fill="black"/>
                                 </graphic>
                         </Label>
 
                         <!-- Red for Bill Impact -->
-                        <Label text="Bill" style="-fx-font-size: 12px;">
+                        <Label text="Bill Price (RM)" style="-fx-font-size: 12px;">
                                 <graphic>
                                         <javafx.scene.shape.Rectangle width="8" height="8" fill="#D3D3D3"/>
                                 </graphic>
                         </Label>
                 </HBox>
 
-                <VBox spacing="1" VBox.vgrow="ALWAYS" alignment="CENTER" AnchorPane.topAnchor="25" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+                <VBox spacing="1" alignment="CENTER" AnchorPane.topAnchor="25" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
                         <!-- Flexible spacer pushes chart down -->
-                        <Region VBox.vgrow="NEVER"/>
+                        <Region VBox.vgrow="ALWAYS"/>
                         <LineChart fx:id="energyChart"
-                                   prefHeight="380.0" prefWidth="320.0"
+                                   prefHeight="210.0" prefWidth="320.0"
+                                   minHeight="210.0"
+                                   minWidth="320.0"
+                                   maxHeight="210.0"
+                                   maxWidth="320.0"
                                    animated="false"
-                                   legendVisible="true"
+                                   legendVisible="false"
                                    horizontalGridLinesVisible="true"
                                    verticalGridLinesVisible="false"
                                    style="-fx-background-color: transparent;">
                                 <xAxis>
-                                        <CategoryAxis fx:id="xAxis"/>
+                                        <CategoryAxis fx:id="xAxis" tickLabelRotation="45" gapStartAndEnd="false"/>
                                 </xAxis>
                                 <yAxis>
                                         <NumberAxis fx:id="yAxis"
                                                     autoRanging="true"
-                                                    lowerBound="0.0"
-                                                    tickUnit="2.0"/>
+                                                    forceZeroInRange="false"/>
                                 </yAxis>
                         </LineChart>
 
-                        <HBox spacing="10" alignment="CENTER">
+                        <HBox spacing="10" alignment="CENTER" VBox.vgrow="NEVER">
                                 <Label text="Show By:"/>
                                 <ChoiceBox fx:id="showByChoice" prefWidth="70"/>
-                                <Label text="Data Count:"/>
+                                <Label text="How many:"/>
                                 <ChoiceBox fx:id="dataCountChoice" prefWidth="70"/>
                         </HBox>
+                        <!-- Spacer pushes everything upward -->
+                        <Region VBox.vgrow="ALWAYS"/>
                 </VBox>
         </VBox>
 </AnchorPane>
