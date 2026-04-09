@@ -95,6 +95,22 @@ public class ApplianceDatabase {
         return null;
     }
 
+    public static boolean updateIpById(int applianceId, String ipAddress) {
+        String sql = "UPDATE appliances SET ip_address = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, ipAddress);
+            pstmt.setInt(2, applianceId);
+            return pstmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Update IP by ID failed: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static boolean toggleAppliance(int applianceId) {
         String sql = "UPDATE appliances SET status = CASE WHEN status = 0 THEN 1 ELSE 0 END WHERE id = ?";
 

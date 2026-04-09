@@ -32,7 +32,7 @@ public class EnergyConsumptionDatabase {
             return true;
         }
 
-        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, recorded_at) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, recorded_at, end_time) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection()) {
             conn.setAutoCommit(false);
@@ -41,7 +41,8 @@ public class EnergyConsumptionDatabase {
                 for (PowerData data : dataList) {
                     pstmt.setInt(1, applianceId);
                     pstmt.setDouble(2, data.getValue());
-                    pstmt.setString(3, data.getDate());
+                    pstmt.setString(3, data.getStartDateTime().toString());
+                    pstmt.setString(4, data.getEndDateTime().toString());
                     pstmt.addBatch();
                 }
                 pstmt.executeBatch();
