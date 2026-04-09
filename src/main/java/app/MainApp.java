@@ -34,7 +34,6 @@ public class MainApp extends Application {
         Navigator.init(stage);
         stage.setTitle("Synergy-6");
         stage.show();
-        DataPollingService.start(1,10);
     }
 
     /**

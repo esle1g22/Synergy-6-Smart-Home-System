@@ -1,7 +1,10 @@
 package app.core;
 
 import app.model.PowerData;
+import javafx.application.Platform;
 
+import java.lang.reflect.Array;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -13,37 +16,52 @@ public class DataPollingService {
     private static ScheduledExecutorService executor;
     private static final APIHandler apiHandler = new APIHandler();
     private static final List<OnDataReceivedListener> listeners = new ArrayList<>();
+    private static int currentUserId = -1;
+    private static final int intervalSeconds = 120;
+    private static final int intervalMinutes = intervalSeconds / 60;
 
     /**
      * Start the background polling service.
-     * @param applianceID Unique appliances ID.
-     * @param intervalSeconds How often to poll in seconds.
+     *
+     * @param userId Current users Id appliances.
      */
-    public static void start(int applianceID, int intervalSeconds) {
+    public static void start(int userId) {
         // Prevent duplicate executors if called twice
         if (executor != null && !executor.isShutdown()) {
             return;
         }
 
+        // User Id setup for running all appliances
+        currentUserId = userId;
+
+        // New thread setup and stop when the app closed
         executor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "DataPollingThread");
-            t.setDaemon(true); // Automatically dies when JavaFX app closes
+            t.setDaemon(true);
             return t;
         });
 
+        // Schedule with timer
         executor.scheduleAtFixedRate(() -> {
             try {
-                List<PowerData> data = null;
-                if (true) {
-                    data = apiHandler.getData(applianceID);
-                } else {
-                    data = apiHandler.getDummyData(2);
+                ArrayList<Integer> applianceIdArrayList = new ArrayList<>();
+                applianceIdArrayList.add(1);
+                applianceIdArrayList.add(2);
+                for (Integer applianceId : applianceIdArrayList) {
+                    List<PowerData> data;
+                    if (false) {
+                        data = apiHandler.getData(applianceId);
+                    } else {
+                        data = apiHandler.getDummyData(2);
+                    }
+                    if (data != null && !data.isEmpty()) {
+                        System.out.println(applianceId + " consumed " + data.getFirst().getValue() + " from " + data.getFirst().getStartDateTime() + " to " + data.getFirst().getEndDateTime());
+                    }
+                    //** UPDATE DATA BASED ON APP ID **//
                 }
-                if (data != null && !data.isEmpty()) {
-                    System.out.println(applianceID + " consumed " + data.getFirst().getValue() + " from " + data.getFirst().getStartDateTime() + " to " + data.getFirst().getEndDateTime());
-                }
+
                 // Notify all registered listeners on JavaFX thread
-                javafx.application.Platform.runLater(() -> {
+                Platform.runLater(() -> {
                     for (OnDataReceivedListener listener : listeners) {
                         listener.onDataReceived();
                     }
@@ -93,4 +111,9 @@ public class DataPollingService {
     public static boolean isRunning() {
         return executor != null && !executor.isShutdown();
     }
+
+    public static int getIntervalMinutes() {
+        return intervalMinutes;
+    }
+
 }

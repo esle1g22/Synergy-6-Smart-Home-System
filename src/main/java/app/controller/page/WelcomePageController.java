@@ -1,5 +1,6 @@
 package app.controller.page;
 
+import app.core.DataPollingService;
 import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
@@ -46,6 +47,7 @@ public class WelcomePageController {
             if (user != null) {
                 Session.setCurrentUser(user);
                 Navigator.goTo("statisticspage", true);
+                DataPollingService.start(user.getId());
                 return;
             }
         }

@@ -5,6 +5,7 @@ import app.util.Formatter;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
@@ -170,15 +171,33 @@ public class APIHandler {
      * @return A list of PowerData where include.
      */
     public ArrayList<PowerData> getDummyData(int dataCount) {
+        int intervalMinutes = DataPollingService.getIntervalMinutes();
             Random random = new Random();
             ArrayList<PowerData> dummyDataList = new ArrayList<>();
             for (int i=0; i < dataCount; i++) {
-                PowerData dummyData = new PowerData(Formatter.stringToDateTime("2026-03-31 10:00:00"),
-                        Formatter.stringToDateTime("2026-03-31 10:02:00"),
+                PowerData dummyData = new PowerData(getCurrentTime(intervalMinutes, intervalMinutes),
+                        getCurrentTime(intervalMinutes, 0),
                         (10 * random.nextDouble()) / 1000);
                 dummyDataList.add(dummyData);
             }
             return dummyDataList;
+    }
+
+    /**
+     * Current time generator.
+     * @return The current time rounded by the interval value.
+     */
+    public static LocalDateTime getCurrentTime(int intervalMinutes, int offset) {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // Round minute down to last multiple of 2
+        int roundedMinute = (now.getMinute() / intervalMinutes) * intervalMinutes - offset;
+
+        return now
+                .withMinute(roundedMinute)
+                .withSecond(0)
+                .withNano(0);
     }
 
     /**

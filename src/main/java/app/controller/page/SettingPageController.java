@@ -2,6 +2,7 @@ package app.controller.page;
 
 import app.controller.component.DeleteAccountController;
 import app.controller.component.LogOutController;
+import app.core.DataPollingService;
 import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
@@ -38,6 +39,7 @@ public class SettingPageController {
         if (result) {
             Session.removeCurrentUser();
             RememberUser.removeRememberedUser();
+            DataPollingService.shutdown();
             Navigator.goTo("welcomepage", false);
         }
     }
@@ -76,8 +78,9 @@ public class SettingPageController {
         stage.showAndWait();
 
         if (controller.getAnswer()) {
-                RememberUser.removeRememberedUser();
-                Navigator.goTo("welcomepage", false);
+            RememberUser.removeRememberedUser();
+            DataPollingService.shutdown();
+            Navigator.goTo("welcomepage", false);
         }
     }
 
