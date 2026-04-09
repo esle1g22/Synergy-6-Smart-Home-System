@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            prefHeight="350" prefWidth="350"
+            style="-fx-background-color: #ffed90; -fx-padding: 15"
+            fx:controller="app.controller.component.FeedbackController">
+
+    <VBox spacing="15" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0"
+          AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+
+        <Label text="Feedback" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+        <TextArea fx:id="feedbackTextArea" promptText="Write your feedback here..."
+                  wrapText="true" prefHeight="180" />
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <!-- Status labels on the same line -->
+            <Label fx:id="successLabel" wrapText="true" text="" style="-fx-text-fill: green; -fx-font-weight: bold;" />
+            <Label fx:id="errorLabel" wrapText="true" text="" style="-fx-text-fill: red; -fx-font-weight: bold;" />
+        </HBox>
+
+        <!-- Spacer pushes buttons to the bottom -->
+        <Region VBox.vgrow="ALWAYS" />
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button text="Cancel" onAction="#closeWindow" style="-fx-background-color: #cca881;"/>
+            <Button text="Submit" onAction="#submitFeedback" style="-fx-background-color: #894e00; -fx-text-fill: white;"/>
+        </HBox>
+    </VBox>
+</AnchorPane>

@@ -24,14 +24,22 @@
             <VBox spacing="12" style="-fx-font-size: 18px;">
                 <Label text="Account" />
                 <Label text="Solar Setting"/>
-                <Label text="Notification"/>
+                <Label fx:id="notificationLabel"
+                       text="Notification"
+                       style= "-fx-cursor: hand;"/>
                 <Label text="Preference"/>
                 <Label text="Terms"
                        onMouseClicked="#openTerms"
                        style= "-fx-cursor: hand;"/>
-                <Label text="Privacy"/>
-                <Label text="Feedback"/>
-                <Label text="About Us"/>
+                <Label text="Privacy"
+                       onMouseClicked="#openPrivacy"
+                       style="-fx-cursor: hand;"/>
+                <Label text="Feedback"
+                       onMouseClicked="#openFeedback"
+                       style="-fx-cursor: hand;"/>
+                <Label text="About Us"
+                       onMouseClicked="#openAboutUs"
+                       style="-fx-cursor: hand;"/>
             </VBox>
 
             <!-- Spacer to push the bottom actions down -->

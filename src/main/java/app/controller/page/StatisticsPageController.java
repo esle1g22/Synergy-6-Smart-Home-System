@@ -4,14 +4,13 @@ import app.core.Session;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.chart.*;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.*;
 import javafx.util.Duration;
 import app.database.SuggestionDatabase;
 import app.database.DailySummaryDatabase;
@@ -29,17 +28,19 @@ public class StatisticsPageController {
 
     @FXML
     private ImageView backgroundImage7;
+    @FXML
+    private ImageView backgroundImage8;
 
     // ===== Suggestions =====
-    @FXML private AnchorPane suggestionPane1;
+    @FXML private VBox suggestionPane1;
     @FXML private HBox buttonBox1;
     @FXML private Label successLabel1;
 
-    @FXML private AnchorPane suggestionPane2;
+    @FXML private VBox suggestionPane2;
     @FXML private HBox buttonBox2;
     @FXML private Label successLabel2;
     @FXML private Label noSuggestionLabel;
-    private final List<SuggestionDatabase.Suggestion> suggestionQueue = new ArrayList<>();
+    private List<SuggestionDatabase.Suggestion> suggestionQueue = new ArrayList<>();
 
     // ===== Daily Summary =====
     @FXML private GridPane summaryGrid;
@@ -66,6 +67,13 @@ public class StatisticsPageController {
     // ----------------------------
     @FXML
     public void initialize() {
+        // Stabilize chart behavior
+        energyChart.setAnimated(false);
+        xAxis.setTickLabelRotation(45);
+        xAxis.setGapStartAndEnd(false);
+        yAxis.setForceZeroInRange(false);
+        // Prevent VBox from resizing the chart
+        VBox.setVgrow(energyChart, Priority.NEVER);
         // Load image from resources folder
         try {
             Image img = new Image(getClass().getResourceAsStream("/images/weatherIcon.png"));
@@ -76,6 +84,8 @@ public class StatisticsPageController {
 
         successLabel1.setVisible(false);
         successLabel2.setVisible(false);
+
+        loadDailySummary();
 
         // Load unviewed suggestions
         User currentUser = Session.getCurrentUser();
@@ -173,9 +183,19 @@ public class StatisticsPageController {
             String label;
 
             switch (mode) {
-                case "Hourly" -> label = data.getHour() + ":00";
-                case "Daily", "Weekly" -> label = data.getStartDate().format(DateTimeFormatter.ofPattern("dd MMM"));
-                default -> label = data.getStartDate().format(DateTimeFormatter.ofPattern("MMM"));
+                case "Hourly" ->
+                        label = String.format("%02d:00", data.getHour());
+
+                case "Daily", "Weekly" ->
+                        label = data.getStartDate()
+                                .format(DateTimeFormatter.ofPattern("dd MMM"));
+
+                case "Monthly" ->
+                        label = data.getStartDate()
+                                .format(DateTimeFormatter.ofPattern("MMM yy"));
+
+                default ->
+                        label = "";
             }
 
             // ✅ MAKE DUPLICATE LABEL UNIQUE (INVISIBLE)
@@ -376,9 +396,36 @@ public class StatisticsPageController {
     }
 
     private void refreshSuggestions() {
-        // ✅ CASE 1: NO SUGGESTIONS
-        if (suggestionQueue.isEmpty()) {
+        // 🔥 Get current user ID
+        int currentUserId = Session.getCurrentUser() != null ? Session.getCurrentUser().getId() : -1;
 
+        if (currentUserId == -1) {
+            // No logged-in user → show "No suggestions"
+            suggestionPane1.setVisible(false);
+            suggestionPane1.setManaged(false);
+            suggestionPane2.setVisible(false);
+            suggestionPane2.setManaged(false);
+
+            buttonBox1.setVisible(false);
+            buttonBox1.setManaged(false);
+            buttonBox2.setVisible(false);
+            buttonBox2.setManaged(false);
+
+            successLabel1.setVisible(false);
+            successLabel2.setVisible(false);
+
+            noSuggestionLabel.setText("No suggestions available");
+            noSuggestionLabel.setVisible(true);
+            noSuggestionLabel.setManaged(true);
+
+            return;
+        }
+
+        // 🔥 Fetch today’s suggestions for this user
+        suggestionQueue = SuggestionDatabase.getSuggestionsForToday(currentUserId);
+
+        // ✅ CASE 1: NO SUGGESTIONS
+        if (suggestionQueue == null || suggestionQueue.isEmpty()) {
             suggestionPane1.setVisible(false);
             suggestionPane1.setManaged(false);
 
@@ -394,14 +441,24 @@ public class StatisticsPageController {
             successLabel1.setVisible(false);
             successLabel2.setVisible(false);
 
-            // ⭐ SHOW "NO SUGGESTION"
+            noSuggestionLabel.setText("No suggestions available");
             noSuggestionLabel.setVisible(true);
             noSuggestionLabel.setManaged(true);
+            noSuggestionLabel.setMaxWidth(Double.MAX_VALUE); // allow it to expand
+            VBox.setVgrow(noSuggestionLabel, Priority.ALWAYS); // optional if you want it to grow vertically
+            noSuggestionLabel.setAlignment(Pos.CENTER); // optional, center text horizontally
+
+            // 🔥 Set background color to match suggestion cards
+            noSuggestionLabel.setStyle(
+                    "-fx-background-color: #f7e897; " +
+                            "-fx-padding: 10; " +           // optional: add padding
+                            "-fx-background-radius: 5;"    // optional: rounded corners
+            );
 
             return;
         }
 
-        // ❌ HIDE empty message if we have data
+        // ❌ HIDE "No suggestion" label if we have data
         noSuggestionLabel.setVisible(false);
         noSuggestionLabel.setManaged(false);
 
@@ -417,9 +474,11 @@ public class StatisticsPageController {
             successLabel1.setVisible(false);
         }
 
+        // ✅ SECOND suggestion
         if (suggestionQueue.size() >= 2) {
             SuggestionDatabase.Suggestion s2 = suggestionQueue.get(1);
             ((Label) suggestionPane2.getChildren().get(0)).setText(s2.getMessage());
+
             suggestionPane2.setVisible(true);
             suggestionPane2.setManaged(true);
             buttonBox2.setVisible(true);
@@ -431,35 +490,64 @@ public class StatisticsPageController {
         }
     }
 
-    private void removeSuggestion(int index) {
-        if (!suggestionQueue.isEmpty() && index < suggestionQueue.size()) {
-            SuggestionDatabase.Suggestion s = suggestionQueue.remove(index);
+    private void removeSuggestion(SuggestionDatabase.Suggestion s) {
+        if (s != null) {
             SuggestionDatabase.markAsViewed(s.getId());
+            suggestionQueue.remove(s);
+            refreshSuggestions();
         }
-        refreshSuggestions();
     }
 
-    @FXML private void handleDismiss1() { removeSuggestion(0); }
-    @FXML private void handleDismiss2() { removeSuggestion(1); }
+    @FXML
+    private void handleDismiss1() {
+        if (!suggestionQueue.isEmpty()) {
+            removeSuggestion(suggestionQueue.get(0));
+        }
+    }
+
+    @FXML
+    private void handleDismiss2() {
+        if (suggestionQueue.size() >= 2) {
+            removeSuggestion(suggestionQueue.get(1));
+        } else if (suggestionQueue.size() == 1) {
+            removeSuggestion(suggestionQueue.get(0));
+        }
+    }
 
     @FXML
     private void handleSwitchOff1() {
-        buttonBox1.setVisible(false);
-        buttonBox1.setManaged(false);
-        successLabel1.setVisible(true);
-        PauseTransition delay = new PauseTransition(Duration.seconds(15));
-        delay.setOnFinished(event -> removeSuggestion(0));
-        delay.play();
+        if (!suggestionQueue.isEmpty()) {
+            SuggestionDatabase.Suggestion s = suggestionQueue.get(0);
+            SuggestionDatabase.markAsViewed(s.getId());
+
+            // Show success label immediately
+            successLabel1.setVisible(true);
+            buttonBox1.setVisible(false);
+            buttonBox1.setManaged(false);
+
+            // Remove the suggestion after 5 seconds
+            PauseTransition delay = new PauseTransition(Duration.seconds(5));
+            delay.setOnFinished(e -> removeSuggestion(s));
+            delay.play();
+        }
     }
 
     @FXML
     private void handleSwitchOff2() {
-        buttonBox2.setVisible(false);
-        buttonBox2.setManaged(false);
-        successLabel2.setVisible(true);
-        PauseTransition delay = new PauseTransition(Duration.seconds(15));
-        delay.setOnFinished(event -> removeSuggestion(1));
-        delay.play();
+        if (suggestionQueue.size() >= 2) {
+            SuggestionDatabase.Suggestion s = suggestionQueue.get(1);
+            SuggestionDatabase.markAsViewed(s.getId());
+
+            successLabel2.setVisible(true);
+            buttonBox2.setVisible(false);
+            buttonBox2.setManaged(false);
+
+            PauseTransition delay = new PauseTransition(Duration.seconds(5));
+            delay.setOnFinished(e -> removeSuggestion(s));
+            delay.play();
+        } else if (suggestionQueue.size() == 1) {
+            handleSwitchOff1(); // fallback if only one suggestion left
+        }
     }
 
     // ----------------------------
@@ -476,9 +564,14 @@ public class StatisticsPageController {
             summaryGrid.setVisible(false);
             summaryGrid.setManaged(false);
 
-            noDataLabel.setVisible(true);
-            noDataLabel.setManaged(true);
-            noDataLabel.setText("No data available");
+            try {
+                Image img = new Image(getClass().getResourceAsStream("/images/nodata.png"));
+                backgroundImage8.setImage(img);
+                backgroundImage8.setVisible(true);
+                backgroundImage8.setManaged(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
             return;
         }
 
@@ -486,8 +579,8 @@ public class StatisticsPageController {
         summaryGrid.setVisible(true);
         summaryGrid.setManaged(true);
 
-        noDataLabel.setVisible(false);
-        noDataLabel.setManaged(false);
+        backgroundImage8.setVisible(false);
+        backgroundImage8.setManaged(false);
 
         // Clear old data
         desc1.setText("N/A");
