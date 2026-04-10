@@ -6,8 +6,6 @@ import app.model.Appliance;
 import app.model.PowerData;
 import javafx.application.Platform;
 
-import java.lang.reflect.Array;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;

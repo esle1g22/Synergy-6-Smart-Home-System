@@ -1,12 +1,15 @@
 package app.controller.page;
 
 import app.core.Session;
+import app.model.Suggestion;
+import app.util.Formatter;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.chart.*;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -18,8 +21,8 @@ import app.model.User;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+
 import app.database.EnergyUseOverviewDatabase;
 import app.database.BillImpactDatabase;
 import javafx.scene.control.ChoiceBox;
@@ -27,35 +30,18 @@ import javafx.scene.control.ChoiceBox;
 public class StatisticsPageController {
 
     @FXML
-    private ImageView backgroundImage7;
-    @FXML
-    private ImageView backgroundImage8;
-
-    // ===== Suggestions =====
-    @FXML private VBox suggestionPane1;
-    @FXML private HBox buttonBox1;
-    @FXML private Label successLabel1;
-
-    @FXML private VBox suggestionPane2;
-    @FXML private HBox buttonBox2;
-    @FXML private Label successLabel2;
-    @FXML private Label noSuggestionLabel;
-    private List<SuggestionDatabase.Suggestion> suggestionQueue = new ArrayList<>();
+    private ImageView backgroundImage7, backgroundImage8;
 
     // ===== Daily Summary =====
     @FXML private GridPane summaryGrid;
-    @FXML private Label totalEnergyLabel;
-    @FXML private Label desc1;
-    @FXML private Label desc2;
-    @FXML private Label desc3;
-    @FXML private Label descOther;
-    @FXML private Label energy1;
-    @FXML private Label energy2;
-    @FXML private Label energy3;
-    @FXML private Label energy4;
-    @FXML private Label energy5;
-    @FXML
-    private Label noDataLabel; // <-- add this in FXML, initially invisible
+    @FXML private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal;
+    @FXML private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
+
+    // ===== Suggestions =====
+    @FXML private VBox suggestionPane1, suggestionPane2;
+    @FXML private Label suggestionLabel1, suggestionLabel2, noSuggestionLabel;
+    @FXML private Button dismiss1, dismiss2;
+    private List<SuggestionDatabase.Suggestion> suggestionQueue = new ArrayList<>();
 
     @FXML private LineChart<String, Number> energyChart;
     @FXML private CategoryAxis xAxis;
@@ -67,6 +53,10 @@ public class StatisticsPageController {
     // ----------------------------
     @FXML
     public void initialize() {
+        updateDailySummary();
+        updateSuggestion();
+
+
         // Stabilize chart behavior
         energyChart.setAnimated(false);
         xAxis.setTickLabelRotation(45);
@@ -82,10 +72,8 @@ public class StatisticsPageController {
             e.printStackTrace();
         }
 
-        successLabel1.setVisible(false);
-        successLabel2.setVisible(false);
 
-        loadDailySummary();
+        updateDailySummary();
 
         // Load unviewed suggestions
         User currentUser = Session.getCurrentUser();
@@ -94,16 +82,116 @@ public class StatisticsPageController {
                     SuggestionDatabase.getUnviewedByUserId(currentUser.getId())
             );
         }
-        refreshSuggestions();
+        //refreshSuggestions();
 
         // Load daily summary for logged-in user from session
-        loadDailySummary();
         // === Setup chart ===
         setupChoiceBoxes();
         if (currentUser != null) {
             loadEnergyBillChart(currentUser.getId());
         }
     }
+
+
+    private void updateDailySummary() {
+        // Fetch user details
+        User currentUser = Session.getCurrentUser();
+        if (currentUser == null) return;
+
+        // Fetch user's appliances
+        ArrayList<Map.Entry<String, Double>> topConsumedArrayList = new ArrayList<>(); //-- DATABASE FETCHING FUNCTION PENDING --//
+        double otherConsumedValue = 0; //-- DATABASE FETCHING FUNCTION PENDING --//
+        double totalConsumedValue = otherConsumedValue;
+        topConsumedArrayList.add(new AbstractMap.SimpleEntry<>("Refrigerator", 150.5));
+
+        // Refreshing showing details
+        appliance1.setVisible(false);
+        consumed1.setVisible(false);
+        appliance2.setVisible(false);
+        consumed2.setVisible(false);
+        appliance3.setVisible(false);
+        consumed3.setVisible(false);
+        applianceOther.setVisible(false);
+        consumedOther.setVisible(false);
+        applianceTotal.setVisible(false);
+        consumedTotal.setVisible(false);
+
+        if (topConsumedArrayList.isEmpty()) {
+            appliance1.setVisible(true);
+            appliance1.setText("No appliance found ~~");
+        } else {
+            if (topConsumedArrayList.size() == 1) {
+                appliance1.setVisible(true);
+                appliance1.setText(topConsumedArrayList.getFirst().getKey());
+                consumed1.setVisible(true);
+                consumed1.setText(String.format("%.1f", topConsumedArrayList.getFirst().getValue()));
+                totalConsumedValue += topConsumedArrayList.getFirst().getValue();
+            }
+            if (topConsumedArrayList.size() == 2) {
+                appliance2.setVisible(true);
+                appliance2.setText(topConsumedArrayList.get(1).getKey());
+                consumed2.setVisible(true);
+                consumed2.setText(String.format("%.1f", topConsumedArrayList.get(1).getValue()));
+                totalConsumedValue += topConsumedArrayList.get(1).getValue();
+            }
+            if (topConsumedArrayList.size() == 3) {
+                appliance2.setVisible(true);
+                appliance2.setText(topConsumedArrayList.get(2).getKey());
+                consumed2.setVisible(true);
+                consumed2.setText(String.format("%.1f", topConsumedArrayList.get(2).getValue()));
+                totalConsumedValue += topConsumedArrayList.get(2).getValue();
+            }
+            if (otherConsumedValue != 0) {
+                applianceOther.setVisible(true);
+                applianceOther.setText("Other Appliances");
+                applianceOther.setVisible(true);
+                applianceOther.setText(String.format("%.1f", otherConsumedValue));
+            }
+            applianceTotal.setVisible(true);
+            applianceTotal.setText("Total");
+            consumedTotal.setVisible(true);
+            consumedTotal.setText(String.format("%.1f", totalConsumedValue));
+        }
+    }
+
+    private void updateSuggestion() {
+        // Fetch user details
+        User currentUser = Session.getCurrentUser();
+        if (currentUser == null) return;
+
+        // Fetch new suggestion
+        ArrayList<Suggestion> suggestionArrayList = new ArrayList<>(); //-- DATABASE FETCHING FUNCTION PENDING --//
+        suggestionArrayList.add(new Suggestion(1,1,"hi",1.0, false, Formatter.stringToDateTime("2026-04-10 15:00:00")));
+
+        // All components reset
+        suggestionPane1.setManaged(false);
+        suggestionPane1.setVisible(false);
+        suggestionPane2.setManaged(false);
+        suggestionPane2.setVisible(false);
+        noSuggestionLabel.setManaged(false);
+        noSuggestionLabel.setVisible(false);
+
+        // Shows the first two suggestions
+        if (suggestionArrayList.isEmpty()) {
+            noSuggestionLabel.setVisible(true);
+            noSuggestionLabel.setManaged(true);
+        } else {
+            suggestionPane1.setVisible(true);
+            suggestionPane1.setManaged(true);
+            suggestionLabel1.setText(suggestionArrayList.getFirst().getMessage());
+            dismiss1.setOnMouseClicked(e -> System.out.println(suggestionArrayList.getFirst().getSuggestionId())); //-- DATABASE FETCHING FUNCTION PENDING --//
+            if (suggestionArrayList.size() >= 2) {
+                suggestionPane2.setVisible(true);
+                suggestionPane2.setManaged(true);
+                suggestionLabel2.setText(suggestionArrayList.get(1).getMessage());
+                dismiss1.setOnMouseClicked(e -> System.out.println(suggestionArrayList.get(1).getSuggestionId())); //-- DATABASE FETCHING FUNCTION PENDING --//
+            }
+        }
+    }
+
+
+
+
     private void setupChoiceBoxes() {
         showByChoice.getItems().addAll("Hourly", "Daily", "Weekly", "Monthly");
         showByChoice.setValue("Daily");
@@ -394,7 +482,7 @@ public class StatisticsPageController {
         public double getBillImpact() { return billImpact; }
         public int getHour() { return hour; }
     }
-
+/*
     private void refreshSuggestions() {
         // 🔥 Get current user ID
         int currentUserId = Session.getCurrentUser() != null ? Session.getCurrentUser().getId() : -1;
@@ -417,7 +505,6 @@ public class StatisticsPageController {
             noSuggestionLabel.setText("No suggestions available");
             noSuggestionLabel.setVisible(true);
             noSuggestionLabel.setManaged(true);
-
             return;
         }
 
@@ -431,7 +518,6 @@ public class StatisticsPageController {
 
             suggestionPane2.setVisible(false);
             suggestionPane2.setManaged(false);
-
             buttonBox1.setVisible(false);
             buttonBox1.setManaged(false);
 
@@ -583,14 +669,14 @@ public class StatisticsPageController {
         backgroundImage8.setManaged(false);
 
         // Clear old data
-        desc1.setText("N/A");
-        desc2.setText("N/A");
-        desc3.setText("N/A");
-        descOther.setText("Others");
-        energy1.setText("0.0");
-        energy2.setText("0.0");
-        energy3.setText("0.0");
-        energy4.setText("0.0");
+        appliance1.setText("N/A");
+        appliance2.setText("N/A");
+        appliance3.setText("N/A");
+        applianceOther.setText("Others");
+        consumed1.setText("0.0");
+        consumed2.setText("0.0");
+        consumed3.setText("0.0");
+        consumedOther.setText("0.0");
 
         double sumOthers = 0.0;
         double total = 0.0;
@@ -601,14 +687,16 @@ public class StatisticsPageController {
             total += energy;
 
             switch (i) {
-                case 0 -> { desc1.setText(e.description); energy1.setText(String.format("%.1f", energy)); }
-                case 1 -> { desc2.setText(e.description); energy2.setText(String.format("%.1f", energy)); }
-                case 2 -> { desc3.setText(e.description); energy3.setText(String.format("%.1f", energy)); }
+                case 0 -> { appliance1.setText(e.description); consumed1.setText(String.format("%.1f", energy)); }
+                case 1 -> { appliance2.setText(e.description); consumed2.setText(String.format("%.1f", energy)); }
+                case 2 -> { appliance3.setText(e.description); consumed3.setText(String.format("%.1f", energy)); }
                 default -> sumOthers += energy;
             }
         }
 
-        energy4.setText(String.format("%.1f", sumOthers));
-        energy5.setText(String.format("%.1f", total));
+        consumedOther.setText(String.format("%.1f", sumOthers));
+        consumedTotal.setText(String.format("%.1f", total));
     }
+
+ */
 }

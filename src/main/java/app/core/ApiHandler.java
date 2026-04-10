@@ -3,7 +3,6 @@ package app.core;
 import app.database.ApplianceDatabase;
 import app.model.PowerData;
 import app.util.Formatter;
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
 import java.time.LocalDateTime;
@@ -32,8 +31,6 @@ public class ApiHandler {
 
     /**
      * Testing main function to run the function in this class.
-     * @throws IOException When the client shutdown.
-     * @throws InterruptedException The POST been interrupted
      */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
