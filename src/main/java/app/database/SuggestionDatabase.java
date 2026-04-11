@@ -76,6 +76,40 @@ public class SuggestionDatabase {
         return list;
     }
 
+    public static List<Suggestion> getSuggestionsForToday(int userId) {
+        List<Suggestion> list = new ArrayList<>();
+
+        String sql = """
+        SELECT * 
+        FROM suggestions 
+        WHERE user_id = ? 
+          AND DATE(created_at) = DATE('now') 
+          AND is_viewed = 0
+        ORDER BY id ASC
+        """;
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                list.add(new Suggestion(
+                        rs.getInt("id"),
+                        rs.getInt("user_id"),
+                        rs.getString("message"),
+                        rs.getDouble("potential_saving")
+                ));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
     // ✅ Suggestion class to hold ID + message
     public static class Suggestion {
         private final int id;

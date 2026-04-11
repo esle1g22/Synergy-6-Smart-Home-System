@@ -1,10 +1,11 @@
 package app.core;
 
+import app.database.ApplianceDatabase;
+import app.database.EnergyConsumptionDatabase;
+import app.model.Appliance;
 import app.model.PowerData;
 import javafx.application.Platform;
 
-import java.lang.reflect.Array;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -14,10 +15,10 @@ import java.util.concurrent.TimeUnit;
 public class DataPollingService {
 
     private static ScheduledExecutorService executor;
-    private static final APIHandler apiHandler = new APIHandler();
+    private static final ApiHandler apiHandler = new ApiHandler();
     private static final List<OnDataReceivedListener> listeners = new ArrayList<>();
     private static int currentUserId = -1;
-    private static final int intervalSeconds = 120;
+    private static final int intervalSeconds = 60;
     private static final int intervalMinutes = intervalSeconds / 60;
 
     /**
@@ -44,20 +45,15 @@ public class DataPollingService {
         // Schedule with timer
         executor.scheduleAtFixedRate(() -> {
             try {
-                ArrayList<Integer> applianceIdArrayList = new ArrayList<>();
-                applianceIdArrayList.add(1);
-                applianceIdArrayList.add(2);
-                for (Integer applianceId : applianceIdArrayList) {
+                List<Appliance> applianceArrayList = ApplianceDatabase.getAllAppliancesByUser(currentUserId);
+                for (Appliance appliance : applianceArrayList) {
                     List<PowerData> data;
-                    if (false) {
-                        data = apiHandler.getData(applianceId);
+                    if (appliance.getIpAddress() != null) {
+                        data = apiHandler.getData(appliance.getId());
                     } else {
-                        data = apiHandler.getDummyData(2);
+                        data = apiHandler.getDummyData(1);
                     }
-                    if (data != null && !data.isEmpty()) {
-                        System.out.println(applianceId + " consumed " + data.getFirst().getValue() + " from " + data.getFirst().getStartDateTime() + " to " + data.getFirst().getEndDateTime());
-                    }
-                    //** UPDATE DATA BASED ON APP ID **//
+                    EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
                 }
 
                 // Notify all registered listeners on JavaFX thread
