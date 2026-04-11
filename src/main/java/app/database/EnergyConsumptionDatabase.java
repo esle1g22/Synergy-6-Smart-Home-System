@@ -32,7 +32,7 @@ public class EnergyConsumptionDatabase {
             return true;
         }
 
-        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, recorded_at, end_time) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, start_time, end_time) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection()) {
             conn.setAutoCommit(false);

@@ -5,10 +5,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class EnergyGenerationDatabase {
+public class SolarProductionDatabase {
 
     public static boolean addRecord(int solarPanelId, double energyGenerated) {
-        String sql = "INSERT INTO energy_generation (solar_panel_id, energy_generated) VALUES (?, ?)";
+        String sql = "INSERT INTO  solar_production (solar_panel_id, energy_generated) VALUES (?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -25,7 +25,7 @@ public class EnergyGenerationDatabase {
     }
 
     public static double getTotalByPanel(int solarPanelId) {
-        String sql = "SELECT SUM(energy_generated) AS total FROM energy_generation WHERE solar_panel_id = ?";
+        String sql = "SELECT SUM(energy_generated) AS total FROM  solar_production WHERE solar_panel_id = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {

@@ -7,10 +7,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GroupDatabase {
+public class ApplianceGroupDatabase {
 
     public static boolean addGroup(String name, int userId) {
-        String sql = "INSERT INTO groups (name, user_id) VALUES (?, ?)";
+        String sql = "INSERT INTO appliance_group (name, user_id) VALUES (?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -27,7 +27,7 @@ public class GroupDatabase {
     }
 
     public static List<String> getGroupNamesByUser(int userId) {
-        String sql = "SELECT name FROM groups WHERE user_id = ?";
+        String sql = "SELECT name FROM appliance_group WHERE user_id = ?";
         List<String> names = new ArrayList<>();
 
         try (Connection conn = DatabaseManager.getConnection();
@@ -48,7 +48,7 @@ public class GroupDatabase {
     }
 
     public static boolean renameGroup(int groupId, String newName) {
-        String sql = "UPDATE groups SET name = ? WHERE id = ?";
+        String sql = "UPDATE appliance_group SET name = ? WHERE id = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
