@@ -9,6 +9,7 @@ import javafx.scene.chart.XYChart;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
+import javafx.scene.shape.Arc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,9 +56,32 @@ public class SolarPageController {
     private NumberAxis yAxis;
 
     @FXML
-    public void initialize() {
-        System.out.println("SolarPageController initialized");
+    private Arc efficiencyGreenArc;
 
+    @FXML
+    private Arc efficiencyRedArc;
+
+    @FXML
+    private Arc generationGreenArc;
+
+    @FXML
+    private Arc generationRedArc;
+
+    @FXML
+    private Arc consumptionGreenArc;
+
+    @FXML
+    private Arc consumptionRedArc;
+
+    @FXML
+    private Arc batteryGreenArc;
+
+    @FXML
+    private Arc batteryRedArc;
+
+
+    @FXML
+    public void initialize() {
         loadDummyCardData();
         setupContributionBar(89, 11);
         setupChoiceBoxes();
@@ -66,30 +90,51 @@ public class SolarPageController {
 
     // Waiting for values from database so using dummy values for now
     private void loadDummyCardData() {
-        updateEfficiencyPanel(55);
-        updateGenerationPanel(5.4);
-        updateConsumptionPanel(7.2);
-        updateBatteryPanel(65);
+        updateEfficiencyPanel(90);
+        updateGenerationPanel(9.0);
+        updateConsumptionPanel(3.0);
+        updateBatteryPanel(85);
     }
 
     private void updateEfficiencyPanel(double value) {
         String status = getEfficiencyStatus(value);
         efficiencyLabel.setText("solar panel efficiency\n" + formatWhole(value) + "% - " + status);
+        // Efficiency gauge is out of 100
+        updateGauge(efficiencyGreenArc, efficiencyRedArc, value, 100.0);
     }
 
     private void updateGenerationPanel(double value) {
         String status = getGenerationStatus(value);
         generationLabel.setText("solar power generation\n" + formatOneDecimal(value) + "kW - " + status);
+        // Assume generation max is 10 kW for now
+        updateGauge(generationGreenArc, generationRedArc, value, 10.0);
     }
 
     private void updateConsumptionPanel(double value) {
         String status = getConsumptionStatus(value);
         consumptionLabel.setText("energy consumption\n" + formatOneDecimal(value) + "kWh - " + status);
+        // Assume consumption max is 15 kWh for now
+        // Lower consumption is better, so invert the gauge visually
+        updateGauge(consumptionGreenArc, consumptionRedArc, 15.0 - value, 15.0);
     }
 
     private void updateBatteryPanel(double value) {
         String warningText = value < 30 ? "warning level : < 30% (Low)" : "warning level : < 30%";
         batteryLabel.setText("battery level - " + formatWhole(value) + "%\n" + warningText);
+        // Battery gauge is out of 100
+        updateGauge(batteryGreenArc, batteryRedArc, value, 100.0);
+    }
+
+    private void updateGauge(Arc greenArc, Arc redArc, double value, double maxValue) {
+        double clampedValue = Math.max(0, Math.min(value, maxValue));
+        double greenLength = (clampedValue / maxValue) * 180.0;
+        double redLength = 180.0 - greenLength;
+
+        greenArc.setLength(greenLength);
+        redArc.setLength(redLength);
+
+        // Make red start where green ends
+        redArc.setStartAngle(greenArc.getStartAngle() + greenLength);
     }
 
     private String getEfficiencyStatus(double value) {
@@ -166,7 +211,7 @@ public class SolarPageController {
                 dataCountChoiceBox.getItems().addAll(6, 12, 24);
                 break;
             case "Week":
-                dataCountChoiceBox.getItems().addAll(5, 7);
+                dataCountChoiceBox.getItems().addAll(5, 7, 9);
                 break;
             case "Month":
                 dataCountChoiceBox.getItems().addAll(4, 6, 12);
