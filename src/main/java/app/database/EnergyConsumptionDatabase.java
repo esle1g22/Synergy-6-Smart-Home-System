@@ -7,6 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.Map;
 
 public class EnergyConsumptionDatabase {
 
@@ -32,7 +35,7 @@ public class EnergyConsumptionDatabase {
             return true;
         }
 
-        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, recorded_at, end_time) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO energy_consumption (appliance_id, consumption, start_time, end_time) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection()) {
             conn.setAutoCommit(false);
@@ -94,6 +97,58 @@ public class EnergyConsumptionDatabase {
 
         } catch (SQLException e) {
             System.err.println("Get user total consumption failed: " + e.getMessage());
+        }
+
+        return 0.0;
+    }
+
+    public static ArrayList<Map.Entry<String, Double>> getTop3AppliancesByUser(int userId) {
+        ArrayList<Map.Entry<String, Double>> list = new ArrayList<>();
+        String sql = "SELECT a.name AS name, SUM(ec.consumption) AS total " +
+                "FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
+                "WHERE a.user_id = ? " +
+                "GROUP BY a.id, a.name " +
+                "ORDER BY total DESC LIMIT 3";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new AbstractMap.SimpleEntry<>(rs.getString("name"), rs.getDouble("total")));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get top 3 appliances failed: " + e.getMessage());
+        }
+
+        return list;
+    }
+
+    public static double getOtherTotalByUser(int userId) {
+        String sql = "SELECT COALESCE(SUM(total), 0) AS others FROM ( " +
+                "  SELECT SUM(ec.consumption) AS total " +
+                "  FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
+                "  WHERE a.user_id = ? " +
+                "  GROUP BY a.id " +
+                "  ORDER BY total DESC " +
+                "  LIMIT -1 OFFSET 3" +
+                ")";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getDouble("others");
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Get other total failed: " + e.getMessage());
         }
 
         return 0.0;

@@ -7,28 +7,28 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NotificationDatabase {
+public class ApplianceGroupDatabase {
 
-    public static boolean addNotification(int userId, String message) {
-        String sql = "INSERT INTO notifications (user_id, message) VALUES (?, ?)";
+    public static boolean addGroup(String name, int userId) {
+        String sql = "INSERT INTO appliance_group (name, user_id) VALUES (?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setInt(1, userId);
-            pstmt.setString(2, message);
+            pstmt.setString(1, name);
+            pstmt.setInt(2, userId);
             pstmt.executeUpdate();
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Add notification failed: " + e.getMessage());
+            System.err.println("Add group failed: " + e.getMessage());
             return false;
         }
     }
 
-    public static List<String> getByUser(int userId) {
-        String sql = "SELECT message FROM notifications WHERE user_id = ? ORDER BY created_at DESC";
-        List<String> messages = new ArrayList<>();
+    public static List<String> getGroupNamesByUser(int userId) {
+        String sql = "SELECT name FROM appliance_group WHERE user_id = ?";
+        List<String> names = new ArrayList<>();
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -37,28 +37,29 @@ public class NotificationDatabase {
             ResultSet rs = pstmt.executeQuery();
 
             while (rs.next()) {
-                messages.add(rs.getString("message"));
+                names.add(rs.getString("name"));
             }
 
         } catch (SQLException e) {
-            System.err.println("Get notifications failed: " + e.getMessage());
+            System.err.println("Get groups failed: " + e.getMessage());
         }
 
-        return messages;
+        return names;
     }
 
-    public static boolean deleteNotification(int notificationId) {
-        String sql = "DELETE FROM notifications WHERE id = ?";
+    public static boolean renameGroup(int groupId, String newName) {
+        String sql = "UPDATE appliance_group SET name = ? WHERE id = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setInt(1, notificationId);
+            pstmt.setString(1, newName);
+            pstmt.setInt(2, groupId);
             pstmt.executeUpdate();
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Delete notification failed: " + e.getMessage());
+            System.err.println("Rename group failed: " + e.getMessage());
             return false;
         }
     }
