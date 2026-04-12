@@ -71,37 +71,79 @@ public class SolarPageController {
     }
 
     private void setupChoiceBoxes() {
-        showByChoiceBox.setItems(FXCollections.observableArrayList("Day", "Week", "Month"));
+        showByChoiceBox.getItems().clear();
+        showByChoiceBox.getItems().addAll("Day", "Week", "Month");
+        //showByChoiceBox.setItems(FXCollections.observableArrayList("Day", "Week", "Month"));
         showByChoiceBox.setValue("Day");
 
         updateDataCountOptions("Day");
 
-        showByChoiceBox.setOnAction(event -> {
-            String selectedMode = showByChoiceBox.getValue();
-            updateDataCountOptions(selectedMode); // resets to lowest value automatically
-            refreshChart();
+        showByChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
+            if (newValue != null) {
+                System.out.println("Show By changed to: " + newValue);
+                updateDataCountOptions(newValue);
+                refreshChart();
+            }
         });
 
-        dataCountChoiceBox.setOnAction(event -> refreshChart());
+        dataCountChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
+            if (newValue != null) {
+                System.out.println("Data Count changed to: " + newValue);
+                refreshChart();
+            }
+        });
+
+//        showByChoiceBox.setOnAction(event -> {
+//            String selectedMode = showByChoiceBox.getValue();
+//            updateDataCountOptions(selectedMode); // resets to lowest value automatically
+//            refreshChart();
+//        });
+
+        showByChoiceBox.toFront();
+        dataCountChoiceBox.toFront();
+
+        refreshChart();
+        //dataCountChoiceBox.setOnAction(event -> refreshChart());
     }
 
     private void updateDataCountOptions(String mode) {
-        if (mode == null) {
-            return;
-        }
+        dataCountChoiceBox.getItems().clear();
 
         switch (mode) {
-            case "Day" -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(6, 12, 24));
-            case "Week" -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(5, 7));
-            case "Month" -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(4, 6, 12));
-            default -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(6));
+            case "Day":
+                dataCountChoiceBox.getItems().addAll(6, 12, 24);
+                break;
+            case "Week":
+                dataCountChoiceBox.getItems().addAll(5, 7);
+                break;
+            case "Month":
+                dataCountChoiceBox.getItems().addAll(4, 6, 12);
+                break;
+            default:
+                dataCountChoiceBox.getItems().addAll(6);
+                break;
         }
 
-        // Automatically choose the lowest value whenever "Show By" changes
-        if (!dataCountChoiceBox.getItems().isEmpty()) {
-            dataCountChoiceBox.setValue(dataCountChoiceBox.getItems().get(0));
-        }
+        dataCountChoiceBox.getSelectionModel().selectFirst();
     }
+
+//    private void updateDataCountOptions(String mode) {
+//        if (mode == null) {
+//            return;
+//        }
+//
+//        switch (mode) {
+//            case "Day" -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(6, 12, 24));
+//            case "Week" -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(5, 7));
+//            case "Month" -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(4, 6, 12));
+//            default -> dataCountChoiceBox.setItems(FXCollections.observableArrayList(6));
+//        }
+//
+//        // Automatically choose the lowest value whenever "Show By" changes
+//        if (!dataCountChoiceBox.getItems().isEmpty()) {
+//            dataCountChoiceBox.setValue(dataCountChoiceBox.getItems().get(0));
+//        }
+//    }
 
     private void setupContributionBar(double solarPercent, double gridPercent) {
         double totalWidth = 260.0;
