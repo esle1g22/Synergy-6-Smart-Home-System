@@ -133,6 +133,14 @@ CREATE TABLE IF NOT EXISTS batteries (
     FOREIGN KEY (solar_panel_id) REFERENCES solar_panels(id)
 );
 
+CREATE TABLE IF NOT EXISTS battery_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    battery_id INTEGER NOT NULL,
+    battery_level REAL NOT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (battery_id) REFERENCES batteries(id)
+);
+
 CREATE TABLE IF NOT EXISTS solar_production (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     solar_panel_id INTEGER NOT NULL,
