@@ -28,9 +28,9 @@ public class StatisticsPageController {
     @FXML private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
 
     // Suggestions components
-    @FXML private VBox suggestionPane1, suggestionPane2;
-    @FXML private Label suggestionLabel1, suggestionLabel2, noSuggestionLabel;
-    @FXML private Button dismiss1, dismiss2;
+    @FXML private HBox suggestionButtonHBox;
+    @FXML private Label suggestionLabel, noSuggestionLabel;
+    @FXML private Button dismiss;
 
     // Charts components
     @FXML private LineChart<String, Number> energyChart;
@@ -39,14 +39,11 @@ public class StatisticsPageController {
     private final XYChart.Series<String, Number> energyConsumedSeries = new XYChart.Series<>();
     private final XYChart.Series<String, Number> billPriceSeries = new XYChart.Series<>();
     private boolean isUpdating = false;
-
-
     @FXML private ChoiceBox<String> showByChoiceBox;
-    @FXML private ChoiceBox<Integer> dataCountChoice;
+    @FXML private ChoiceBox<String> dataCountChoice;
 
-    // ----------------------------
-    @FXML
-    public void initialize() {
+
+    @FXML private void initialize() {
         updateDailySummary();
         updateSuggestion();
         initializeChart();
@@ -67,28 +64,28 @@ public class StatisticsPageController {
                 isUpdating = true;
                 switch (showByChoiceBox.getValue()) {
                     case "Hour":
-                        dataCountChoice.getItems().setAll(12, 18, 24);
-                        dataCountChoice.setValue(12);
+                        dataCountChoice.getItems().setAll("12 Hours", "18 Hours", "24 Hours");
+                        dataCountChoice.setValue("12 Hours");
                         break;
                     case "Day":
-                        dataCountChoice.getItems().setAll(7, 14, 21);
-                        dataCountChoice.setValue(7);
+                        dataCountChoice.getItems().setAll("7 Days", "14 Days", "21 Days");
+                        dataCountChoice.setValue("7 Days");
                         break;
                     case "Week":
-                        dataCountChoice.getItems().setAll(8, 12, 16);
-                        dataCountChoice.setValue(8);
+                        dataCountChoice.getItems().setAll("8 Weeks", "12 Weeks", "16 Weeks");
+                        dataCountChoice.setValue("8 Weeks");
                         break;
                     case "Month":
-                        dataCountChoice.getItems().setAll(6, 9, 12);
-                        dataCountChoice.setValue(6);
+                        dataCountChoice.getItems().setAll("6 Months", "9 Months", "12 Months");
+                        dataCountChoice.setValue("6 Months");
                         break;
                 }
                 isUpdating = false;
                 updateChart();
             }
         });
-        dataCountChoice.getItems().addAll(7, 14, 21);
-        dataCountChoice.setValue(7);
+        dataCountChoice.getItems().addAll("7 Days", "14 Days", "21 Days");
+        dataCountChoice.setValue("7 Days");
         dataCountChoice.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue != null && !isUpdating) {
                 updateChart();
@@ -166,13 +163,13 @@ public class StatisticsPageController {
 
         // Fetch new suggestion
         ArrayList<Suggestion> suggestionArrayList = new ArrayList<>(); //-- DATABASE FETCHING FUNCTION PENDING --//
-        suggestionArrayList.add(new Suggestion(1,1,"hi",1.0, false, Formatter.stringToDateTime("2026-04-10 15:00:00")));
+        suggestionArrayList.add(new Suggestion(1,1,"hhhh",1.0, false, Formatter.stringToDateTime("2026-04-10 15:00:00")));
 
         // All components reset
-        suggestionPane1.setManaged(false);
-        suggestionPane1.setVisible(false);
-        suggestionPane2.setManaged(false);
-        suggestionPane2.setVisible(false);
+        suggestionLabel.setManaged(false);
+        suggestionLabel.setVisible(false);
+        suggestionButtonHBox.setManaged(false);
+        suggestionButtonHBox.setVisible(false);
         noSuggestionLabel.setManaged(false);
         noSuggestionLabel.setVisible(false);
 
@@ -181,22 +178,18 @@ public class StatisticsPageController {
             noSuggestionLabel.setVisible(true);
             noSuggestionLabel.setManaged(true);
         } else {
-            suggestionPane1.setVisible(true);
-            suggestionPane1.setManaged(true);
-            suggestionLabel1.setText(suggestionArrayList.getFirst().getMessage());
-            dismiss1.setOnMouseClicked(e -> System.out.println(suggestionArrayList.getFirst().getSuggestionId())); //-- DATABASE FETCHING FUNCTION PENDING --//
-            if (suggestionArrayList.size() >= 2) {
-                suggestionPane2.setVisible(true);
-                suggestionPane2.setManaged(true);
-                suggestionLabel2.setText(suggestionArrayList.get(1).getMessage());
-                dismiss2.setOnMouseClicked(e -> System.out.println(suggestionArrayList.get(1).getSuggestionId())); //-- DATABASE FETCHING FUNCTION PENDING --//
-            }
+            suggestionLabel.setVisible(true);
+            suggestionLabel.setManaged(true);
+            suggestionButtonHBox.setVisible(true);
+            suggestionButtonHBox.setManaged(true);
+            suggestionLabel.setText(suggestionArrayList.getFirst().getMessage());
+            dismiss.setOnMouseClicked(e -> System.out.println(suggestionArrayList.getFirst().getSuggestionId())); //-- DATABASE FETCHING FUNCTION PENDING --//
         }
     }
 
     private void updateChart() {
         String showBy = showByChoiceBox.getValue();
-        int dataCount = dataCountChoice.getValue();
+        int dataCount = Integer.parseInt(dataCountChoice.getValue().split(" ")[0]);
 
         // Build data first, then insert all at once
         List<XYChart.Data<String, Number>> energyConsumedList = new ArrayList<>();
@@ -206,8 +199,14 @@ public class StatisticsPageController {
             case "Week" -> energyConsumedList = getWeeklyData(dataCount);
             case "Month" -> energyConsumedList = getMonthlyData(dataCount);
         }
+        List<XYChart.Data<String, Number>> billPriceList = new ArrayList<>();
+        switch (showBy) {
+            case "Day" -> billPriceList = getDailyBill(dataCount);
+            case "Week" -> billPriceList = getWeeklyBill(dataCount);
+            case "Month" -> billPriceList = getMonthlyBill(dataCount);
+        }
 
-        // Max value retrieve from the list
+        // Max value retrieve from the energy list (Energy always higher than bill)
         double maxValue = energyConsumedList.stream()
                 .mapToDouble(d -> d.getYValue().doubleValue())
                 .max()
@@ -226,6 +225,8 @@ public class StatisticsPageController {
         // Chart modification
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
+        billPriceSeries.getData().clear();
+        billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
@@ -244,6 +245,7 @@ public class StatisticsPageController {
                 frameCount++;
                 if (frameCount >= 3) { // wait a few frames for layout to settle
                     stop();
+                    // Label formatting
                     int i = 0;
                     for (Node node : xAxis.getChildrenUnmodifiable()) {
                         if (node instanceof Text text) {
@@ -252,6 +254,21 @@ public class StatisticsPageController {
                             if (dataCount >= 8) text.setTranslateY(-10);
                             i++;
                         }
+                    }
+
+                    if (energyConsumedSeries.getNode() != null)
+                        energyConsumedSeries.getNode().setStyle("-fx-stroke: orangered;");
+                    if (billPriceSeries.getNode() != null)
+                        billPriceSeries.getNode().setStyle("-fx-stroke: dodgerblue;");
+
+                    // Dot color
+                    for (XYChart.Data<?, ?> data : energyConsumedSeries.getData()) {
+                        if (data.getNode() != null)
+                            data.getNode().setStyle("-fx-background-color: orangered, white;");
+                    }
+                    for (XYChart.Data<?, ?> data : billPriceSeries.getData()) {
+                        if (data.getNode() != null)
+                            data.getNode().setStyle("-fx-background-color: dodgerblue, white;");
                     }
                 }
             }
@@ -291,6 +308,33 @@ public class StatisticsPageController {
         List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
         for (int i = dataCount; i >= 1; i--) {
             returnList.add(new XYChart.Data<>(String.format("%2d MON", i), (600 * random.nextDouble()))); // fixed "Week" -> "Month"
+        }
+        return returnList;
+    }
+
+    private static List<XYChart.Data<String, Number>> getDailyBill(int dataCount) {
+        Random random = new Random();
+        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
+        for (int i = dataCount; i >= 1; i--) {
+            returnList.add(new XYChart.Data<>(String.format("%2d DAY", i), (10 * random.nextDouble())));
+        }
+        return returnList;
+    }
+
+    private static List<XYChart.Data<String, Number>> getWeeklyBill(int dataCount) {
+        Random random = new Random();
+        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
+        for (int i = dataCount; i >= 1; i--) {
+            returnList.add(new XYChart.Data<>(String.format("%2d WEK", i), (75 * random.nextDouble())));
+        }
+        return returnList;
+    }
+
+    private static List<XYChart.Data<String, Number>> getMonthlyBill(int dataCount) {
+        Random random = new Random();
+        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
+        for (int i = dataCount; i >= 1; i--) {
+            returnList.add(new XYChart.Data<>(String.format("%2d MON", i), (400 * random.nextDouble()))); // fixed "Week" -> "Month"
         }
         return returnList;
     }

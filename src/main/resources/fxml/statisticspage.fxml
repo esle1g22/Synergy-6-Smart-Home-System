@@ -8,71 +8,31 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.Line?>
-<?import javafx.geometry.Insets?>
 
-<AnchorPane prefHeight="700.0"
-            prefWidth="350.0"
-            style="-fx-background-color: #ffed90;"
-            xmlns="http://javafx.com/javafx/23.0.1"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="app.controller.page.StatisticsPageController">
-
-        <VBox spacing="10"
-              AnchorPane.topAnchor="50"
-              AnchorPane.bottomAnchor="30"
-              AnchorPane.leftAnchor="0"
-              AnchorPane.rightAnchor="0">
-                <padding>
-                        <Insets top="40" right="25" bottom="40" left="25"/>
-                </padding>
-
+<AnchorPane prefHeight="700.0" prefWidth="350.0" style="-fx-background-color: #ffed90;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.controller.page.StatisticsPageController">
+        <VBox spacing="10" style="-fx-padding: 80 20 70 20">
                 <!-- ===== TOP SECTION ===== -->
-                <HBox spacing="15">
-
+                <HBox spacing="15" alignment="CENTER" style="-fx-padding: 0 10 0 10">
                         <!-- Image with overlay humidity -->
-                        <StackPane prefWidth="160" prefHeight="150">
-                                <ImageView fx:id="backgroundImage7"
-                                           fitWidth="160"
-                                           fitHeight="150"/>
-
+                        <StackPane prefWidth="55" HBox.hgrow="ALWAYS">
+                                <ImageView StackPane.alignment="CENTER" fx:id="backgroundImage7" fitWidth="140" fitHeight="140"/>
                                 <!-- Overlay text -->
-                                <VBox alignment="TOP_RIGHT"
-                                      StackPane.alignment="TOP_RIGHT"
-                                      spacing="2"
-                                      style="-fx-padding: 6;">
-                                        <Label text="Humidity, 68%"
-                                               textFill="#a15b5b"
-                                               style="-fx-font-size: 10px;"/>
-                                        <Label text="Cloud, 28℃"
-                                               textFill="#a15b5b"
-                                               style="-fx-font-size: 10px;"/>
+                                <VBox alignment="TOP_RIGHT" StackPane.alignment="TOP_RIGHT" spacing="2" style="-fx-padding: 6;">
+                                        <Label text="Humidity, 68%" textFill="#a15b5b" style="-fx-font-size: 10px;"/>
+                                        <Label text="Cloud, 28℃" textFill="#a15b5b" style="-fx-font-size: 10px;"/>
                                 </VBox>
                         </StackPane>
-
-                        <!-- Daily Summary (Pannable, Invisible Scrollbar) -->
-                        <!-- Daily Summary (Pannable, Invisible Scrollbar) -->
-                        <VBox prefHeight="150.0"
-                              minHeight="150.0"
-                              maxHeight="150.0"
-                              VBox.vgrow="ALWAYS"
-                              style="-fx-background-color: #f7e897; -fx-padding: 6;">
-
+                        <!-- Daily Summary  -->
+                        <VBox prefHeight="140.0" minHeight="145.0" maxHeight="145.0" HBox.hgrow="ALWAYS" minWidth="130" prefWidth="45" VBox.vgrow="ALWAYS" style="-fx-background-color: #f7e897; -fx-padding: 6; -fx-background-radius: 10;">
                                 <!-- Section title -->
-                                <Label text="Daily Consumed (kWh)"
-                                       underline="true"
-                                       maxWidth="Infinity"
-                                       style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 0 0 4 0;"/>
-
-                                        <!-- Grid with daily summary data -->
-                                <GridPane fx:id="summaryGrid" hgap="4"
-                                          maxWidth="Infinity" maxHeight="Infinity"
-                                          StackPane.alignment="TOP_LEFT">
-
+                                <Label text="Daily Consumed" underline="true" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-underline: true"/>
+                                <Label text="Power (kWh)" underline="true" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: -4 0 4 0; -fx-underline: true"/>
+                                <!-- Grid with daily summary data -->
+                                <GridPane hgap="4" vgap="2" maxWidth="Infinity" maxHeight="Infinity" StackPane.alignment="TOP_LEFT">
                                         <columnConstraints>
                                                 <ColumnConstraints hgrow="ALWAYS" percentWidth="70"/>
                                                 <ColumnConstraints hgrow="ALWAYS" percentWidth="30"/>
                                         </columnConstraints>
-
                                         <rowConstraints>
                                                 <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
                                                 <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
@@ -80,191 +40,85 @@
                                                 <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
                                                 <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
                                         </rowConstraints>
-
-                                        <!-- Row 0 -->
-                                        <Label fx:id="appliance1"
-                                               GridPane.rowIndex="0" GridPane.columnIndex="0"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 10px;"
-                                               wrapText="true"/>
-                                        <Label fx:id="consumed1"
-                                               GridPane.rowIndex="0" GridPane.columnIndex="1"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 12px;"
-                                               alignment="CENTER_RIGHT"/>
-
-                                        <!-- Row 1 -->
-                                        <Label fx:id="appliance2"
-                                               GridPane.rowIndex="1" GridPane.columnIndex="0"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 10px;"
-                                               wrapText="true"/>
-                                        <Label fx:id="consumed2"
-                                               GridPane.rowIndex="1" GridPane.columnIndex="1"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 12px;"
-                                               alignment="CENTER_RIGHT"/>
-
-                                        <!-- Row 2 -->
-                                        <Label fx:id="appliance3"
-                                               GridPane.rowIndex="2" GridPane.columnIndex="0"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 10px;"
-                                               wrapText="true"/>
-                                        <Label fx:id="consumed3"
-                                               GridPane.rowIndex="2" GridPane.columnIndex="1"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 12px;"
-                                               alignment="CENTER_RIGHT"/>
-
-                                        <!-- Row 3 -->
-                                        <Label text="Other Appliances" fx:id="applianceOther"
-                                               GridPane.rowIndex="3" GridPane.columnIndex="0"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 10px;"
-                                               wrapText="true"/>
-                                        <Label fx:id="consumedOther"
-                                               GridPane.rowIndex="3" GridPane.columnIndex="1"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 12px;"
-                                               alignment="CENTER_RIGHT"/>
-
-                                        <!-- Row 4: Total -->
-                                        <Label text="Total" fx:id="applianceTotal"
-                                               GridPane.rowIndex="4" GridPane.columnIndex="0"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 12px; -fx-font-weight: bold;"
-                                               wrapText="true"/>
-                                        <Label text="7.8" fx:id="consumedTotal"
-                                               GridPane.rowIndex="4" GridPane.columnIndex="1"
-                                               maxWidth="Infinity" maxHeight="Infinity"
-                                               style="-fx-font-size: 12px; -fx-font-weight: bold;"
-                                               alignment="CENTER_RIGHT"/>
+                                        <!-- App 1 -->
+                                        <Label fx:id="appliance1" GridPane.rowIndex="0" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                        <Label fx:id="consumed1" GridPane.rowIndex="0" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                        <!-- App 2 -->
+                                        <Label fx:id="appliance2" GridPane.rowIndex="1" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                        <Label fx:id="consumed2" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                        <!-- App 3 -->
+                                        <Label fx:id="appliance3" GridPane.rowIndex="2" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                        <Label fx:id="consumed3" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                        <!-- Other App -->
+                                        <Label text="Other Appliances" fx:id="applianceOther" GridPane.rowIndex="3" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                        <Label fx:id="consumedOther" GridPane.rowIndex="3" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                        <!-- Total -->
+                                        <Label text="Total" fx:id="applianceTotal" GridPane.rowIndex="4" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                        <Label text="7.8" fx:id="consumedTotal" GridPane.rowIndex="4" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px; -fx-font-weight: bold;" alignment="CENTER_RIGHT"/>
                                 </GridPane>
                         </VBox>
                 </HBox>
-
                 <!-- Divider -->
                 <HBox spacing="5" alignment="CENTER">
-                        <Line endX="120"/>
-                        <Circle radius="5"/>
-                        <Line endX="120"/>
+                        <Line endX="140"/>
+                        <Circle radius="3"/>
+                        <Line endX="140"/>
                 </HBox>
-
                 <!-- ===== SUGGESTION SECTION ===== -->
-                <Label text="Suggestion"
-                       underline="true"
-                       style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
-
-                <VBox spacing="4" VBox.vgrow="ALWAYS">
-                        <ScrollPane fitToWidth="true"
-                                    pannable="true"
-                                    hbarPolicy="NEVER"
-                                    vbarPolicy="NEVER"
-                                    VBox.vgrow="ALWAYS"
-                                    style="-fx-background-color: transparent;">
-
-                                <VBox spacing="4">
-                                        <!-- Suggestion 1 -->
-                                        <VBox fx:id="suggestionPane1" spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 5;">
-                                                <Label text="Water heater #1 is idling. (Power using 10W but normal 500W). Closing it may help you save RM0.02 per hour."
-                                                       wrapText="true"
-                                                       maxWidth="Infinity"
-                                                       style="-fx-font-size: 10px;"
-                                                       fx:id="suggestionLabel1"/>
-                                                <HBox spacing="6" alignment="CENTER_RIGHT">
-                                                        <Button text="Dismiss" prefWidth="75" style="-fx-background-color: #cca881; -fx-font-size: 10px;" fx:id="dismiss1"/>
-                                                        <Button text="Switch Off" prefWidth="75"  style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px;"/>
-                                                </HBox>
-                                        </VBox>
-
-                                        <!-- Suggestion 2 -->
-                                        <VBox fx:id="suggestionPane2" spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 5;">
-                                                <Label text="Fridge power usage abnormal high. Please check the appliance. (Power using 1500W but normal 700W)."
-                                                       wrapText="true"
-                                                       maxWidth="Infinity"
-                                                       style="-fx-font-size: 10px;"
-                                                       fx:id="suggestionLabel2"/>
-                                                <HBox spacing="6" alignment="CENTER_RIGHT">
-                                                        <Button text="Dismiss" prefWidth="75" style="-fx-background-color: #cca881; -fx-font-size: 10px;" fx:id="dismiss2"/>
-                                                        <Button text="Switch Off" prefWidth="75"  style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px;"/>
-                                                </HBox>
-                                        </VBox>
-
-                                        <!-- No suggestions label -->
-                                        <StackPane style="-fx-background-color: #f7e897; -fx-background-radius: 5;">
-                                                <Label fx:id="noSuggestionLabel"
-                                                       text="No suggestions available"
-                                                       visible="false"
-                                                       managed="false"
-                                                       alignment="CENTER"
-                                                       maxWidth="Infinity"
-                                                       wrapText="true"
-                                                       style="-fx-text-fill: grey; -fx-font-weight: bold; -fx-font-size: 15px;"/>
-                                        </StackPane>
-                                </VBox>
-                        </ScrollPane>
+                <Label text="Latest Suggestion" underline="true" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 0 10 0 10;"/>
+                <VBox style="-fx-padding: 0 10 0 10" alignment="CENTER">
+                        <VBox spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 10;" minHeight="80" prefHeight="80" maxHeight="80" alignment="CENTER">
+                                <Label text="Water heater #1 is idling. (Power using 10W but normal 500W). Closing it may help you save RM0.02 per hour." wrapText="true" maxWidth="290" style="-fx-font-size: 11px;" fx:id="suggestionLabel"/>
+                                <HBox spacing="6" alignment="CENTER_RIGHT" fx:id="suggestionButtonHBox">
+                                        <Button text="Dismiss" prefWidth="50" style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 5;" fx:id="dismiss"/>
+                                        <Button text="Accept" prefWidth="50"  style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px; -fx-background-radius: 5;"/>
+                                </HBox>
+                                <Label fx:id="noSuggestionLabel" text="-- No suggestions available --" visible="false" managed="false" alignment="CENTER" maxWidth="Infinity" wrapText="true" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 10 0 10 0"/>
+                        </VBox>
                 </VBox>
-
                 <!-- Divider -->
                 <HBox spacing="5" alignment="CENTER">
-                        <Line endX="120"/>
-                        <Circle radius="5"/>
-                        <Line endX="120"/>
+                        <Line endX="140"/>
+                        <Circle radius="3"/>
+                        <Line endX="140"/>
                 </HBox>
-
                 <!-- ===== ENERGY OVERVIEW ===== -->
-                <Label text="Energy User Overview"
-                       underline="true"
-                       style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                <VBox alignment="CENTER" spacing="5">
+                        <Label text="Usage &amp; Cost Overview" underline="true" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 0 10 0 10;" maxWidth="Infinity"/>
+                        <!-- ===== Legend ===== -->
+                        <HBox alignment="CENTER" spacing="5">
+                                <!-- Green for Energy Cost -->
+                                <Label text="Energy Consumed (kWh)" style="-fx-font-size: 11px;">
+                                        <graphic>
+                                                <javafx.scene.shape.Rectangle width="8" height="8" fill="orangered"/>
+                                        </graphic>
+                                </Label>
 
-                <!-- ===== Legend (Compact) ===== -->
-                <HBox alignment="CENTER" spacing="4">
-                        <!-- Green for Energy Cost -->
-                        <Label text="Energy Consumed (kWh)" style="-fx-font-size: 12px;">
-                                <graphic>
-                                        <javafx.scene.shape.Rectangle width="8" height="8" fill="black"/>
-                                </graphic>
-                        </Label>
-
-                        <!-- Red for Bill Impact -->
-                        <Label text="Bill Price (RM)" style="-fx-font-size: 12px;">
-                                <graphic>
-                                        <javafx.scene.shape.Rectangle width="8" height="8" fill="#D3D3D3"/>
-                                </graphic>
-                        </Label>
-                </HBox>
-
-                <VBox spacing="1" alignment="CENTER" AnchorPane.topAnchor="25" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
-                        <!-- Flexible spacer pushes chart down -->
-                        <Region VBox.vgrow="ALWAYS"/>
-                        <HBox alignment="CENTER">
-                                <LineChart fx:id="energyChart"
-                                           prefHeight="150.0" prefWidth="320.0"
-                                           minHeight="150.0"
-                                           minWidth="320.0"
-                                           maxHeight="150.0"
-                                           maxWidth="320.0"
-                                           animated="false" legendVisible="false"
-                                           verticalGridLinesVisible="false"
-                                           style="-fx-background-color: transparent;">
-                                        <xAxis>
-                                                <CategoryAxis fx:id="xAxis" prefHeight="20.0" minHeight="20.0" maxHeight="20.0"/>
-                                        </xAxis>
-                                        <yAxis>
-                                                <NumberAxis fx:id="yAxis" autoRanging="false" upperBound="20.0" tickUnit="2.0" prefWidth="10.0" minWidth="10.0" maxWidth="10.0"/>
-                                        </yAxis>
-                                </LineChart>
+                                <!-- Red for Bill Impact -->
+                                <Label text="Bill Price (RM)" style="-fx-font-size: 11px;" fx:id="billLegend">
+                                        <graphic>
+                                                <javafx.scene.shape.Rectangle width="8" height="8" fill="dodgerblue"/>
+                                        </graphic>
+                                </Label>
                         </HBox>
-
-                        <HBox spacing="10" alignment="CENTER" VBox.vgrow="NEVER">
-                                <Label text="Show By:"/>
-                                <ChoiceBox fx:id="showByChoiceBox" prefWidth="70"/>
-                                <Label text="How many:"/>
-                                <ChoiceBox fx:id="dataCountChoice" prefWidth="70"/>
+                        <LineChart fx:id="energyChart" prefHeight="170.0" prefWidth="320.0" minHeight="170.0" minWidth="320.0" maxHeight="170.0" maxWidth="320.0" animated="false" legendVisible="false" verticalGridLinesVisible="false" style="-fx-padding: -5 5 0 5;">
+                                <xAxis>
+                                        <CategoryAxis fx:id="xAxis" prefHeight="20.0" minHeight="20.0" maxHeight="20.0"/>
+                                </xAxis>
+                                <yAxis>
+                                        <NumberAxis fx:id="yAxis" autoRanging="false" upperBound="20.0" tickUnit="2.0" prefWidth="10.0" minWidth="10.0" maxWidth="10.0"/>
+                                </yAxis>
+                        </LineChart>
+                        <HBox spacing="15" alignment="CENTER" VBox.vgrow="NEVER">
+                                <HBox spacing="5" alignment="CENTER">
+                                        <Label text="Period :"/>
+                                        <ChoiceBox fx:id="showByChoiceBox" prefWidth="60" style="-fx-background-color: #cca881; -fx-background-radius: 7; -fx-font-size: 10px;"/>
+                                </HBox>
+                                <HBox spacing="5" alignment="CENTER">
+                                        <Label text="Range :"/>
+                                        <ChoiceBox fx:id="dataCountChoice" prefWidth="75" style="-fx-background-color: #cca881; -fx-background-radius: 7; -fx-font-size: 10px;"/>
+                                </HBox>
                         </HBox>
-                        <!-- Spacer pushes everything upward -->
-                        <Region VBox.vgrow="ALWAYS"/>
                 </VBox>
         </VBox>
 </AnchorPane>
