@@ -1,8 +1,8 @@
 package app.controller.page;
 
 import app.core.Session;
+import app.database.*;
 import app.model.Suggestion;
-import app.util.Formatter;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -33,6 +33,7 @@ public class StatisticsPageController {
     @FXML private Button dismiss;
 
     // Charts components
+    @FXML private Label billLegend;
     @FXML private LineChart<String, Number> energyChart;
     @FXML private CategoryAxis xAxis;
     @FXML private NumberAxis yAxis;
@@ -100,12 +101,9 @@ public class StatisticsPageController {
         if (currentUser == null) return;
 
         // Fetch user's appliances
-        ArrayList<Map.Entry<String, Double>> topConsumedArrayList = new ArrayList<>(); //-- DATABASE FETCHING FUNCTION PENDING --//
-        double otherConsumedValue = 13; //-- DATABASE FETCHING FUNCTION PENDING --//
+        ArrayList<Map.Entry<String, Double>> topConsumedArrayList = EnergyConsumptionDatabase.getTop3AppliancesByUser(currentUser.getId());
+        double otherConsumedValue = EnergyConsumptionDatabase.getOtherTotalByUser(currentUser.getId());
         double totalConsumedValue = otherConsumedValue;
-        topConsumedArrayList.add(new AbstractMap.SimpleEntry<>("Appliance One", 10.5));
-        topConsumedArrayList.add(new AbstractMap.SimpleEntry<>("Appliance Two", 5.5));
-        topConsumedArrayList.add(new AbstractMap.SimpleEntry<>("Appliance Three", 4.5));
 
         // Refreshing showing details
         appliance1.setVisible(false);
@@ -162,8 +160,7 @@ public class StatisticsPageController {
         if (currentUser == null) return;
 
         // Fetch new suggestion
-        ArrayList<Suggestion> suggestionArrayList = new ArrayList<>(); //-- DATABASE FETCHING FUNCTION PENDING --//
-        suggestionArrayList.add(new Suggestion(1,1,"hhhh",1.0, false, Formatter.stringToDateTime("2026-04-10 15:00:00")));
+        ArrayList<Suggestion> suggestionArrayList = SuggestionDatabase.getAllByUser(currentUser.getId());
 
         // All components reset
         suggestionLabel.setManaged(false);
@@ -188,16 +185,29 @@ public class StatisticsPageController {
     }
 
     private void updateChart() {
+        // Fetch user details
+        User currentUser = Session.getCurrentUser();
+        if (currentUser == null) return;
+
         String showBy = showByChoiceBox.getValue();
         int dataCount = Integer.parseInt(dataCountChoice.getValue().split(" ")[0]);
+
+        // Hide legend for bill if hourly
+        if (showBy.equals("Hour")) {
+            billLegend.setVisible(false);
+            billLegend.setManaged(false);
+        } else {
+            billLegend.setVisible(true);
+            billLegend.setManaged(true);
+        }
 
         // Build data first, then insert all at once
         List<XYChart.Data<String, Number>> energyConsumedList = new ArrayList<>();
         switch (showBy) {
-            case "Hour" -> energyConsumedList = getHourlyData(dataCount);
-            case "Day" -> energyConsumedList = getDailyData(dataCount);
-            case "Week" -> energyConsumedList = getWeeklyData(dataCount);
-            case "Month" -> energyConsumedList = getMonthlyData(dataCount);
+            case "Hour" -> energyConsumedList = EnergyConsumptionHourlyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Day" -> energyConsumedList = EnergyConsumptionDailyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Week" -> energyConsumedList = EnergyConsumptionWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Month" -> energyConsumedList = EnergyConsumptionMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
         }
         List<XYChart.Data<String, Number>> billPriceList = new ArrayList<>();
         switch (showBy) {
@@ -218,25 +228,26 @@ public class StatisticsPageController {
         double tickUnit = Math.ceil(rawUpper / 6.0 / magnitude) * magnitude;
         double upperBound = tickUnit * 6;
 
+        // Set up the modification on y-axis
         yAxis.setLowerBound(0);
-        yAxis.setUpperBound(upperBound);
-        yAxis.setTickUnit(tickUnit);
+        yAxis.setUpperBound((maxValue != 0) ? upperBound : 6);
+        yAxis.setTickUnit((maxValue != 0) ? upperBound : 1);
 
         // Chart modification
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
-        billPriceSeries.getData().clear();
-        billPriceSeries.getData().addAll(billPriceList);
+        //billPriceSeries.getData().clear();
+        //billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
         int step = (int) Math.ceil((double) energyConsumedList.size() / maxLabels);
 
-        applyAxisLabelFormat(step, energyConsumedSeries.getData().size()); // call here
+        chartDelayFormatter(step, energyConsumedSeries.getData().size()); // call here
     }
 
     // Replace Platform.runLater with a scene pulse listener
-    private void applyAxisLabelFormat(int step, int dataCount) {
+    private void chartDelayFormatter(int step, int dataCount) {
         AnimationTimer timer = new AnimationTimer() {
             private int frameCount = 0;
 
@@ -274,42 +285,6 @@ public class StatisticsPageController {
             }
         };
         timer.start();
-    }
-
-    private static List<XYChart.Data<String, Number>> getHourlyData(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d HOR", i), (3 * random.nextDouble())));
-        }
-        return returnList;
-    }
-
-    private static List<XYChart.Data<String, Number>> getDailyData(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d DAY", i), (15 * random.nextDouble())));
-        }
-        return returnList;
-    }
-
-    private static List<XYChart.Data<String, Number>> getWeeklyData(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d WEK", i), (100 * random.nextDouble())));
-        }
-        return returnList;
-    }
-
-    private static List<XYChart.Data<String, Number>> getMonthlyData(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d MON", i), (600 * random.nextDouble()))); // fixed "Week" -> "Month"
-        }
-        return returnList;
     }
 
     private static List<XYChart.Data<String, Number>> getDailyBill(int dataCount) {
