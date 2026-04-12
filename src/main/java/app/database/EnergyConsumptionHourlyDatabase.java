@@ -20,7 +20,7 @@ public class EnergyConsumptionHourlyDatabase {
 
         Map<String, Double> map = new HashMap<>();
         String sql = "SELECT date, hour, energy_use FROM energy_consumption_hourly " +
-                "WHERE user_id = ? ORDER BY date DESC, hour DESC LIMIT ?";
+                "WHERE user_id = ? AND appliance_id IS NULL ORDER BY date DESC, hour DESC LIMIT ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
