@@ -29,8 +29,8 @@ public class NotificationController {
         }
 
         // ✅ Fetch data FIRST
-        List<SuggestionDatabase.Suggestion> suggestions =
-                SuggestionDatabase.getSuggestionsForToday(currentUserId);
+        List<app.model.Suggestion> suggestions =
+                SuggestionDatabase.getAllByUser(currentUserId);
 
         // ✅ No data
         if (suggestions == null || suggestions.isEmpty()) {
@@ -39,7 +39,7 @@ public class NotificationController {
         }
 
         // ✅ Create container for EACH suggestion
-        for (SuggestionDatabase.Suggestion s : suggestions) {
+        for (app.model.Suggestion s : suggestions) {
             suggestionBox.getChildren().add(createSuggestionCard(s.getMessage()));
         }
     }
