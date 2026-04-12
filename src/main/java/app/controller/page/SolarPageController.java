@@ -56,7 +56,7 @@ public class SolarPageController {
 
     @FXML
     public void initialize() {
-//        System.out.println("SolarPageController initialized");
+        System.out.println("SolarPageController initialized");
         setupText();
         setupContributionBar(89, 11);
         setupChoiceBoxes();
