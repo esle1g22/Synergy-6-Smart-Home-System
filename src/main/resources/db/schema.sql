@@ -49,20 +49,20 @@ CREATE TABLE IF NOT EXISTS energy_consumption (
 CREATE TABLE IF NOT EXISTS energy_consumption_hourly (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
+    appliance_id INTEGER,
     date DATE NOT NULL,
     hour INTEGER NOT NULL,
     energy_use REAL NOT NULL DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (appliance_id) REFERENCES appliances(id)
 );
 
 CREATE TABLE IF NOT EXISTS energy_consumption_daily (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    appliance_id INTEGER,
     date DATE NOT NULL,
     energy_use REAL NOT NULL DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (appliance_id) REFERENCES appliances(id)
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS energy_consumption_weekly (
