@@ -162,4 +162,17 @@ public class EnergyConsumptionDatabase {
 
         return 0.0;
     }
+    public static double getCurrentByUser(int userId) {
+        String sql = "SELECT ec.consumption FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id WHERE a.user_id = ? ORDER BY ec.start_time DESC LIMIT 1";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("consumption");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get current consumption failed: " + e.getMessage());
+        }
+        return 0.0;
+    }
 }
