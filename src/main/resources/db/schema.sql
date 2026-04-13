@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     password TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'user',
     city_id INTEGER,
+    postal_code TEXT,
     FOREIGN KEY (city_id) REFERENCES cities(id)
 );
 

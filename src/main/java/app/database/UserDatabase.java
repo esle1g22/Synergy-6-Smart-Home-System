@@ -33,7 +33,7 @@ public class UserDatabase {
     }
 
     public static User login(String username, String password) {
-        String sql = "SELECT id, username, email, role FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT id, username, email, role, postal_code FROM users WHERE username = ? AND password = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -47,7 +47,8 @@ public class UserDatabase {
                         rs.getInt("id"),
                         rs.getString("username"),
                         rs.getString("email"),
-                        rs.getString("role")
+                        rs.getString("role"),
+                        rs.getString("postal_code")
                 );
             }
 
@@ -91,7 +92,7 @@ public class UserDatabase {
     }
 
     public static User getUserByUsername(String username) {
-        String sql = "SELECT id, username, email, role FROM users WHERE username = ?";
+        String sql = "SELECT id, username, email, role, postal_code FROM users WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -104,7 +105,8 @@ public class UserDatabase {
                         rs.getInt("id"),
                         rs.getString("username"),
                         rs.getString("email"),
-                        rs.getString("role")
+                        rs.getString("role"),
+                        rs.getString("postal_code")
                 );
             }
 
@@ -186,5 +188,21 @@ public class UserDatabase {
         }
 
         return false;
+    }
+
+    public static boolean updatePostalCode(int userId, String postalCode) {
+        String sql = "UPDATE users SET postal_code = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, postalCode);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Update postal code failed: " + e.getMessage());
+            return false;
+        }
     }
 }
