@@ -22,8 +22,12 @@
             <Label text="Setting" underline="true" style="-fx-font-size: 22px; -fx-font-family: 'Berlin Sans FB Demi Bold';"/>
 
             <VBox spacing="12" style="-fx-font-size: 18px;">
-                <Label text="Account" />
-                <Label text="Solar Setting"/>
+                <Label text="Account"
+                       onMouseClicked="#openAccount"
+                       style= "-fx-cursor: hand;"/>
+                <Label text="Solar Setting"
+                       onMouseClicked="#openSolarSetting"
+                       style= "-fx-cursor: hand;"/>
                 <Label fx:id="notificationLabel"
                        text="Notification"
                        style= "-fx-cursor: hand;"/>
