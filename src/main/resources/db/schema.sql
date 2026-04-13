@@ -3,7 +3,15 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'user'
+    role TEXT NOT NULL DEFAULT 'user',
+    city_id INTEGER,
+    FOREIGN KEY (city_id) REFERENCES cities(id)
+);
+
+CREATE TABLE IF NOT EXISTS cities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    location_id TEXT NOT NULL UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS appliance_group (
@@ -49,20 +57,20 @@ CREATE TABLE IF NOT EXISTS energy_consumption (
 CREATE TABLE IF NOT EXISTS energy_consumption_hourly (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
+    appliance_id INTEGER,
     date DATE NOT NULL,
     hour INTEGER NOT NULL,
     energy_use REAL NOT NULL DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (appliance_id) REFERENCES appliances(id)
 );
 
 CREATE TABLE IF NOT EXISTS energy_consumption_daily (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    appliance_id INTEGER,
     date DATE NOT NULL,
     energy_use REAL NOT NULL DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (appliance_id) REFERENCES appliances(id)
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS energy_consumption_weekly (
@@ -123,6 +131,14 @@ CREATE TABLE IF NOT EXISTS batteries (
     capacity REAL NOT NULL DEFAULT 0.0,
     battery_level REAL NOT NULL DEFAULT 0.0,
     FOREIGN KEY (solar_panel_id) REFERENCES solar_panels(id)
+);
+
+CREATE TABLE IF NOT EXISTS battery_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    battery_id INTEGER NOT NULL,
+    battery_level REAL NOT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (battery_id) REFERENCES batteries(id)
 );
 
 CREATE TABLE IF NOT EXISTS solar_production (

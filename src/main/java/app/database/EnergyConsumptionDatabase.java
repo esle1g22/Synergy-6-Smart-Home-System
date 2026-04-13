@@ -104,16 +104,21 @@ public class EnergyConsumptionDatabase {
 
     public static ArrayList<Map.Entry<String, Double>> getTop3AppliancesByUser(int userId) {
         ArrayList<Map.Entry<String, Double>> list = new ArrayList<>();
-        String sql = "SELECT a.name AS name, SUM(ec.consumption) AS total " +
-                "FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
-                "WHERE a.user_id = ? " +
-                "GROUP BY a.id, a.name " +
-                "ORDER BY total DESC LIMIT 3";
+        String sql = "SELECT name, SUM(total) AS total FROM ( " +
+                "  SELECT a.id AS id, a.name AS name, SUM(ec.consumption) AS total " +
+                "  FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
+                "  WHERE a.user_id = ? GROUP BY a.id, a.name " +
+                "  UNION ALL " +
+                "  SELECT a.id AS id, a.name AS name, SUM(eh.energy_use) AS total " +
+                "  FROM energy_consumption_hourly eh JOIN appliances a ON eh.appliance_id = a.id " +
+                "  WHERE a.user_id = ? AND eh.appliance_id IS NOT NULL GROUP BY a.id, a.name " +
+                ") GROUP BY id, name ORDER BY total DESC LIMIT 3";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, userId);
+            pstmt.setInt(2, userId);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     list.add(new AbstractMap.SimpleEntry<>(rs.getString("name"), rs.getDouble("total")));
@@ -129,18 +134,22 @@ public class EnergyConsumptionDatabase {
 
     public static double getOtherTotalByUser(int userId) {
         String sql = "SELECT COALESCE(SUM(total), 0) AS others FROM ( " +
-                "  SELECT SUM(ec.consumption) AS total " +
-                "  FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
-                "  WHERE a.user_id = ? " +
-                "  GROUP BY a.id " +
-                "  ORDER BY total DESC " +
-                "  LIMIT -1 OFFSET 3" +
+                "  SELECT id, SUM(total) AS total FROM ( " +
+                "    SELECT a.id AS id, SUM(ec.consumption) AS total " +
+                "    FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
+                "    WHERE a.user_id = ? GROUP BY a.id " +
+                "    UNION ALL " +
+                "    SELECT a.id AS id, SUM(eh.energy_use) AS total " +
+                "    FROM energy_consumption_hourly eh JOIN appliances a ON eh.appliance_id = a.id " +
+                "    WHERE a.user_id = ? AND eh.appliance_id IS NOT NULL GROUP BY a.id " +
+                "  ) GROUP BY id ORDER BY total DESC LIMIT -1 OFFSET 3 " +
                 ")";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, userId);
+            pstmt.setInt(2, userId);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getDouble("others");
@@ -151,6 +160,19 @@ public class EnergyConsumptionDatabase {
             System.err.println("Get other total failed: " + e.getMessage());
         }
 
+        return 0.0;
+    }
+    public static double getCurrentByUser(int userId) {
+        String sql = "SELECT ec.consumption FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id WHERE a.user_id = ? ORDER BY ec.start_time DESC LIMIT 1";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("consumption");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get current consumption failed: " + e.getMessage());
+        }
         return 0.0;
     }
 }
