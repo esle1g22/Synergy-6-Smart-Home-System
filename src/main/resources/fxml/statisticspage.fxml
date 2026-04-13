@@ -14,12 +14,12 @@
                 <!-- ===== TOP SECTION ===== -->
                 <HBox spacing="15" alignment="CENTER" style="-fx-padding: 0 10 0 10">
                         <!-- Image with overlay humidity -->
-                        <StackPane prefWidth="55" HBox.hgrow="ALWAYS">
-                                <ImageView StackPane.alignment="CENTER" fx:id="backgroundImage7" fitWidth="140" fitHeight="140"/>
+                        <StackPane prefWidth="55" HBox.hgrow="ALWAYS" prefHeight="150" minHeight="150">
+                                <ImageView StackPane.alignment="BOTTOM_CENTER" fx:id="weatherImage" fitWidth="100" fitHeight="100"/>
                                 <!-- Overlay text -->
                                 <VBox alignment="TOP_RIGHT" StackPane.alignment="TOP_RIGHT" spacing="2" style="-fx-padding: 6;">
-                                        <Label text="Humidity, 68%" textFill="#a15b5b" style="-fx-font-size: 10px;"/>
-                                        <Label text="Cloud, 28℃" textFill="#a15b5b" style="-fx-font-size: 10px;"/>
+                                        <Label textFill="#a15b5b" style="-fx-font-size: 10px;" fx:id="temperature"/>
+                                        <Label textFill="#a15b5b" style="-fx-font-size: 10px;" fx:id="weatherText"/>
                                 </VBox>
                         </StackPane>
                         <!-- Daily Summary  -->
@@ -27,35 +27,42 @@
                                 <!-- Section title -->
                                 <Label text="Daily Consumed" underline="true" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-underline: true"/>
                                 <Label text="Power (kWh)" underline="true" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: -4 0 4 0; -fx-underline: true"/>
-                                <!-- Grid with daily summary data -->
-                                <GridPane hgap="4" vgap="2" maxWidth="Infinity" maxHeight="Infinity" StackPane.alignment="TOP_LEFT">
-                                        <columnConstraints>
-                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="70"/>
-                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="30"/>
-                                        </columnConstraints>
-                                        <rowConstraints>
-                                                <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
-                                                <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
-                                                <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
-                                                <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
-                                                <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
-                                        </rowConstraints>
-                                        <!-- App 1 -->
-                                        <Label fx:id="appliance1" GridPane.rowIndex="0" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
-                                        <Label fx:id="consumed1" GridPane.rowIndex="0" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
-                                        <!-- App 2 -->
-                                        <Label fx:id="appliance2" GridPane.rowIndex="1" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
-                                        <Label fx:id="consumed2" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
-                                        <!-- App 3 -->
-                                        <Label fx:id="appliance3" GridPane.rowIndex="2" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
-                                        <Label fx:id="consumed3" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
-                                        <!-- Other App -->
-                                        <Label text="Other Appliances" fx:id="applianceOther" GridPane.rowIndex="3" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
-                                        <Label fx:id="consumedOther" GridPane.rowIndex="3" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
-                                        <!-- Total -->
-                                        <Label text="Total" fx:id="applianceTotal" GridPane.rowIndex="4" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px; -fx-font-weight: bold;"/>
-                                        <Label text="7.8" fx:id="consumedTotal" GridPane.rowIndex="4" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px; -fx-font-weight: bold;" alignment="CENTER_RIGHT"/>
-                                </GridPane>
+
+                                <!-- StackPane wraps GridPane + overlay label -->
+                                <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+
+                                        <!-- Grid with daily summary data -->
+                                        <GridPane hgap="4" vgap="2" maxWidth="Infinity" maxHeight="Infinity" StackPane.alignment="TOP_LEFT">
+                                                <columnConstraints>
+                                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="70"/>
+                                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="30"/>
+                                                </columnConstraints>
+                                                <rowConstraints>
+                                                        <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
+                                                        <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
+                                                        <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
+                                                        <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
+                                                        <RowConstraints vgrow="ALWAYS" percentHeight="20"/>
+                                                </rowConstraints>
+                                                <!-- App 1 -->
+                                                <Label fx:id="appliance1" GridPane.rowIndex="0" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                                <Label fx:id="consumed1" GridPane.rowIndex="0" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                                <!-- App 2 -->
+                                                <Label fx:id="appliance2" GridPane.rowIndex="1" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                                <Label fx:id="consumed2" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                                <!-- App 3 -->
+                                                <Label fx:id="appliance3" GridPane.rowIndex="2" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                                <Label fx:id="consumed3" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                                <!-- Other App -->
+                                                <Label text="Other Appliances" fx:id="applianceOther" GridPane.rowIndex="3" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;"/>
+                                                <Label fx:id="consumedOther" GridPane.rowIndex="3" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px;" alignment="CENTER_RIGHT"/>
+                                                <!-- Total -->
+                                                <Label text="Total" fx:id="applianceTotal" GridPane.rowIndex="4" GridPane.columnIndex="0" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                                <Label text="7.8" fx:id="consumedTotal" GridPane.rowIndex="4" GridPane.columnIndex="1" maxWidth="Infinity" maxHeight="Infinity" style="-fx-font-size: 11px; -fx-font-weight: bold;" alignment="CENTER_RIGHT"/>
+                                        </GridPane>
+                                        <!-- Overlay: shown when no appliances are available -->
+                                        <Label fx:id="noAppliancesLabel" text="-- No Appliances Available --" maxWidth="130" maxHeight="Infinity" alignment="CENTER" StackPane.alignment="CENTER" style="-fx-font-size: 11px; -fx-text-fill: black; -fx-font-weight: bold;" wrapText="true" textAlignment="CENTER"/>
+                                </StackPane>
                         </VBox>
                 </HBox>
                 <!-- Divider -->

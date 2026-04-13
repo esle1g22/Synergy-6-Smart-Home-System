@@ -3,12 +3,14 @@ package app.core;
 import app.database.ApplianceDatabase;
 import app.model.PowerData;
 import app.util.Formatter;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Random;
-import java.util.Scanner;
+import java.util.*;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -26,6 +28,26 @@ public class ApiHandler {
 
     /** Initialize of the API HTTP Client **/
     private static final HttpClient client = HttpClient.newHttpClient();
+    private static final String API_KEY;
+
+    // Run once to get the key in .env
+    static {
+        String key = null;
+        String envFilePath = System.getProperty("user.dir") + "/.env";
+        try (BufferedReader reader = new BufferedReader(new FileReader(envFilePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split("=", 2);
+                if (parts.length == 2 && parts[0].trim().equals("METEOSOURCE_API_KEY")) {
+                    key = parts[1].trim();
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to read .env: " + e.getMessage());
+        }
+        API_KEY = key;
+    }
 
 
 
@@ -49,6 +71,8 @@ public class ApiHandler {
                     System.out.println(apiHandler.connectInternet("wpa", "USMC", "hyo1u23", "Onghuayu123"));
                 }
                 break;
+            case 4:
+                System.out.println(fetchWeatherByPostal("79100"));
         }
     }
 
@@ -169,7 +193,7 @@ public class ApiHandler {
      * @return A list of PowerData where include.
      */
     public ArrayList<PowerData> getDummyData(int dataCount) {
-        int intervalMinutes = DataPollingService.getIntervalMinutes();
+        int intervalMinutes = AutomationService.getIntervalMinutes();
             Random random = new Random();
             ArrayList<PowerData> dummyDataList = new ArrayList<>();
             for (int i=0; i < dataCount; i++) {
@@ -190,12 +214,13 @@ public class ApiHandler {
         LocalDateTime now = LocalDateTime.now();
 
         // Round minute down to last multiple of 2
-        int roundedMinute = (now.getMinute() / intervalMinutes) * intervalMinutes - offset;
+        int roundedMinute = (now.getMinute() / intervalMinutes) * intervalMinutes;
 
         return now
                 .withMinute(roundedMinute)
                 .withSecond(0)
-                .withNano(0);
+                .withNano(0)
+                .minusMinutes(offset);
     }
 
     /**
@@ -243,5 +268,32 @@ public class ApiHandler {
         }
         ApplianceDatabase.updateIpById(applianceID, null);
         return null;
+    }
+
+    public static Map.Entry<String, Double> fetchWeatherByPostal(String postalCode) {
+        try {
+            String urlStr = "https://www.meteosource.com/api/v1/free/point?place_id=postal-my-"
+                    + postalCode + "&sections=current&language=en&units=auto&key=" + API_KEY;
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(urlStr))
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            JsonElement root = JsonParser.parseString(response.body());
+            JsonObject json = root.getAsJsonObject();
+            JsonObject current = json.getAsJsonObject("current");
+
+            String weather = current.get("summary").getAsString();
+            double temperature = current.get("temperature").getAsDouble();
+
+            return new AbstractMap.SimpleEntry<>(weather, temperature);
+
+        } catch (Exception e) {
+            System.err.println("Failed to fetch weather for postcode " + postalCode + ": " + e.getMessage());
+            return null;
+        }
     }
 }

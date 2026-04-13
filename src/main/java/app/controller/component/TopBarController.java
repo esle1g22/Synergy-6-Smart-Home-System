@@ -41,7 +41,7 @@ public class TopBarController {
             pane.setStyle("-fx-background-color: #ffed90;");
             // Create new Stage (pop-up window)
             Stage stage = new Stage();
-            stage.setTitle("Today's Notifications");
+            stage.setTitle("Suggestion Notifications");
             stage.setScene(new Scene(pane));
 
             stage.initModality(Modality.APPLICATION_MODAL); // blocks main window interaction

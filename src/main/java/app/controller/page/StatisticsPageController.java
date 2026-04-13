@@ -1,5 +1,8 @@
 package app.controller.page;
 
+import app.core.ApiHandler;
+import app.core.AutomationService;
+import app.core.OnDataReceivedListener;
 import app.core.Session;
 import app.database.*;
 import app.model.Suggestion;
@@ -9,22 +12,26 @@ import javafx.scene.Node;
 import javafx.scene.chart.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import app.model.User;
 
+import java.net.URL;
+import java.time.LocalTime;
 import java.util.*;
 
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.text.Text;
 
-public class StatisticsPageController {
+public class StatisticsPageController implements OnDataReceivedListener {
 
-    @FXML
-    private ImageView backgroundImage7, backgroundImage8;
+    // Weather components
+    @FXML private Label weatherText, temperature;
+    @FXML private ImageView weatherImage;
 
     // Daily summaries components
-    @FXML private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal;
+    @FXML private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal, noAppliancesLabel;
     @FXML private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
 
     // Suggestions components
@@ -44,10 +51,68 @@ public class StatisticsPageController {
     @FXML private ChoiceBox<String> dataCountChoice;
 
 
+    @Override
+    public void onDataReceived() {
+        updateDailySummary();
+        updateSuggestion();
+        updateChart();
+    }
+
     @FXML private void initialize() {
+        initializeWeather();
         updateDailySummary();
         updateSuggestion();
         initializeChart();
+        AutomationService.addListener(this);
+    }
+
+    private void initializeWeather() {
+        // Fetch user details
+        User currentUser = Session.getCurrentUser();
+        if (currentUser == null) {
+            weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
+            weatherText.setText("No Location Details");
+            temperature.setText("Temperature: N/A");
+            return;
+        }
+
+        // Get current weather
+        String postalCode = "79100"; //-- DATABASE WAITING --//
+        Map.Entry<String, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
+        if (weatherEntry == null) {
+            weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
+            weatherText.setText("No Location Details");
+            temperature.setText("Temperature: N/A");
+            return;
+        }
+
+        // Check currently day or night for picture preparation
+        int hour = LocalTime.now().getHour();
+        boolean isNight = hour < 6 || hour >= 18;
+        String weatherKey = weatherEntry.getKey().toLowerCase().replace(" ", "_");
+        Image image = null;
+
+        // First attempt: try _night variant if it's nighttime
+        if (isNight) {
+            String nightPath = "/images/weather/" + weatherKey + "_night.png";
+            URL nightUrl = getClass().getResource(nightPath);
+            if (nightUrl != null) {
+                image = new Image(nightUrl.toExternalForm());
+            }
+        }
+
+        // Second attempt (or default): load without _night suffix
+        if (image == null) {
+            String dayPath = "/images/weather/" + weatherKey + ".png";
+            URL dayUrl = getClass().getResource(dayPath);
+            if (dayUrl != null) {
+                image = new Image(dayUrl.toExternalForm());
+            }
+        }
+
+        weatherImage.setImage((image != null) ? image : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm()));
+        weatherText.setText(weatherEntry.getKey());
+        temperature.setText("Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C");
     }
 
     private void initializeChart() {
@@ -98,7 +163,10 @@ public class StatisticsPageController {
     private void updateDailySummary() {
         // Fetch user details
         User currentUser = Session.getCurrentUser();
-        if (currentUser == null) return;
+        if (currentUser == null) {
+            noAppliancesLabel.setVisible(true);
+            return;
+        }
 
         // Fetch user's appliances
         ArrayList<Map.Entry<String, Double>> topConsumedArrayList = EnergyConsumptionDatabase.getTop3AppliancesByUser(currentUser.getId());
@@ -106,6 +174,7 @@ public class StatisticsPageController {
         double totalConsumedValue = otherConsumedValue;
 
         // Refreshing showing details
+        noAppliancesLabel.setVisible(false);
         appliance1.setVisible(false);
         consumed1.setVisible(false);
         appliance2.setVisible(false);
@@ -118,8 +187,7 @@ public class StatisticsPageController {
         consumedTotal.setVisible(false);
 
         if (topConsumedArrayList.isEmpty()) {
-            appliance1.setVisible(true);
-            appliance1.setText("No appliance found ~~");
+            noAppliancesLabel.setVisible(true);
         } else {
             appliance1.setVisible(true);
             appliance1.setText(topConsumedArrayList.getFirst().getKey());
@@ -153,7 +221,6 @@ public class StatisticsPageController {
         }
     }
 
-
     private void updateSuggestion() {
         // Fetch user details
         User currentUser = Session.getCurrentUser();
@@ -180,7 +247,10 @@ public class StatisticsPageController {
             suggestionButtonHBox.setVisible(true);
             suggestionButtonHBox.setManaged(true);
             suggestionLabel.setText(suggestionArrayList.getFirst().getMessage());
-            dismiss.setOnMouseClicked(e -> System.out.println(suggestionArrayList.getFirst().getSuggestionId())); //-- DATABASE FETCHING FUNCTION PENDING --//
+            dismiss.setOnMouseClicked(e -> {
+                SuggestionDatabase.deleteById(suggestionArrayList.getFirst().getSuggestionId());
+                updateSuggestion();
+            });
         }
     }
 
@@ -313,4 +383,6 @@ public class StatisticsPageController {
         }
         return returnList;
     }
+
+
 }
