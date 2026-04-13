@@ -91,7 +91,7 @@ public class UserDatabase {
     }
 
     public static User getUserByUsername(String username) {
-        String sql = "SELECT id, username, email, role FROM users WHERE username = ?";
+        String sql = "SELECT id, username, email, role, phone, postal_code, country FROM users WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -100,12 +100,18 @@ public class UserDatabase {
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
-                return new User(
+                User user = new User(
                         rs.getInt("id"),
                         rs.getString("username"),
                         rs.getString("email"),
                         rs.getString("role")
                 );
+
+                user.setPhone(rs.getString("phone"));
+                user.setPostalCode(rs.getString("postal_code"));
+                user.setCountry(rs.getString("country"));
+
+                return user;
             }
 
         } catch (SQLException e) {
@@ -186,5 +192,28 @@ public class UserDatabase {
         }
 
         return false;
+    }
+
+    public static boolean updateUserProfile(int userId, String username,
+                                            String email, String phone,
+                                            String postalCode, String country) {
+        String sql = "UPDATE users SET username = ?, email = ?, phone = ?, postal_code = ?, country = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+            pstmt.setString(2, email);
+            pstmt.setString(3, phone);
+            pstmt.setString(4, postalCode);
+            pstmt.setString(5, country);
+            pstmt.setInt(6, userId);
+
+            return pstmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Update profile failed: " + e.getMessage());
+            return false;
+        }
     }
 }

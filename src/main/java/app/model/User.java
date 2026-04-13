@@ -15,6 +15,9 @@ public class User {
     private String email;
     /** User's role: admin or others **/
     private String role;
+    private String phone;
+    private String postalCode;
+    private String country;
 
 
     /** Constructor for the user class.
@@ -60,7 +63,31 @@ public class User {
     /** Admin checking method.
      * @return True if role is admin, else false.
      **/
+
+    public String getPhone() { return phone; }
+    public String getPostalCode() { return postalCode; }
+    public String getCountry() { return country; }
     public boolean isAdmin() {
         return "admin".equals(role);
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public void setPostalCode(String postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 }
