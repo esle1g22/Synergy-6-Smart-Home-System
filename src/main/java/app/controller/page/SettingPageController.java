@@ -2,10 +2,9 @@ package app.controller.page;
 
 import app.controller.component.DeleteAccountController;
 import app.controller.component.LogOutController;
-import app.core.DataPollingService;
+import app.core.AutomationService;
 import app.core.Navigator;
 import app.core.Session;
-import app.database.UserDatabase;
 import app.util.RememberUser;
 import javafx.event.Event;
 import javafx.fxml.FXML;
@@ -14,14 +13,11 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.Objects;
 
 public class SettingPageController {
 
@@ -53,8 +49,49 @@ public class SettingPageController {
         if (result) {
             Session.removeCurrentUser();
             RememberUser.removeRememberedUser();
-            DataPollingService.shutdown();
+            AutomationService.shutdown();
             Navigator.goTo("welcomepage", false);
+        }
+    }
+
+    public void openAccount(Event event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/account.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("User Profile");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setResizable(false);
+            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
+
+            stage.showAndWait();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void openSolarSetting(Event event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/solarsetting.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Solar Setting");
+            stage.setScene(new Scene(root));
+
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setResizable(false);
+
+            // Tie the popup to the current window
+            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
+
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -183,7 +220,7 @@ public class SettingPageController {
 
         if (controller.getAnswer()) {
             RememberUser.removeRememberedUser();
-            DataPollingService.shutdown();
+            AutomationService.shutdown();
             Navigator.goTo("welcomepage", false);
         }
     }

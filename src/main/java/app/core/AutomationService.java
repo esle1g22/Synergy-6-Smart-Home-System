@@ -12,13 +12,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class DataPollingService {
+public class AutomationService {
 
     private static ScheduledExecutorService executor;
     private static final ApiHandler apiHandler = new ApiHandler();
     private static final List<OnDataReceivedListener> listeners = new ArrayList<>();
     private static int currentUserId = -1;
-    private static final int intervalSeconds = 60;
+    private static final int intervalSeconds = 600;
     private static final int intervalMinutes = intervalSeconds / 60;
 
     /**
@@ -43,33 +43,8 @@ public class DataPollingService {
         });
 
         // Schedule with timer
-        executor.scheduleAtFixedRate(() -> {
-            try {
-                List<Appliance> applianceArrayList = ApplianceDatabase.getAllAppliancesByUser(currentUserId);
-                for (Appliance appliance : applianceArrayList) {
-                    List<PowerData> data;
-                    if (appliance.getIpAddress() != null) {
-                        data = apiHandler.getData(appliance.getId());
-                    } else {
-                        data = apiHandler.getDummyData(1);
-                    }
-                    EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
-                }
-
-                // Notify all registered listeners on JavaFX thread
-                Platform.runLater(() -> {
-                    for (OnDataReceivedListener listener : listeners) {
-                        listener.onDataReceived();
-                    }
-                });
-
-            } catch (Exception e) {
-                System.err.println("Polling error: " + e.getMessage());
-                // Silently continue, next tick will retry
-            }
-        }, 0, intervalSeconds, TimeUnit.SECONDS);
-
-        System.out.println("DataPollingService started.");
+        executor.scheduleAtFixedRate(AutomationService::automationTask, 0, intervalSeconds, TimeUnit.SECONDS);
+        System.out.println("AutomationService started.");
     }
 
     /**
@@ -79,7 +54,7 @@ public class DataPollingService {
     public static void shutdown() {
         if (executor != null && !executor.isShutdown()) {
             executor.shutdown();
-            System.out.println("DataPollingService stopped.");
+            System.out.println("AutomationService stopped.");
         }
     }
 
@@ -101,15 +76,39 @@ public class DataPollingService {
         listeners.remove(listener);
     }
 
-    /**
-     * Check if the polling service is currently running.
-     */
-    public static boolean isRunning() {
-        return executor != null && !executor.isShutdown();
+    // Extract shared logic
+    private static void automationTask() {
+        dataPolling();
+        updateAllListener();
+    }
+
+    private static void dataPolling() {
+        List<Appliance> applianceArrayList = ApplianceDatabase.getAllAppliancesByUser(currentUserId);
+        for (Appliance appliance : applianceArrayList) {
+            List<PowerData> data;
+            if (appliance.getIpAddress() != null) {
+                data = apiHandler.getData(appliance.getId());
+            } else {
+                data = apiHandler.getDummyData(1);
+            }
+            EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
+        }
+    }
+
+
+    // Then both the scheduler and pollNow() call the same method
+    public static void updateAllListener() {
+        if (executor == null || executor.isShutdown()) return;
+        Platform.runLater(() -> {
+            for (OnDataReceivedListener listener : listeners) {
+                listener.onDataReceived();
+            }
+        });
     }
 
     public static int getIntervalMinutes() {
         return intervalMinutes;
     }
+
 
 }

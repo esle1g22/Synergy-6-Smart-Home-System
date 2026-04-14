@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.component.AccountController"
+            prefWidth="350.0" prefHeight="500.0"
+            style="-fx-background-color: #f6e7a1;">
+
+    <children>
+        <VBox spacing="20"
+              alignment="TOP_CENTER"
+              VBox.vgrow="ALWAYS"
+              AnchorPane.topAnchor="20"
+              AnchorPane.bottomAnchor="20"
+              AnchorPane.leftAnchor="20"
+              AnchorPane.rightAnchor="20">
+
+            <!-- Title -->
+            <Label text="User Profile">
+                <font>
+                    <Font name="System Bold" size="22"/>
+                </font>
+                <style>
+                    -fx-underline: true;
+                </style>
+            </Label>
+
+            <!-- Form Container -->
+            <GridPane hgap="15" vgap="20" maxWidth="380">
+
+                <padding>
+                    <Insets top="10" right="10" bottom="10" left="10"/>
+                </padding>
+
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <!-- Full Name -->
+                <VBox spacing="5" GridPane.rowIndex="0">
+                    <Label text="Full Name:"/>
+                    <TextField fx:id="fullNameField"
+                               promptText="Enter your full name"/>
+                </VBox>
+
+                <!-- Email -->
+                <VBox spacing="5" GridPane.rowIndex="1">
+                    <Label text="Email:"/>
+                    <TextField fx:id="emailField"
+                               promptText="Enter your email"/>
+                </VBox>
+
+                <!-- Phone -->
+                <VBox spacing="5" GridPane.rowIndex="2">
+                    <Label text="Phone Number:"/>
+                    <TextField fx:id="phoneField"
+                               promptText="Enter digits only"/>
+                </VBox>
+
+                <!-- Postal Code -->
+                <VBox spacing="5" GridPane.rowIndex="3">
+                    <Label text="Postal Code:"/>
+                    <TextField fx:id="postalCodeField"
+                               promptText="e.g., 43000"/>
+                </VBox>
+
+                <!-- Country -->
+                <VBox spacing="5" GridPane.rowIndex="4">
+                    <Label text="Country:"/>
+                    <TextField fx:id="countryField"
+                               promptText="Enter your country"/>
+                </VBox>
+
+            </GridPane>
+
+            <!-- Error and Success Labels -->
+            <VBox spacing="5" alignment="CENTER">
+                <Label fx:id="errorLabel"
+                       textFill="red"
+                       wrapText = "true"
+                       maxWidth="280"
+                       visible="false"
+                       style="-fx-font-weight: bold;"/>
+                <Label fx:id="successLabel"
+                       textFill="green"
+                       wrapText = "true"
+                       maxWidth="280"
+                       visible="false"
+                       style="-fx-font-weight: bold;"/>
+            </VBox>
+
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <!-- Action Buttons -->
+            <HBox spacing="15" alignment="CENTER">
+                <Button text="Save"
+                        fx:id="saveButton"
+                        onAction="#handleSave"
+                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold;"
+                        prefWidth="100"/>
+
+                <Button text="Cancel"
+                        fx:id="cancelButton"
+                        onAction="#handleCancel"
+                        style="-fx-background-color: #e57373; -fx-text-fill: white; -fx-font-weight: bold;"
+                        prefWidth="100"/>
+            </HBox>
+
+        </VBox>
+    </children>
+</AnchorPane>
