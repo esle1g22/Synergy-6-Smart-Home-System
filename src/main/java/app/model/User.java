@@ -15,21 +15,22 @@ public class User {
     private String email;
     /** User's role: admin or others **/
     private String role;
-    private String phone;
+    /** User's postal code **/
     private String postalCode;
-    private String country;
 
 
     /** Constructor for the user class.
      * @param id User ID from database.
      * @param username Username of this user.
      * @param email User's email address.
-     * @param role User's role, might be admin. **/
-    public User(int id, String username, String email, String role) {
+     * @param role User's role, might be admin.
+     * @param postalCode User's postal code. **/
+    public User(int id, String username, String email, String role, String postalCode) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.role = role;
+        this.postalCode = postalCode;
     }
 
     /** User ID getter method.
@@ -60,34 +61,17 @@ public class User {
         return role;
     }
 
+    /** Postal code getter method.
+     * @return User's postal code.
+     **/
+    public String getPostalCode() {
+        return postalCode;
+    }
+
     /** Admin checking method.
      * @return True if role is admin, else false.
      **/
-
-    public String getPhone() { return phone; }
-    public String getPostalCode() { return postalCode; }
-    public String getCountry() { return country; }
     public boolean isAdmin() {
         return "admin".equals(role);
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public void setPostalCode(String postalCode) {
-        this.postalCode = postalCode;
-    }
-
-    public void setCountry(String country) {
-        this.country = country;
     }
 }
