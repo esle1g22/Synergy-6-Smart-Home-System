@@ -10,6 +10,7 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -31,7 +32,7 @@ public class MainApp extends Application {
         FontLoader.loadFonts();
 
         // Load first page
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/loginpage.fxml"));
+        Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/loginpage.fxml")));
         DatabaseManager.initialize();
         Navigator.init(stage);
         stage.setTitle("Synergy-6");

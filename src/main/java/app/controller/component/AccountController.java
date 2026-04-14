@@ -33,9 +33,7 @@ public class AccountController {
         if (currentUser != null) {
             fullNameField.setText(currentUser.getUsername());
             emailField.setText(currentUser.getEmail());
-            phoneField.setText(currentUser.getPhone());
             postalCodeField.setText(currentUser.getPostalCode());
-            countryField.setText(currentUser.getCountry());
         }
 
 
@@ -165,6 +163,7 @@ public class AccountController {
         }
 
         try {
+            /*
             boolean updated = UserDatabase.updateUserProfile(
                     currentUser.getId(),
                     name,
@@ -178,9 +177,7 @@ public class AccountController {
                 // Update session user
                 currentUser.setUsername(name);
                 currentUser.setEmail(email);
-                currentUser.setPhone(phone);
                 currentUser.setPostalCode(postalCode);
-                currentUser.setCountry(country);
                 Session.setCurrentUser(currentUser);
 
                 // FORCE UI refresh (important)
@@ -192,9 +189,11 @@ public class AccountController {
 
                 successLabel.setText("Profile updated successfully!");
                 successLabel.setVisible(true);
+
             } else {
                 showError("Failed to update profile.");
             }
+             */
         } catch (Exception e) {
             showError("Database error: " + e.getMessage());
         }
