@@ -107,11 +107,13 @@ public class EnergyConsumptionDatabase {
         String sql = "SELECT name, SUM(total) AS total FROM ( " +
                 "  SELECT a.id AS id, a.name AS name, SUM(ec.consumption) AS total " +
                 "  FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
-                "  WHERE a.user_id = ? GROUP BY a.id, a.name " +
+                "  WHERE a.user_id = ? AND strftime('%Y-%m-%d %H', ec.start_time) = strftime('%Y-%m-%d %H', 'now', 'localtime') " +
+                "  GROUP BY a.id, a.name " +
                 "  UNION ALL " +
                 "  SELECT a.id AS id, a.name AS name, SUM(eh.energy_use) AS total " +
                 "  FROM energy_consumption_hourly eh JOIN appliances a ON eh.appliance_id = a.id " +
-                "  WHERE a.user_id = ? AND eh.appliance_id IS NOT NULL GROUP BY a.id, a.name " +
+                "  WHERE a.user_id = ? AND eh.appliance_id IS NOT NULL AND eh.date = date('now', 'localtime') " +
+                "  GROUP BY a.id, a.name " +
                 ") GROUP BY id, name ORDER BY total DESC LIMIT 3";
 
         try (Connection conn = DatabaseManager.getConnection();
@@ -137,11 +139,13 @@ public class EnergyConsumptionDatabase {
                 "  SELECT id, SUM(total) AS total FROM ( " +
                 "    SELECT a.id AS id, SUM(ec.consumption) AS total " +
                 "    FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
-                "    WHERE a.user_id = ? GROUP BY a.id " +
+                "    WHERE a.user_id = ? AND strftime('%Y-%m-%d %H', ec.start_time) = strftime('%Y-%m-%d %H', 'now', 'localtime') " +
+                "    GROUP BY a.id " +
                 "    UNION ALL " +
                 "    SELECT a.id AS id, SUM(eh.energy_use) AS total " +
                 "    FROM energy_consumption_hourly eh JOIN appliances a ON eh.appliance_id = a.id " +
-                "    WHERE a.user_id = ? AND eh.appliance_id IS NOT NULL GROUP BY a.id " +
+                "    WHERE a.user_id = ? AND eh.appliance_id IS NOT NULL AND eh.date = date('now', 'localtime') " +
+                "    GROUP BY a.id " +
                 "  ) GROUP BY id ORDER BY total DESC LIMIT -1 OFFSET 3 " +
                 ")";
 
