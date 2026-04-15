@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
@@ -14,17 +11,20 @@
     <Label text="Database Panel" style="-fx-font-size: 20px; -fx-font-weight: bold;" underline="true" minWidth="310"/>
     <!-- Table choosing box -->
     <HBox prefWidth="310" alignment="CENTER_LEFT">
-        <Label text="Database Table -> " style="-fx-font-size: 14px;"/>
-        <ChoiceBox fx:id="tableChoice" prefWidth="100"/>
+        <Label text="Database Table -> " style="-fx-font-size: 12px;"/>
+        <ChoiceBox fx:id="tableChoice" prefWidth="200"/>
     </HBox>
     <!-- Yep, just table -->
     <TableView fx:id="dataTable" minWidth="310" maxWidth="Infinity" prefHeight="400" />
     <Label text="&lt;Click here to insert data&gt;" style="-fx-text-fill: #006fff; -fx-font-size: 10px; -fx-padding: -10 0 0 0" prefWidth="310" alignment="CENTER_RIGHT"/>
-    <GridPane hgap="10" vgap="10">
-        <Label text="Selected Cell : " style="-fx-font-size: 14px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+    <HBox spacing="10">
+        <Label text="Selected Cell : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <TextField fx:id="selectedData" style="-fx-background-radius: 7; -fx-font-size: 12px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+    </HBox>
+    <HBox spacing="10" style="-fx-padding: -10 0 0 0">
         <Button text="Delete Row" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" GridPane.columnIndex="0" GridPane.rowIndex="1" onMouseClicked="#deleteRow"/>
         <Button text="Update Data" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="1" onMouseClicked="#updateData"/>
-    </GridPane>
+    </HBox>
     <Label fx:id="respondLabel" style="-fx-padding: -10 0 0 0;"/>
+    <Label text="&lt;&lt; Back" onMouseClicked="#backToSetting" style="-fx-cursor: hand; -fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 18px;" minWidth="310" alignment="CENTER_RIGHT"/>
 </VBox>
