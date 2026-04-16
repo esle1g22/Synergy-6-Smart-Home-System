@@ -190,6 +190,68 @@ public class UserDatabase {
         return false;
     }
 
+    public static boolean updateUsername(int userId, String newUsername) {
+        String currentSql = "SELECT username FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(currentSql)) {
+            check.setInt(1, userId);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next() && newUsername.equals(rs.getString("username"))) {
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update username failed: " + e.getMessage());
+            return false;
+        }
+
+        if (usernameExists(newUsername)) {
+            return false;
+        }
+
+        String sql = "UPDATE users SET username = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newUsername);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update username failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updateEmail(int userId, String newEmail) {
+        String currentSql = "SELECT email FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(currentSql)) {
+            check.setInt(1, userId);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next() && newEmail.equals(rs.getString("email"))) {
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update email failed: " + e.getMessage());
+            return false;
+        }
+
+        if (emailExists(newEmail)) {
+            return false;
+        }
+
+        String sql = "UPDATE users SET email = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newEmail);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update email failed: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static boolean updatePostalCode(int userId, String postalCode) {
         String sql = "UPDATE users SET postal_code = ? WHERE id = ?";
 
