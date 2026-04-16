@@ -91,7 +91,7 @@ public class UserDatabase {
     }
 
     public static User getUserByUsername(String username) {
-        String sql = "SELECT id, username, email, role, phone, postal_code, country FROM users WHERE username = ?";
+        String sql = "SELECT id, username, email, role, postal_code FROM users WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -107,9 +107,7 @@ public class UserDatabase {
                         rs.getString("role")
                 );
 
-                user.setPhone(rs.getString("phone"));
                 user.setPostalCode(rs.getString("postal_code"));
-                user.setCountry(rs.getString("country"));
 
                 return user;
             }
@@ -195,19 +193,17 @@ public class UserDatabase {
     }
 
     public static boolean updateUserProfile(int userId, String username,
-                                            String email, String phone,
-                                            String postalCode, String country) {
-        String sql = "UPDATE users SET username = ?, email = ?, phone = ?, postal_code = ?, country = ? WHERE id = ?";
+                                             String email, String postalCode) {
+
+        String sql = "UPDATE users SET username = ?, email = ?, postal_code = ? WHERE id = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, username);
             pstmt.setString(2, email);
-            pstmt.setString(3, phone);
-            pstmt.setString(4, postalCode);
-            pstmt.setString(5, country);
-            pstmt.setInt(6, userId);
+            pstmt.setString(3, postalCode);
+            pstmt.setInt(4, userId);
 
             return pstmt.executeUpdate() > 0;
 

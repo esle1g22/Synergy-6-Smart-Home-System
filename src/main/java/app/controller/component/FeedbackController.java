@@ -1,11 +1,15 @@
 package app.controller.component;
 
+import app.core.Navigator;
 import app.core.Session;
 import app.database.FeedbackDatabase;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class FeedbackController {
 
@@ -17,6 +21,15 @@ public class FeedbackController {
 
     @FXML
     private Label errorLabel;
+
+    @FXML
+    private void handleAboutUsBack(MouseEvent event) {
+        try {
+            Navigator.goTo("settingpage", false);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void submitFeedback() {

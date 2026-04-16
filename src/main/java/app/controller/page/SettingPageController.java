@@ -15,6 +15,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -29,13 +30,28 @@ public class SettingPageController {
 
 
     @FXML
-    private void initialize() {
-        notificationLabel.setOnMouseClicked(e -> openNotificationPopup());
+    private void handleBackLabel(MouseEvent event) {
+        try {
+            String page = Session.getLastPage();
+
+            if (page == null) {
+                Navigator.goTo("welcomepage", false);
+            } else {
+                Navigator.goTo(page, Session.getIncludeTopBottomBar());
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
-    private void handleBackLabel() throws IOException {
-            Navigator.goTo(Session.getLastPage(), Session.getIncludeTopBottomBar());
+    private void handleAboutUsBack(MouseEvent event) {
+        try {
+            Navigator.goTo("settingpage", false);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public void logOut() throws IOException {
@@ -56,156 +72,57 @@ public class SettingPageController {
         }
     }
 
-    public void openAccount(Event event) {
+    @FXML
+    private void openAccount(MouseEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/account.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("User Profile");
-            stage.setScene(new Scene(root));
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            stage.showAndWait();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void openSolarSetting(Event event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/solarsetting.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Solar Setting");
-            stage.setScene(new Scene(root));
-
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            stage.show();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    // Method that will be called by FXML
-    public void openTerms(Event event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/terms.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Terms & Conditions");
-            stage.setScene(new Scene(root));
-
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            stage.show();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void openPrivacy(Event event) {
-        try {
-            // Load the privacy FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/privacy.fxml"));
-            Parent root = loader.load();
-
-            // Create a new Stage (popup window)
-            Stage stage = new Stage();
-            stage.setTitle("Privacy Policy");
-            stage.setScene(new Scene(root));
-
-            // Make it modal so the main window is blocked while open
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            // Show the popup
-            stage.show();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void openNotificationPopup() {
-        try {
-            // Load the FXML for pop-up
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/notificationpopup.fxml"));
-            AnchorPane pane = loader.load();
-            pane.setStyle("-fx-background-color: #ffed90;");
-            // Create new Stage (pop-up window)
-            Stage stage = new Stage();
-            stage.setTitle("Today's Notifications");
-            stage.setScene(new Scene(pane));
-
-            stage.initModality(Modality.APPLICATION_MODAL); // blocks main window interaction
-            stage.setResizable(false);
-            stage.showAndWait();
-
+            Navigator.goTo("account", false);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void openFeedback(Event event) {
+    @FXML
+    private void openSolarSetting(MouseEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/feedback.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Feedback");
-            stage.setScene(new Scene(root));
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-            stage.show();
-
-        } catch (Exception e) {
+            Navigator.goTo("solarsetting", false);
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void openAboutUs(Event event) {
+    @FXML
+    private void openTerms(MouseEvent event) {
         try {
-            // Load the About Us FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/aboutus.fxml"));
-            Parent root = loader.load();
+            Navigator.goTo("terms", false);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
-            // Create a new Stage (popup window)
-            Stage stage = new Stage();
-            stage.setTitle("About Us");
-            stage.setScene(new Scene(root));
+    @FXML
+    private void openPrivacy(MouseEvent event) {
+        try {
+            Navigator.goTo("privacy", false);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
-            // Make it modal so the main window is blocked while open
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
 
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
+    @FXML
+    private void openFeedback(MouseEvent event) {
+        try {
+            Navigator.goTo("feedback", false);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
-            // Show the popup
-            stage.show();
-
-        } catch (Exception e) {
+    @FXML
+    private void openAboutUs(MouseEvent event) {
+        try {
+            Navigator.goTo("aboutus", false);
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }

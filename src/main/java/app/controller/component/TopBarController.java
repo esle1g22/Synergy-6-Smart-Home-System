@@ -30,6 +30,7 @@ public class TopBarController {
     }
 
     public void goToSetting() throws IOException {
+        Session.setLastPage(Session.getCurrentPage(), true);
         Navigator.goTo("settingpage", false);
     }
 
