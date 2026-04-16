@@ -31,7 +31,7 @@ public class EnergyConsumptionDailyDatabase {
             pstmt.setInt(2, count);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    map.put(rs.getString("date"), rs.getDouble("energy_use"));
+                    map.put(rs.getString("date").substring(0, 10), rs.getDouble("energy_use"));
                 }
             }
         } catch (SQLException e) {

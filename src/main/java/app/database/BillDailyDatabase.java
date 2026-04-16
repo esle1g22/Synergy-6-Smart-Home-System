@@ -31,7 +31,7 @@ public class BillDailyDatabase {
             pstmt.setInt(2, count);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    map.put(rs.getString("date"), rs.getDouble("amount"));
+                    map.put(rs.getString("date").substring(0, 10), rs.getDouble("amount"));
                 }
             }
         } catch (SQLException e) {

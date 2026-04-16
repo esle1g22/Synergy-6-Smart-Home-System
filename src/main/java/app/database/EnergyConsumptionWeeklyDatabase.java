@@ -33,7 +33,7 @@ public class EnergyConsumptionWeeklyDatabase {
             pstmt.setInt(2, count);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    map.put(rs.getString("week_start"), rs.getDouble("energy_use"));
+                    map.put(rs.getString("week_start").substring(0, 10), rs.getDouble("energy_use"));
                 }
             }
         } catch (SQLException e) {
