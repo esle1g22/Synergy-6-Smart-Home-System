@@ -6,25 +6,29 @@
 <?import javafx.scene.control.TableView.TableViewSelectionModel?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="app.controller.page.AdminPage"
       minHeight="700" prefHeight="700.0" maxHeight="700" minWidth="350" prefWidth="350.0" maxWidth="350"
-      alignment="TOP_CENTER" spacing="20" style="-fx-padding: 20; -fx-background-color: #ffed90;">
+      alignment="TOP_CENTER" style="-fx-padding: 20; -fx-background-color: #ffed90;">
     <!-- Title -->
     <Label text="Database Panel" style="-fx-font-size: 20px; -fx-font-weight: bold;" underline="true" minWidth="310"/>
     <!-- Table choosing box -->
-    <HBox prefWidth="310" alignment="CENTER_LEFT">
+    <HBox prefWidth="310" alignment="CENTER_LEFT" style="-fx-padding: 20 0 20 0">
         <Label text="Database Table -> " style="-fx-font-size: 12px;"/>
         <ChoiceBox fx:id="tableChoice" prefWidth="200"/>
     </HBox>
     <!-- Yep, just table -->
     <TableView fx:id="dataTable" minWidth="310" maxWidth="Infinity" prefHeight="400" />
-    <Label text="&lt;Click here to insert data&gt;" style="-fx-text-fill: #006fff; -fx-font-size: 10px; -fx-padding: -10 0 0 0" prefWidth="310" alignment="CENTER_RIGHT"/>
-    <HBox spacing="10">
-        <Label text="Selected Cell : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <TextField fx:id="selectedData" style="-fx-background-radius: 7; -fx-font-size: 12px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+    <Label text="&lt;Click here to insert data&gt;" style="-fx-text-fill: #006fff; -fx-font-size: 10px; -fx-padding: 5 0 0 0" prefWidth="310" alignment="CENTER_RIGHT" onMouseClicked="#insertDataPopup"/>
+    <HBox spacing="10" style="-fx-padding: 10 0 10 0;" alignment="CENTER_LEFT">
+        <Label text="Selected Cell : " style="-fx-font-size: 12px;"/>
+        <TextField fx:id="selectedData" style="-fx-background-radius: 7; -fx-font-size: 12px;"/>
     </HBox>
-    <HBox spacing="10" style="-fx-padding: -10 0 0 0">
-        <Button text="Delete Row" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" GridPane.columnIndex="0" GridPane.rowIndex="1" onMouseClicked="#deleteRow"/>
-        <Button text="Update Data" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="1" onMouseClicked="#updateData"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="deleteButton" text="Delete Row" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" onMouseClicked="#deleteRow"/>
+        <Button text="Update Data" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" onMouseClicked="#updateData"/>
     </HBox>
-    <Label fx:id="respondLabel" style="-fx-padding: -10 0 0 0;"/>
+    <HBox style="-fx-padding: 10 0 10 0;" alignment="CENTER_LEFT" spacing="10">
+        <Button fx:id="cancelDeleteButton" text="Cancel" style="-fx-background-color: darkseagreen; -fx-text-fill: white; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;" prefWidth="100" visible="false" managed="false" onMouseClicked="#cancelDelete"/>
+        <Label fx:id="respondLabel"/>
+    </HBox>
+    <Region VBox.vgrow="ALWAYS"/>
     <Label text="&lt;&lt; Back" onMouseClicked="#backToSetting" style="-fx-cursor: hand; -fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 18px;" minWidth="310" alignment="CENTER_RIGHT"/>
 </VBox>

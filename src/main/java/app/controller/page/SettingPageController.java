@@ -225,4 +225,12 @@ public class SettingPageController {
         }
     }
 
+    @FXML private void openAdminPanel() {
+        try {
+            Navigator.goTo("adminpage", false);
+        } catch  (IOException e) {
+            System.err.println("Failed to open admin panel: " + e.getMessage());
+        }
+    }
+
 }

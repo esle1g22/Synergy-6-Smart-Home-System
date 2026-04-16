@@ -51,5 +51,24 @@ public class TableQuery {
         return new TableResult(columns, rows);
     }
 
+    public static void deleteRow(String tableName, String primaryKeyColumn, int id) throws SQLException {
+        String sql = "DELETE FROM " + tableName + " WHERE " + primaryKeyColumn + " = ?";
+        Connection conn = DatabaseManager.getConnection();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        }
+    }
+
+    public static boolean updateCell(String tableName, String column, String newValue, String primaryKeyColumn, int id) throws SQLException {
+        String sql = "UPDATE " + tableName + " SET " + column + " = ? WHERE " + primaryKeyColumn + " = ?";
+        Connection conn = DatabaseManager.getConnection();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, newValue);
+            stmt.setInt(2, id);
+            return stmt.executeUpdate() > 0; // true = at least 1 row affected
+        }
+    }
+
     public record TableResult(List<String> columns, List<Map<String, Object>> rows) {}
 }

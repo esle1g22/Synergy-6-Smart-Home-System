@@ -6,10 +6,14 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.MapValueFactory;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.sql.SQLException;
 import java.util.*;
@@ -22,11 +26,14 @@ public class AdminPage {
     @FXML private TextField selectedData;
     @FXML private ChoiceBox<String> tableChoice;
     @FXML private TableView<Map<String, Object>> dataTable;
+    @FXML private Button deleteButton, cancelDeleteButton;
 
     // Selected data details
     private String columnName;
     private int uniqueId = -1;
     private String value;
+
+    private boolean awaitingDeleteConfirm = false;
 
     @FXML
     public void initialize() {
@@ -134,15 +141,122 @@ public class AdminPage {
     }
 
     @FXML
+    private void insertDataPopup() {
+        try {
+            FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/forgetpassword.fxml"));
+            Stage popup = new Stage();
+            popup.setResizable(false);
+            popup.setTitle("Insert Data");
+            Scene popupScene = new Scene(loader.load());
+            popup.setScene(popupScene);
+            popup.initModality(Modality.APPLICATION_MODAL);
+            popup.show();
+        } catch (Exception e) {
+            System.err.println("Failed to open popup: " + e.getMessage());
+        }
+    }
+
+    @FXML
     private void deleteRow() {
+        if (uniqueId == -1) {
+            respondLabel.setTextFill(Color.RED);
+            respondLabel.setText("Please select a row to delete.");
+            return;
+        }
+
+        if (!awaitingDeleteConfirm) {
+            // First click — ask for confirmation
+            awaitingDeleteConfirm = true;
+            deleteButton.setText("Confirm?");
+            deleteButton.setStyle("-fx-background-color: #e53935; -fx-text-fill: white; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;");
+            cancelDeleteButton.setVisible(true);
+            cancelDeleteButton.setManaged(true);
+            respondLabel.setTextFill(Color.web("#e65100"));
+            respondLabel.setText("Deleting row ID " + uniqueId + "...");
+        } else {
+            // Second click — perform the actual delete
+            try {
+                String tableName = tableChoice.getSelectionModel().getSelectedItem();
+                String primaryKeyColumn = dataTable.getColumns().getFirst().getText().toLowerCase();
+                TableQuery.deleteRow(tableName, primaryKeyColumn, uniqueId);
+
+                // Remove the row from the TableView without a full reload
+                dataTable.getItems().removeIf(row -> {
+                    Object idObj = row.get(primaryKeyColumn);
+                    int rowId = idObj instanceof Integer ? (int) idObj : Integer.parseInt(idObj.toString());
+                    return rowId == uniqueId;
+                });
+
+                respondLabel.setTextFill(Color.GREEN);
+                respondLabel.setText("Row ID " + uniqueId + " deleted successfully.");
+
+                // Reset state
+                uniqueId = -1;
+                value = "";
+                selectedData.clear();
+            } catch (SQLException e) {
+                respondLabel.setTextFill(Color.RED);
+                respondLabel.setText("Delete failed: " + e.getMessage());
+                System.err.println("Delete failed: " + e.getMessage());
+            } finally {
+                resetDeleteButton();
+            }
+        }
+    }
+
+    @FXML
+    private void cancelDelete() {
+        resetDeleteButton();
         respondLabel.setTextFill(Color.RED);
-        respondLabel.setText("Delete successful");
+        respondLabel.setText("Delete cancelled.");
+    }
+
+    private void resetDeleteButton() {
+        awaitingDeleteConfirm = false;
+        deleteButton.setText("Delete Row");
+        deleteButton.setStyle("-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;");
+        cancelDeleteButton.setVisible(false);
+        cancelDeleteButton.setManaged(false);
     }
 
     @FXML
     private void updateData() {
-        respondLabel.setTextFill(Color.GREEN);
-        respondLabel.setText("Update successful");
+        if (uniqueId == -1 || columnName == null) {
+            respondLabel.setTextFill(Color.RED);
+            respondLabel.setText("Please select a cell to update.");
+            return;
+        }
+
+        String tableName = tableChoice.getSelectionModel().getSelectedItem();
+        String primaryKeyColumn = dataTable.getColumns().getFirst().getText().toLowerCase();
+        String newValue = selectedData.getText();
+
+        try {
+            boolean success = TableQuery.updateCell(tableName, columnName.toLowerCase(), newValue, primaryKeyColumn, uniqueId);
+
+            if (success) {
+                // Reflect the change in the TableView without reloading
+                dataTable.getItems().stream()
+                        .filter(row -> {
+                            Object idObj = row.get(primaryKeyColumn);
+                            int rowId = idObj instanceof Integer ? (int) idObj : Integer.parseInt(idObj.toString());
+                            return rowId == uniqueId;
+                        })
+                        .findFirst()
+                        .ifPresent(row -> row.put(columnName.toLowerCase(), newValue));
+                dataTable.refresh();
+
+                respondLabel.setTextFill(Color.GREEN);
+                respondLabel.setText("Update successful.");
+            } else {
+                respondLabel.setTextFill(Color.RED);
+                respondLabel.setText("Update failed: no rows were affected.");
+            }
+        } catch (SQLException e) {
+            respondLabel.setTextFill(Color.RED);
+            respondLabel.setText("Update failed: " + e.getMessage());
+            System.err.println("Update failed: " + e.getMessage());
+        }
     }
 
     @FXML
