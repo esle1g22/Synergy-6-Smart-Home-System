@@ -301,8 +301,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
         // Set up the modification on y-axis
         yAxis.setLowerBound(0);
         yAxis.setUpperBound((maxValue != 0) ? upperBound : 6);
-        yAxis.setTickUnit((maxValue != 0) ? upperBound : 1);
-
+        yAxis.setTickUnit((maxValue != 0) ? tickUnit : 1);
         // Chart modification
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);

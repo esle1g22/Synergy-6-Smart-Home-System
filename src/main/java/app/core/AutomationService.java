@@ -1,6 +1,7 @@
 package app.core;
 
 import app.database.ApplianceDatabase;
+import app.database.CompressionService;
 import app.database.EnergyConsumptionDatabase;
 import app.model.Appliance;
 import app.model.PowerData;
@@ -80,6 +81,7 @@ public class AutomationService {
     private static void automationTask() {
         dataPolling();
         updateAllListener();
+        CompressionService.runAll();
     }
 
     private static void dataPolling() {

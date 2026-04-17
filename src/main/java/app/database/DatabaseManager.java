@@ -49,8 +49,5 @@ public class DatabaseManager {
             System.err.println("Failed to initialize database: " + e.getMessage());
             e.printStackTrace();
         }
-
-        // TEMPORARY for testing - compress on every app startup
-        CompressionService.runAll();
     }
 }
