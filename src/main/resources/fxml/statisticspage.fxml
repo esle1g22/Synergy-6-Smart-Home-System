@@ -14,7 +14,7 @@
                 <!-- ===== TOP SECTION ===== -->
                 <HBox spacing="15" alignment="CENTER" style="-fx-padding: 0 10 0 10">
                         <!-- Image with overlay humidity -->
-                        <StackPane prefWidth="55" HBox.hgrow="ALWAYS" prefHeight="150" minHeight="150">
+                        <StackPane prefWidth="50" HBox.hgrow="ALWAYS" prefHeight="150" minHeight="150" minWidth="120">
                                 <ImageView StackPane.alignment="BOTTOM_CENTER" fx:id="weatherImage" fitWidth="100" fitHeight="100"/>
                                 <!-- Overlay text -->
                                 <VBox alignment="TOP_RIGHT" StackPane.alignment="TOP_RIGHT" spacing="2" style="-fx-padding: 6;">
@@ -23,7 +23,7 @@
                                 </VBox>
                         </StackPane>
                         <!-- Daily Summary  -->
-                        <VBox prefHeight="140.0" minHeight="145.0" maxHeight="145.0" HBox.hgrow="ALWAYS" minWidth="130" prefWidth="45" VBox.vgrow="ALWAYS" style="-fx-background-color: #f7e897; -fx-padding: 6; -fx-background-radius: 10;">
+                        <VBox prefHeight="140.0" minHeight="145.0" maxHeight="145.0" HBox.hgrow="ALWAYS" minWidth="130" prefWidth="50" VBox.vgrow="ALWAYS" style="-fx-background-color: #f7e897; -fx-padding: 6; -fx-background-radius: 10;">
                                 <!-- Section title -->
                                 <Label text="Daily Consumed" underline="true" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-underline: true"/>
                                 <Label text="Power (kWh)" underline="true" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: -4 0 4 0; -fx-underline: true"/>

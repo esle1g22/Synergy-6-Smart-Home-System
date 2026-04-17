@@ -39,7 +39,7 @@ public class Session {
 
     // Record last page if going to setting
     public static void setLastPage(String page, Boolean include) {
-        if (!page.equals("settingpage")) {
+        if (page.equals("statisticspage") || page.equals("controlpage") || page.equals("solarpage")) {
             lastPage = page;
             includeTopBottomBar = include;
         }

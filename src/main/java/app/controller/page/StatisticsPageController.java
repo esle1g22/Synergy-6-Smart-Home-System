@@ -281,9 +281,9 @@ public class StatisticsPageController implements OnDataReceivedListener {
         }
         List<XYChart.Data<String, Number>> billPriceList = new ArrayList<>();
         switch (showBy) {
-            case "Day" -> billPriceList = getDailyBill(dataCount);
-            case "Week" -> billPriceList = getWeeklyBill(dataCount);
-            case "Month" -> billPriceList = getMonthlyBill(dataCount);
+            case "Day" -> billPriceList = BillDailyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Week" -> billPriceList = new ArrayList<>();
+            case "Month" -> billPriceList = BillMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
         }
 
         // Max value retrieve from the energy list (Energy always higher than bill)
@@ -306,8 +306,8 @@ public class StatisticsPageController implements OnDataReceivedListener {
         // Chart modification
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
-        //billPriceSeries.getData().clear();
-        //billPriceSeries.getData().addAll(billPriceList);
+        billPriceSeries.getData().clear();
+        billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
@@ -357,15 +357,6 @@ public class StatisticsPageController implements OnDataReceivedListener {
         timer.start();
     }
 
-    private static List<XYChart.Data<String, Number>> getDailyBill(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d DAY", i), (10 * random.nextDouble())));
-        }
-        return returnList;
-    }
-
     private static List<XYChart.Data<String, Number>> getWeeklyBill(int dataCount) {
         Random random = new Random();
         List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
@@ -374,15 +365,4 @@ public class StatisticsPageController implements OnDataReceivedListener {
         }
         return returnList;
     }
-
-    private static List<XYChart.Data<String, Number>> getMonthlyBill(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d MON", i), (400 * random.nextDouble()))); // fixed "Week" -> "Month"
-        }
-        return returnList;
-    }
-
-
 }

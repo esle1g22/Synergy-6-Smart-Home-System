@@ -44,6 +44,9 @@
                 <Label text="About Us"
                        onMouseClicked="#openAboutUs"
                        style="-fx-cursor: hand;"/>
+                <Label text="Admin Panel"
+                       onMouseClicked="#openAdminPanel"
+                       style="-fx-cursor: hand;"/>
             </VBox>
 
             <!-- Spacer to push the bottom actions down -->
