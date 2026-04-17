@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class TableQuery {
 
@@ -49,6 +50,45 @@ public class TableQuery {
         }
 
         return new TableResult(columns, rows);
+    }
+
+    public static Map<String, String> getColumnTypes(String tableName) {
+        try {
+            Map<String, String> columnTypes = new LinkedHashMap<>();
+            Connection conn = DatabaseManager.getConnection();
+            DatabaseMetaData meta = conn.getMetaData();
+            ResultSet rs = meta.getColumns(null, null, tableName, null);
+            while (rs.next()) {
+                String columnName = rs.getString("COLUMN_NAME");
+                String typeName   = rs.getString("TYPE_NAME");
+                columnTypes.put(columnName, typeName);
+            }
+            return columnTypes;
+
+        } catch (SQLException e) {
+            System.err.println("Error while getting column types: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static boolean insertRow(String tableName, Map<String, String> columnValues) {
+        String columns      = String.join(", ", columnValues.keySet());
+        String placeholders = columnValues.keySet().stream()
+                .map(k -> "?")
+                .collect(Collectors.joining(", "));
+
+        String sql = "INSERT INTO " + tableName + " (" + columns + ") VALUES (" + placeholders + ")";
+
+        try (PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(sql)) {
+            int i = 1;
+            for (String val : columnValues.values()) {
+                stmt.setString(i++, val);
+            }
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("insertRow failed: " + e.getMessage());
+            return false;
+        }
     }
 
     public static void deleteRow(String tableName, String primaryKeyColumn, int id) throws SQLException {

@@ -7,6 +7,7 @@ import app.core.Session;
 import app.database.*;
 import app.model.Suggestion;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.chart.*;
@@ -29,6 +30,8 @@ public class StatisticsPageController implements OnDataReceivedListener {
     // Weather components
     @FXML private Label weatherText, temperature;
     @FXML private ImageView weatherImage;
+    private static Image cachedWeatherImage;
+    private static String cachedWeatherText, cachedTemperatureText;
 
     // Daily summaries components
     @FXML private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal, noAppliancesLabel;
@@ -60,61 +63,84 @@ public class StatisticsPageController implements OnDataReceivedListener {
 
     @FXML private void initialize() {
         initializeWeather();
+        AutomationService.addListener(this);
         updateDailySummary();
         updateSuggestion();
         initializeChart();
-        AutomationService.addListener(this);
     }
 
     private void initializeWeather() {
-        // Fetch user details
-        User currentUser = Session.getCurrentUser();
-        if (currentUser == null) {
-            weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
-            weatherText.setText("No Location Details");
-            temperature.setText("Temperature: N/A");
-            return;
+        // Serve cache instantly if available
+        if (cachedWeatherImage != null) {
+            weatherImage.setImage(cachedWeatherImage);
+            weatherText.setText(cachedWeatherText);
+            temperature.setText(cachedTemperatureText);
+            return; // no thread needed
         }
 
-        // Get current weather
-        String postalCode = "79100"; //-- DATABASE WAITING --//
-        Map.Entry<String, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
-        if (weatherEntry == null) {
-            weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
-            weatherText.setText("No Location Details");
-            temperature.setText("Temperature: N/A");
-            return;
-        }
+        // Set placeholder while loading for first run
+        weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
+        weatherText.setText("Loading...");
+        temperature.setText("Temperature: ...");
 
-        // Check currently day or night for picture preparation
-        int hour = LocalTime.now().getHour();
-        boolean isNight = hour < 6 || hour >= 18;
-        String weatherKey = weatherEntry.getKey().toLowerCase().replace(" ", "_");
-        Image image = null;
-
-        // First attempt: try _night variant if it's nighttime
-        if (isNight) {
-            String nightPath = "/images/weather/" + weatherKey + "_night.png";
-            URL nightUrl = getClass().getResource(nightPath);
-            if (nightUrl != null) {
-                image = new Image(nightUrl.toExternalForm());
+        Thread weatherThread = new Thread(() -> {
+            User currentUser = Session.getCurrentUser();
+            if (currentUser == null) {
+                Platform.runLater(() -> {
+                    weatherText.setText("No Location Details");
+                    temperature.setText("Temperature: N/A");
+                });
+                return;
             }
-        }
 
-        // Second attempt (or default): load without _night suffix
-        if (image == null) {
-            String dayPath = "/images/weather/" + weatherKey + ".png";
-            URL dayUrl = getClass().getResource(dayPath);
-            if (dayUrl != null) {
-                image = new Image(dayUrl.toExternalForm());
+            String postalCode = "79100";
+            Map.Entry<String, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
+            if (weatherEntry == null) {
+                Platform.runLater(() -> {
+                    weatherText.setText("No Location Details");
+                    temperature.setText("Temperature: N/A");
+                });
+                return;
             }
-        }
 
-        weatherImage.setImage((image != null) ? image : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm()));
-        weatherText.setText(weatherEntry.getKey());
-        temperature.setText("Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C");
+            int hour = LocalTime.now().getHour();
+            boolean isNight = hour < 6 || hour > 18;
+            String weatherKey = weatherEntry.getKey().toLowerCase().replace(" ", "_");
+            Image image = null;
+
+            if (isNight) {
+                String nightPath = "/images/weather/" + weatherKey + "_night.png";
+                URL nightUrl = getClass().getResource(nightPath);
+                if (nightUrl != null) image = new Image(nightUrl.toExternalForm());
+            }
+
+            if (image == null) {
+                String dayPath = "/images/weather/" + weatherKey + ".png";
+                URL dayUrl = getClass().getResource(dayPath);
+                if (dayUrl != null) image = new Image(dayUrl.toExternalForm());
+            }
+
+            final Image finalImage = (image != null)
+                    ? image
+                    : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm());
+            final String finalWeather = weatherEntry.getKey();
+            final String finalTemp    = "Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C";
+
+            // Save to cache before updating UI
+            cachedWeatherImage     = finalImage;
+            cachedWeatherText      = finalWeather;
+            cachedTemperatureText  = finalTemp;
+
+            Platform.runLater(() -> {
+                weatherImage.setImage(finalImage);
+                weatherText.setText(finalWeather);
+                temperature.setText(finalTemp);
+            });
+        });
+
+        weatherThread.setDaemon(true);
+        weatherThread.start();
     }
-
     private void initializeChart() {
         // Chart series setup
         VBox.setVgrow(energyChart, Priority.NEVER);

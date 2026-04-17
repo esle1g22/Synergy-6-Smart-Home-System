@@ -24,8 +24,14 @@ import java.util.Objects;
 
 public class SettingPageController {
 
+    @FXML private Label adminPanelLabel;
+
     @FXML
     private void initialize() {
+        if (Session.getCurrentUser().getRole().equals("admin")) {
+            adminPanelLabel.setVisible(true);
+            adminPanelLabel.setManaged(true);
+        }
     }
 
     @FXML

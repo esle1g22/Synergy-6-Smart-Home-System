@@ -1,5 +1,6 @@
 package app.controller.page;
 
+import app.controller.component.InsertDataPopup;
 import app.core.Navigator;
 import app.database.TableQuery;
 import javafx.beans.property.SimpleObjectProperty;
@@ -24,7 +25,7 @@ public class AdminPage {
 
     @FXML private Label respondLabel;
     @FXML private TextField selectedData;
-    @FXML private ChoiceBox<String> tableChoice;
+    @FXML private ComboBox<String> tableChoice;
     @FXML private TableView<Map<String, Object>> dataTable;
     @FXML private Button deleteButton, cancelDeleteButton;
 
@@ -148,8 +149,11 @@ public class AdminPage {
             popup.setResizable(false);
             popup.setTitle("Insert Data");
             Scene popupScene = new Scene(loader.load());
+            InsertDataPopup controller = loader.getController();
+            controller.initializeColumnName(tableChoice.getValue());
             popup.setScene(popupScene);
             popup.initModality(Modality.APPLICATION_MODAL);
+            popup.setOnHidden(e -> loadTable(tableChoice.getValue()));
             popup.show();
         } catch (Exception e) {
             System.err.println("Failed to open popup: " + e.getMessage());
@@ -267,4 +271,5 @@ public class AdminPage {
             System.err.println("Failed to back to setting page: " + e.getMessage());
         }
     }
+
 }

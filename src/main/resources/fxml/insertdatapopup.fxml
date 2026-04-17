@@ -6,9 +6,24 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="app.controller.component.InsertDataPopup"
-            prefHeight="400.0" prefWidth="600.0">
+<AnchorPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" style="-fx-background-color: #ffed90;"
+            fx:controller="app.controller.component.InsertDataPopup" prefWidth="350" maxWidth="350">
+    <VBox spacing="10" style="-fx-padding: 20 20 20 20">
+        <Label fx:id="titleLabel" text="Insert New Row : "  style="-fx-font-size: 20px; -fx-font-weight: bold;"
+               underline="true" minWidth="310" maxWidth="310" wrapText="true"/>
+        <GridPane fx:id="inputGridPane" hgap="12" vgap="10" minWidth="310" maxWidth="310">
+            <columnConstraints>
+                <ColumnConstraints />
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+        </GridPane>
+        <Label fx:id="respondLabel" visible="false" />
+        <HBox spacing="5">
+            <Button text="Insert Row" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px;
+                    -fx-font-weight: bold;" prefWidth="100" onMouseClicked="#insertRow"/>
+            <Button text="Cancel" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px;
+                    -fx-font-weight: bold;" prefWidth="100" onMouseClicked="#closePopup"/>
+        </HBox>
+    </VBox>
 
 </AnchorPane>
