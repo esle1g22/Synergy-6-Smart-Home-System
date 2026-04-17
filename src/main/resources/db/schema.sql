@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     role TEXT NOT NULL DEFAULT 'user',
     city_id INTEGER,
     postal_code TEXT,
+    is_timeofuse INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (city_id) REFERENCES cities(id)
 );
 

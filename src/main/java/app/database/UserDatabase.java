@@ -302,4 +302,31 @@ public class UserDatabase {
         if (!updatePostalCode(userId, postalCode)) return false;
         return true;
     }
+
+    public static boolean updateTimeOfUse(int userId, boolean enabled) {
+        String sql = "UPDATE users SET is_timeofuse = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, enabled ? 1 : 0);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update time of use failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean isTimeOfUse(int userId) {
+        String sql = "SELECT is_timeofuse FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt("is_timeofuse") == 1;
+            }
+        } catch (SQLException e) {
+            System.err.println("Get time of use failed: " + e.getMessage());
+        }
+        return false;
+    }
 }
