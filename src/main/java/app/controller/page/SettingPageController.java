@@ -2,9 +2,9 @@ package app.controller.page;
 
 import app.controller.component.DeleteAccountController;
 import app.controller.component.LogOutController;
-import app.core.AutomationService;
 import app.core.Navigator;
 import app.core.Session;
+import app.database.UserDatabase;
 import app.util.RememberUser;
 import javafx.event.Event;
 import javafx.fxml.FXML;
@@ -13,11 +13,14 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class SettingPageController {
 
@@ -49,7 +52,6 @@ public class SettingPageController {
         if (result) {
             Session.removeCurrentUser();
             RememberUser.removeRememberedUser();
-            AutomationService.shutdown();
             Navigator.goTo("welcomepage", false);
         }
     }
@@ -219,17 +221,8 @@ public class SettingPageController {
         stage.showAndWait();
 
         if (controller.getAnswer()) {
-            RememberUser.removeRememberedUser();
-            AutomationService.shutdown();
-            Navigator.goTo("welcomepage", false);
-        }
-    }
-
-    @FXML private void openAdminPanel() {
-        try {
-            Navigator.goTo("adminpage", false);
-        } catch  (IOException e) {
-            System.err.println("Failed to open admin panel: " + e.getMessage());
+                RememberUser.removeRememberedUser();
+                Navigator.goTo("welcomepage", false);
         }
     }
 

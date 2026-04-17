@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="250" prefWidth="320"
+            style="-fx-background-color: #ffed90;"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.component.EditEmailController">
+
+    <VBox spacing="12" alignment="CENTER"
+          AnchorPane.topAnchor="10"
+          AnchorPane.bottomAnchor="10"
+          AnchorPane.leftAnchor="10"
+          AnchorPane.rightAnchor="10">
+
+        <Label text="Edit Email (OTP Required)"
+               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+        <!-- Email -->
+        <VBox spacing="6" alignment="CENTER_LEFT">
+            <Label text="New Email"
+                   style="-fx-font-size: 15px; -fx-font-weight: bold;" />
+
+            <!-- StackPane for overlapping TextField and Send label -->
+            <StackPane>
+                <TextField fx:id="emailField"
+                           promptText="Enter new email"
+                           prefWidth="250"
+                           style="-fx-font-size: 15px; -fx-background-radius:8;" /> <!-- Right padding to avoid text overlap -->
+
+                <!-- "(Send)" label positioned on the right -->
+                <Label text="(Send)"
+                       fx:id="sendEmailLabel"
+                       underline="true"
+                       style="-fx-font-size: 15px; -fx-text-fill: black; -fx-cursor: hand;"
+                       StackPane.alignment="CENTER_RIGHT"
+                       onMouseClicked="#handleSendOtp"/>
+            </StackPane>
+        </VBox>
+
+        <!-- OTP Code -->
+        <VBox spacing="6" alignment="CENTER_LEFT">
+            <Label text="OTP Code"
+                   style="-fx-font-size: 15px; -fx-font-weight: bold;" />
+
+            <HBox spacing="6">
+                <TextField fx:id="otp1" prefWidth="45" alignment="CENTER" disable="true"/>
+                <TextField fx:id="otp2" prefWidth="45" alignment="CENTER" disable="true"/>
+                <TextField fx:id="otp3" prefWidth="45" alignment="CENTER" disable="true"/>
+                <TextField fx:id="otp4" prefWidth="45" alignment="CENTER" disable="true"/>
+                <TextField fx:id="otp5" prefWidth="45" alignment="CENTER" disable="true"/>
+                <TextField fx:id="otp6" prefWidth="45" alignment="CENTER" disable="true"/>
+            </HBox>
+        </VBox>
+
+        <HBox spacing="5"
+              alignment="CENTER"
+              minHeight="40"
+              prefHeight="40"
+              maxHeight="40">
+            <Label fx:id="successLabel"
+                   textFill="green"
+                   style="-fx-font-weight: bold;"
+                   wrapText="true"
+                   maxWidth="280"
+                   visible="false"
+                   managed="false"/>
+
+            <Label fx:id="errorLabel"
+                   textFill="red"
+                   style="-fx-font-weight: bold;"
+                   wrapText="true"
+                   maxWidth="280"
+                   visible="false"
+                   managed="false"/>
+        </HBox>
+
+        <HBox spacing="20" alignment="CENTER">
+            <Button text="Verify &amp; Save"
+                    onAction="#handleVerify"
+                    style="-fx-background-color: #caa87c; -fx-text-fill: white;"
+                    prefWidth="120"/>
+        </HBox>
+
+    </VBox>
+</AnchorPane>

@@ -28,10 +28,6 @@
                 <Label text="Solar Setting"
                        onMouseClicked="#openSolarSetting"
                        style= "-fx-cursor: hand;"/>
-                <Label fx:id="notificationLabel"
-                       text="Notification"
-                       style= "-fx-cursor: hand;"/>
-                <Label text="Preference"/>
                 <Label text="Terms"
                        onMouseClicked="#openTerms"
                        style= "-fx-cursor: hand;"/>

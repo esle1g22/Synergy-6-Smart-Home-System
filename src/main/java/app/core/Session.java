@@ -13,9 +13,20 @@ public class Session {
     /** Last page top bottom - Uses only when go setting **/
     private static Boolean includeTopBottomBar;
 
+    private static String currentPage;
+
     /** ---------------------- **/
     /** Setters & Getters **/
     /** ---------------------- **/
+
+
+    public static void setCurrentPage(String page) {
+        currentPage = page;
+    }
+
+    public static String getCurrentPage() {
+        return currentPage;
+    }
 
     // Set current user
     public static void setCurrentUser(User user) {
