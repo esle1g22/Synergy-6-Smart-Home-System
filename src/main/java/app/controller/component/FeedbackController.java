@@ -23,7 +23,7 @@ public class FeedbackController {
     private Label errorLabel;
 
     @FXML
-    private void handleAboutUsBack(MouseEvent event) {
+    private void backToSettingPage(MouseEvent event) {
         try {
             Navigator.goTo("settingpage", false);
         } catch (IOException e) {

@@ -18,6 +18,7 @@ public class User {
     private String phone;
     private String postalCode;
     private String country;
+    private String password;
 
 
     /** Constructor for the user class.
@@ -25,11 +26,12 @@ public class User {
      * @param username Username of this user.
      * @param email User's email address.
      * @param role User's role, might be admin. **/
-    public User(int id, String username, String email, String role) {
+    public User(int id, String username, String email, String role, String postalCode) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.role = role;
+        this.postalCode = postalCode;
     }
 
     /** User ID getter method.
@@ -89,5 +91,13 @@ public class User {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public void setPassword(String newPass) {
+        this.password = newPass;
+    }
+
+    public String getPassword() {
+        return password;
     }
 }

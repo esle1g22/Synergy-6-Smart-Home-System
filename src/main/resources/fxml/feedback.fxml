@@ -55,7 +55,7 @@
 
             <!-- Back RIGHT -->
             <Label text="&lt;&lt; Back"
-                   onMouseClicked="#handleAboutUsBack"
+                   onMouseClicked="#backToSettingPage"
                    style="-fx-cursor: hand;
                           -fx-font-family: 'Berlin Sans FB Demi Bold';
                           -fx-font-size: 18px;"/>

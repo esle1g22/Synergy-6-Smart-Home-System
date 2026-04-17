@@ -20,13 +20,14 @@ public class SolarSettingController {
     private ComboBox<String> batteryCapacityCombo;
 
     @FXML
-    private void handleAboutUsBack(MouseEvent event) {
+    private void backToSettingPage(MouseEvent event) {
         try {
             Navigator.goTo("settingpage", false);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
     @FXML
     public void initialize() {
 

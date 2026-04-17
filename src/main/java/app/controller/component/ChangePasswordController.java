@@ -168,12 +168,6 @@ public class ChangePasswordController {
             return;
         }
 
-        // 2. check old password
-        if (!oldPass.equals(user.getPassword())) {
-            showError("Old password is incorrect.");
-            return;
-        }
-
         // 3. check match
         if (!newPass.equals(confirmPass)) {
             showError("New password and confirm password do not match.");

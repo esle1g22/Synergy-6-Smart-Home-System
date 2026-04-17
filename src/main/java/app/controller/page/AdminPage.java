@@ -143,7 +143,7 @@ public class AdminPage {
     @FXML
     private void insertDataPopup() {
         try {
-            FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/forgetpassword.fxml"));
+            FXMLLoader loader = new FXMLLoader(MainLayoutController.class.getResource("/fxml/insertdatapopup.fxml"));
             Stage popup = new Stage();
             popup.setResizable(false);
             popup.setTitle("Insert Data");

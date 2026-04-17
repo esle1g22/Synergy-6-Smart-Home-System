@@ -108,4 +108,12 @@ public class AccountController {
         currentUser.setPostalCode(postal);
         postalCodeLabel.setText(postal);
     }
+
+    public void backToSettingPage() {
+        try {
+            Navigator.goTo("settingpage", true);
+        } catch (IOException e) {
+            System.err.println("Page loading failed: " + e.getMessage());
+        }
+    }
 }
