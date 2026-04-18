@@ -4,33 +4,28 @@ import app.controller.component.DeleteAccountController;
 import app.controller.component.LogOutController;
 import app.core.Navigator;
 import app.core.Session;
-import app.database.UserDatabase;
 import app.util.RememberUser;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.Objects;
 
 public class SettingPageController {
 
-    @FXML private Label adminPanelLabel;
+    @FXML private Label databasePanelLabel, pricePanelLabel;
 
     @FXML
     private void initialize() {
         if (Session.getCurrentUser().getRole().equals("admin")) {
-            adminPanelLabel.setVisible(true);
-            adminPanelLabel.setManaged(true);
+            databasePanelLabel.setVisible(true);
+            databasePanelLabel.setManaged(true);
+            pricePanelLabel.setVisible(true);
+            pricePanelLabel.setManaged(true);
         }
     }
 
@@ -57,7 +52,7 @@ public class SettingPageController {
         }
     }
 
-    public void openAccount(Event event) {
+    public void openAccount() {
         try {
             Navigator.goTo("account", false);
         } catch (Exception e) {
@@ -65,7 +60,7 @@ public class SettingPageController {
         }
     }
 
-    public void openSolarSetting(Event event) {
+    public void openSolarSetting() {
         try {
             Navigator.goTo("solarsetting", false);
 
@@ -75,7 +70,7 @@ public class SettingPageController {
     }
 
     // Method that will be called by FXML
-    public void openTerms(Event event) {
+    public void openTerms() {
         try {
             Navigator.goTo("terms", false);
         } catch (Exception e) {
@@ -83,7 +78,7 @@ public class SettingPageController {
         }
     }
 
-    public void openPrivacy(Event event) {
+    public void openPrivacy() {
         try {
             Navigator.goTo("privacy", false);
         } catch (Exception e) {
@@ -91,7 +86,7 @@ public class SettingPageController {
         }
     }
 
-    public void openFeedback(Event event) {
+    public void openFeedback() {
         try {
             Navigator.goTo("feedback", false);
         } catch (Exception e) {
@@ -99,7 +94,7 @@ public class SettingPageController {
         }
     }
 
-    public void openAboutUs(Event event) {
+    public void openAboutUs() {
         try {
             Navigator.goTo("aboutus", false);
         } catch (Exception e) {
@@ -110,6 +105,14 @@ public class SettingPageController {
     public void openAdminPanel() {
         try {
             Navigator.goTo("adminpage", false);
+        } catch (Exception e) {
+            System.err.println("Page loading failed: " + e.getMessage());
+        }
+    }
+
+    public void openPricePanel() {
+        try {
+            Navigator.goTo("billpricepage", false);
         } catch (Exception e) {
             System.err.println("Page loading failed: " + e.getMessage());
         }

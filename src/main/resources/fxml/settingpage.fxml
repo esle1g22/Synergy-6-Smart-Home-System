@@ -40,8 +40,11 @@
                 <Label text="About Us"
                        onMouseClicked="#openAboutUs"
                        style="-fx-cursor: hand;"/>
-                <Label fx:id="adminPanelLabel" text="Admin Panel" visible="false" managed="false"
+                <Label fx:id="databasePanelLabel" text="[Admin] Database Panel" visible="false" managed="false"
                        onMouseClicked="#openAdminPanel"
+                       style="-fx-cursor: hand;"/>
+                <Label fx:id="pricePanelLabel" text="[Admin] Electricity Price" visible="false" managed="false"
+                       onMouseClicked="#openPricePanel"
                        style="-fx-cursor: hand;"/>
             </VBox>
 
