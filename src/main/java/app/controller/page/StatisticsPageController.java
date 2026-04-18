@@ -303,25 +303,22 @@ public class StatisticsPageController implements OnDataReceivedListener {
         String showBy = showByChoiceBox.getValue();
         int dataCount = Integer.parseInt(dataCountChoice.getValue().split(" ")[0]);
 
-        // Hide legend for bill if hourly
-        if (showBy.equals("Hour")) {
-            billLegend.setVisible(false);
-            billLegend.setManaged(false);
-        } else {
+        // Show legend for bill if monthly or is TOU
+        if (UserDatabase.isTimeOfUse(currentUser.getId()) || showBy.equals("Month")) {
             billLegend.setVisible(true);
             billLegend.setManaged(true);
+        } else {
+            billLegend.setVisible(false);
+            billLegend.setManaged(false);
         }
 
         // Build data first, then insert all at once
         List<XYChart.Data<String, Number>> energyConsumedList = new ArrayList<>();
         switch (showBy) {
-            case "Hour" ->
-                    energyConsumedList = EnergyConsumptionHourlyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Hour" -> energyConsumedList = EnergyConsumptionHourlyDatabase.getRecent(currentUser.getId(), dataCount);
             case "Day" -> energyConsumedList = EnergyConsumptionDailyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Week" ->
-                    energyConsumedList = EnergyConsumptionWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Month" ->
-                    energyConsumedList = EnergyConsumptionMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Week" -> energyConsumedList = EnergyConsumptionWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Month" -> energyConsumedList = EnergyConsumptionMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
         }
         List<XYChart.Data<String, Number>> billPriceList = new ArrayList<>();
         switch (showBy) {
@@ -352,8 +349,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
         billPriceSeries.getData().clear();
-        if (UserDatabase.isTimeOfUse(currentUser.getId())) billPriceSeries.getData().addAll(billPriceList);
-        else if (showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
+        if (UserDatabase.isTimeOfUse(currentUser.getId()) || showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
