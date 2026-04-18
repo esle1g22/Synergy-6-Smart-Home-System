@@ -2,6 +2,7 @@ package app.controller.component;
 
 import app.core.Navigator;
 import app.core.Session;
+import app.database.UserDatabase;
 import app.model.User;
 import app.util.Formatter;
 import javafx.application.Platform;
@@ -174,9 +175,10 @@ public class ChangePasswordController {
             return;
         }
 
-        // 4. prevent same password reuse (optional but good)
-        if (newPass.equals(oldPass)) {
-            showError("New password cannot be same as old password.");
+        boolean success = UserDatabase.updatePassword(user.getId(), oldPass, newPass);
+
+        if (!success) {
+            showError("Old password incorrect or update failed.");
             return;
         }
 

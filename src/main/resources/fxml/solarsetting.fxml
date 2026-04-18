@@ -16,7 +16,7 @@
           style="-fx-padding: 20;">
 
         <!-- TITLE -->
-        <Label text="Solar Setting"
+        <Label text="Energy &amp; Solar Setting"
                underline="true"
                style="-fx-font-size: 22px;
                       -fx-font-family: 'Berlin Sans FB Demi Bold';"/>
@@ -26,20 +26,28 @@
 
             <!-- ROW 1 -->
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Implementation ?" prefWidth="180"/>
-                <ToggleButton fx:id="solarToggle"
+                <Label text="Time-of-Use Tariff (TOU) ?" prefWidth="180"/>
+                <ToggleButton fx:id="touToggle"
                               text="ON"
                               prefWidth="80"/>
             </HBox>
 
             <!-- ROW 2 -->
             <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Implementation ?" prefWidth="180"/>
+                <ToggleButton fx:id="solarToggle"
+                              text="ON"
+                              prefWidth="80"/>
+            </HBox>
+
+            <!-- ROW 3 -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="System Size (kW)" prefWidth="180"/>
                 <ComboBox fx:id="systemSizeCombo"
                           prefWidth="120"/>
             </HBox>
 
-            <!-- ROW 3 -->
+            <!-- ROW 4 -->
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="Battery Implementation ?" prefWidth="180"/>
                 <ToggleButton fx:id="batteryToggle"
@@ -47,7 +55,7 @@
                               prefWidth="80"/>
             </HBox>
 
-            <!-- ROW 4 -->
+            <!-- ROW 5 -->
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="Battery Capacity (kWh)" prefWidth="180"/>
                 <ComboBox fx:id="batteryCapacityCombo"

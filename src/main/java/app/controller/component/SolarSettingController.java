@@ -1,6 +1,8 @@
 package app.controller.component;
 
 import app.core.Navigator;
+import app.core.Session;
+import app.database.UserDatabase;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ToggleButton;
@@ -14,6 +16,8 @@ public class SolarSettingController {
     private ToggleButton solarToggle;
     @FXML
     private ToggleButton batteryToggle;
+    @FXML
+    private ToggleButton touToggle;
     @FXML
     private ComboBox<String> systemSizeCombo;
     @FXML
@@ -38,9 +42,12 @@ public class SolarSettingController {
         // default state
         solarToggle.setSelected(true);
         batteryToggle.setSelected(true);
+        touToggle.setSelected(true);
+
 
         solarToggle.setText("ON");
         batteryToggle.setText("ON");
+        touToggle.setText("ON");
 
         // initial disable state
         systemSizeCombo.setDisable(false);
@@ -49,19 +56,38 @@ public class SolarSettingController {
         // apply initial colors
         updateToggleColor(solarToggle);
         updateToggleColor(batteryToggle);
+        updateToggleColor(touToggle);
 
         // Solar toggle
         solarToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
             solarToggle.setText(newVal ? "ON" : "OFF");
             systemSizeCombo.setDisable(!newVal);
+            // if solar OFF → force battery disabled
+            if (!newVal) {
+                batteryToggle.setDisable(true);
+                batteryCapacityCombo.setDisable(true);
+            }
+            else {
+                // restore battery state properly when solar turns ON
+
+                batteryToggle.setDisable(false);
+
+                batteryCapacityCombo.setDisable(!batteryToggle.isSelected());
+            }
             updateToggleColor(solarToggle);
         });
 
         // Battery toggle
         batteryToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
             batteryToggle.setText(newVal ? "ON" : "OFF");
+            updateToggleColor(batteryToggle);
             batteryCapacityCombo.setDisable(!newVal);
-            updateToggleColor(batteryToggle); // ✅ FIXED
+        });
+
+        touToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            touToggle.setText(newVal ? "ON" : "OFF");
+            updateToggleColor(touToggle);
+            UserDatabase.updateTimeOfUse(Session.getCurrentUser().getId(),  newVal);
         });
     }
     private void updateToggleColor(ToggleButton toggle) {
@@ -82,5 +108,9 @@ public class SolarSettingController {
                             "-fx-padding: 5 15;"
             );
         }
+    }
+
+    @FXML private void updateTOU() {
+
     }
 }
