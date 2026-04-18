@@ -164,6 +164,34 @@ public class UserDatabase {
         }
     }
 
+    public static boolean updatePassword(int userId, String oldPassword, String newPassword) {
+        String checkSql = "SELECT id FROM users WHERE id = ? AND password = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(checkSql)) {
+            check.setInt(1, userId);
+            check.setString(2, oldPassword);
+            try (ResultSet rs = check.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+
+        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newPassword);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static boolean deleteAccount(String username, String password) {
         String sql = "SELECT id FROM users WHERE username = ? AND password = ?";
 
@@ -266,5 +294,39 @@ public class UserDatabase {
             System.err.println("Update postal code failed: " + e.getMessage());
             return false;
         }
+    }
+
+    public static boolean updateUserProfile(int userId, String username, String email, String postalCode) {
+        if (!updateUsername(userId, username)) return false;
+        if (!updateEmail(userId, email)) return false;
+        if (!updatePostalCode(userId, postalCode)) return false;
+        return true;
+    }
+
+    public static boolean updateTimeOfUse(int userId, boolean enabled) {
+        String sql = "UPDATE users SET is_timeofuse = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, enabled ? 1 : 0);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update time of use failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean isTimeOfUse(int userId) {
+        String sql = "SELECT is_timeofuse FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt("is_timeofuse") == 1;
+            }
+        } catch (SQLException e) {
+            System.err.println("Get time of use failed: " + e.getMessage());
+        }
+        return false;
     }
 }

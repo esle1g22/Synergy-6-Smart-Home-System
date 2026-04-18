@@ -28,30 +28,43 @@ import javafx.scene.text.Text;
 public class StatisticsPageController implements OnDataReceivedListener {
 
     // Weather components
-    @FXML private Label weatherText, temperature;
-    @FXML private ImageView weatherImage;
+    @FXML
+    private Label weatherText, temperature;
+    @FXML
+    private ImageView weatherImage;
     private static Image cachedWeatherImage;
     private static String cachedWeatherText, cachedTemperatureText;
 
     // Daily summaries components
-    @FXML private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal, noAppliancesLabel;
-    @FXML private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
+    @FXML
+    private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal, noAppliancesLabel;
+    @FXML
+    private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
 
     // Suggestions components
-    @FXML private HBox suggestionButtonHBox;
-    @FXML private Label suggestionLabel, noSuggestionLabel;
-    @FXML private Button dismiss;
+    @FXML
+    private HBox suggestionButtonHBox;
+    @FXML
+    private Label suggestionLabel, noSuggestionLabel;
+    @FXML
+    private Button dismiss;
 
     // Charts components
-    @FXML private Label billLegend;
-    @FXML private LineChart<String, Number> energyChart;
-    @FXML private CategoryAxis xAxis;
-    @FXML private NumberAxis yAxis;
+    @FXML
+    private Label billLegend;
+    @FXML
+    private LineChart<String, Number> energyChart;
+    @FXML
+    private CategoryAxis xAxis;
+    @FXML
+    private NumberAxis yAxis;
     private final XYChart.Series<String, Number> energyConsumedSeries = new XYChart.Series<>();
     private final XYChart.Series<String, Number> billPriceSeries = new XYChart.Series<>();
     private boolean isUpdating = false;
-    @FXML private ChoiceBox<String> showByChoiceBox;
-    @FXML private ChoiceBox<String> dataCountChoice;
+    @FXML
+    private ChoiceBox<String> showByChoiceBox;
+    @FXML
+    private ChoiceBox<String> dataCountChoice;
 
 
     @Override
@@ -61,7 +74,8 @@ public class StatisticsPageController implements OnDataReceivedListener {
         updateChart();
     }
 
-    @FXML private void initialize() {
+    @FXML
+    private void initialize() {
         initializeWeather();
         AutomationService.addListener(this);
         updateDailySummary();
@@ -124,12 +138,12 @@ public class StatisticsPageController implements OnDataReceivedListener {
                     ? image
                     : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm());
             final String finalWeather = weatherEntry.getKey();
-            final String finalTemp    = "Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C";
+            final String finalTemp = "Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C";
 
             // Save to cache before updating UI
-            cachedWeatherImage     = finalImage;
-            cachedWeatherText      = finalWeather;
-            cachedTemperatureText  = finalTemp;
+            cachedWeatherImage = finalImage;
+            cachedWeatherText = finalWeather;
+            cachedTemperatureText = finalTemp;
 
             Platform.runLater(() -> {
                 weatherImage.setImage(finalImage);
@@ -141,6 +155,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
         weatherThread.setDaemon(true);
         weatherThread.start();
     }
+
     private void initializeChart() {
         // Chart series setup
         VBox.setVgrow(energyChart, Priority.NEVER);
@@ -300,15 +315,19 @@ public class StatisticsPageController implements OnDataReceivedListener {
         // Build data first, then insert all at once
         List<XYChart.Data<String, Number>> energyConsumedList = new ArrayList<>();
         switch (showBy) {
-            case "Hour" -> energyConsumedList = EnergyConsumptionHourlyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Hour" ->
+                    energyConsumedList = EnergyConsumptionHourlyDatabase.getRecent(currentUser.getId(), dataCount);
             case "Day" -> energyConsumedList = EnergyConsumptionDailyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Week" -> energyConsumedList = EnergyConsumptionWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Month" -> energyConsumedList = EnergyConsumptionMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Week" ->
+                    energyConsumedList = EnergyConsumptionWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Month" ->
+                    energyConsumedList = EnergyConsumptionMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
         }
         List<XYChart.Data<String, Number>> billPriceList = new ArrayList<>();
         switch (showBy) {
+            case "Hour" -> billPriceList = BillHourlyDatabase.getRecent(currentUser.getId(), dataCount);
             case "Day" -> billPriceList = BillDailyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Week" -> billPriceList = new ArrayList<>();
+            case "Week" -> billPriceList = BillWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
             case "Month" -> billPriceList = BillMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
         }
 
@@ -328,11 +347,13 @@ public class StatisticsPageController implements OnDataReceivedListener {
         yAxis.setLowerBound(0);
         yAxis.setUpperBound((maxValue != 0) ? upperBound : 6);
         yAxis.setTickUnit((maxValue != 0) ? tickUnit : 1);
+
         // Chart modification
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
         billPriceSeries.getData().clear();
-        billPriceSeries.getData().addAll(billPriceList);
+        if (UserDatabase.isTimeOfUse(currentUser.getId())) billPriceSeries.getData().addAll(billPriceList);
+        else if (showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
@@ -380,14 +401,5 @@ public class StatisticsPageController implements OnDataReceivedListener {
             }
         };
         timer.start();
-    }
-
-    private static List<XYChart.Data<String, Number>> getWeeklyBill(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d WEK", i), (75 * random.nextDouble())));
-        }
-        return returnList;
     }
 }

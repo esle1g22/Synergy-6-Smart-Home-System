@@ -8,6 +8,9 @@ import java.sql.Statement;
 
 public class CompressionService {
 
+    private static final double PEAK_RATE = 0.2852;
+    private static final double OFF_PEAK_RATE = 0.2443;
+
     public static void runAll() {
         compressToHourly();
         compressToDaily();
@@ -62,8 +65,70 @@ public class CompressionService {
         } catch (SQLException e) {
             System.err.println("Compress to hourly failed: " + e.getMessage());
         }
+
+        compressBillHourly();
     }
 
+    private static void compressBillHourly() {
+        String selectNewHourly = "SELECT eh.user_id, eh.date, eh.hour, eh.energy_use " +
+                "FROM energy_consumption_hourly eh " +
+                "WHERE eh.appliance_id IS NULL " +
+                "  AND NOT EXISTS ( " +
+                "    SELECT 1 FROM bill_hourly bh " +
+                "    WHERE bh.user_id = eh.user_id AND bh.date = eh.date AND bh.hour = eh.hour " +
+                "  )";
+
+        String insertBill = "INSERT INTO bill_hourly (user_id, date, hour, amount) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             Statement sel = conn.createStatement();
+             ResultSet rs = sel.executeQuery(selectNewHourly);
+             PreparedStatement ins = conn.prepareStatement(insertBill)) {
+
+            while (rs.next()) {
+                int userId = rs.getInt("user_id");
+                String date = rs.getString("date");
+                int hour = rs.getInt("hour");
+                double energyUse = rs.getDouble("energy_use");
+
+                boolean isTOU = UserDatabase.isTimeOfUse(userId);
+                double rate;
+
+                if (isTOU) {
+                    int dayOfWeek = getDayOfWeek(date);
+                    boolean isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
+                    boolean isPeakHour = hour >= 14 && hour <= 21;
+                    rate = (isWeekday && isPeakHour) ? PEAK_RATE : OFF_PEAK_RATE;
+                } else {
+                    rate = OFF_PEAK_RATE;
+                }
+
+                double amount = energyUse * rate;
+
+                ins.setInt(1, userId);
+                ins.setString(2, date);
+                ins.setInt(3, hour);
+                ins.setDouble(4, amount);
+                ins.executeUpdate();
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Compress bill hourly failed: " + e.getMessage());
+        }
+    }
+
+    private static int getDayOfWeek(String date) {
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement("SELECT CAST(strftime('%w', ?) AS INTEGER)")) {
+            pstmt.setString(1, date);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("Get day of week failed: " + e.getMessage());
+        }
+        return -1;
+    }
 
     public static void compressToDaily() {
         try (Connection conn = DatabaseManager.getConnection(); Statement s = conn.createStatement()) {
@@ -72,9 +137,22 @@ public class CompressionService {
                     "WHERE appliance_id IS NULL AND date < date('now', 'localtime') " +
                     "  AND (user_id, date) NOT IN (SELECT user_id, date FROM energy_consumption_daily) " +
                     "GROUP BY user_id, date");
-
         } catch (SQLException e) {
             System.err.println("Compress to daily failed: " + e.getMessage());
+        }
+
+        compressBillDaily();
+    }
+
+    private static void compressBillDaily() {
+        try (Connection conn = DatabaseManager.getConnection(); Statement s = conn.createStatement()) {
+            s.execute("INSERT INTO bill_daily (user_id, date, amount) " +
+                    "SELECT user_id, date, SUM(amount) FROM bill_hourly " +
+                    "WHERE date < date('now', 'localtime') " +
+                    "  AND (user_id, date) NOT IN (SELECT user_id, date FROM bill_daily) " +
+                    "GROUP BY user_id, date");
+        } catch (SQLException e) {
+            System.err.println("Compress bill daily failed: " + e.getMessage());
         }
     }
 
@@ -86,9 +164,23 @@ public class CompressionService {
                     "WHERE date < date('now', 'localtime', 'weekday 1', '-7 days') " +
                     "  AND (user_id, date(date, 'weekday 1', '-7 days')) NOT IN (SELECT user_id, week_start FROM energy_consumption_weekly) " +
                     "GROUP BY user_id, week_start");
-
         } catch (SQLException e) {
             System.err.println("Compress to weekly failed: " + e.getMessage());
+        }
+
+        compressBillWeekly();
+    }
+
+    private static void compressBillWeekly() {
+        try (Connection conn = DatabaseManager.getConnection(); Statement s = conn.createStatement()) {
+            s.execute("INSERT INTO bill_weekly (user_id, week_start, amount) " +
+                    "SELECT user_id, date(date, 'weekday 1', '-7 days') AS week_start, SUM(amount) " +
+                    "FROM bill_daily " +
+                    "WHERE date < date('now', 'localtime', 'weekday 1', '-7 days') " +
+                    "  AND (user_id, date(date, 'weekday 1', '-7 days')) NOT IN (SELECT user_id, week_start FROM bill_weekly) " +
+                    "GROUP BY user_id, week_start");
+        } catch (SQLException e) {
+            System.err.println("Compress bill weekly failed: " + e.getMessage());
         }
     }
 
@@ -100,9 +192,23 @@ public class CompressionService {
                     "WHERE week_start < date('now', 'localtime', 'start of month') " +
                     "  AND (user_id, CAST(strftime('%Y', week_start) AS INTEGER), CAST(strftime('%m', week_start) AS INTEGER)) NOT IN (SELECT user_id, year, month FROM energy_consumption_monthly) " +
                     "GROUP BY user_id, y, m");
-
         } catch (SQLException e) {
             System.err.println("Compress to monthly failed: " + e.getMessage());
+        }
+
+        compressBillMonthly();
+    }
+
+    private static void compressBillMonthly() {
+        try (Connection conn = DatabaseManager.getConnection(); Statement s = conn.createStatement()) {
+            s.execute("INSERT INTO bill_monthly (user_id, year, month, amount) " +
+                    "SELECT user_id, CAST(strftime('%Y', week_start) AS INTEGER) AS y, CAST(strftime('%m', week_start) AS INTEGER) AS m, SUM(amount) " +
+                    "FROM bill_weekly " +
+                    "WHERE week_start < date('now', 'localtime', 'start of month') " +
+                    "  AND (user_id, CAST(strftime('%Y', week_start) AS INTEGER), CAST(strftime('%m', week_start) AS INTEGER)) NOT IN (SELECT user_id, year, month FROM bill_monthly) " +
+                    "GROUP BY user_id, y, m");
+        } catch (SQLException e) {
+            System.err.println("Compress bill monthly failed: " + e.getMessage());
         }
     }
 }
