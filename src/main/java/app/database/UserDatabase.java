@@ -33,7 +33,7 @@ public class UserDatabase {
     }
 
     public static User login(String username, String password) {
-        String sql = "SELECT id, username, email, role, postal_code FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT id, username, email, role, postal_code, is_timeofuse FROM users WHERE username = ? AND password = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -48,7 +48,8 @@ public class UserDatabase {
                         rs.getString("username"),
                         rs.getString("email"),
                         rs.getString("role"),
-                        rs.getString("postal_code")
+                        rs.getString("postal_code"),
+                        rs.getInt("is_timeofuse") == 1
                 );
             }
 
@@ -92,7 +93,7 @@ public class UserDatabase {
     }
 
     public static User getUserByUsername(String username) {
-        String sql = "SELECT id, username, email, role, postal_code FROM users WHERE username = ?";
+        String sql = "SELECT id, username, email, role, postal_code, is_timeofuse FROM users WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -106,7 +107,8 @@ public class UserDatabase {
                         rs.getString("username"),
                         rs.getString("email"),
                         rs.getString("role"),
-                        rs.getString("postal_code")
+                        rs.getString("postal_code"),
+                        rs.getInt("is_timeofuse") == 1
                 );
             }
 

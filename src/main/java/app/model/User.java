@@ -17,6 +17,8 @@ public class User {
     private String role;
     /** User's postal code **/
     private String postalCode;
+    /** User's time-of-use tariff setting **/
+    private boolean timeOfUse;
 
 
     /** Constructor for the user class.
@@ -24,13 +26,15 @@ public class User {
      * @param username Username of this user.
      * @param email User's email address.
      * @param role User's role, might be admin.
-     * @param postalCode User's postal code. **/
-    public User(int id, String username, String email, String role, String postalCode) {
+     * @param postalCode User's postal code.
+     * @param timeOfUse User's TOU tariff setting. **/
+    public User(int id, String username, String email, String role, String postalCode, boolean timeOfUse) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.role = role;
         this.postalCode = postalCode;
+        this.timeOfUse = timeOfUse;
     }
 
     /** User ID getter method.
@@ -66,6 +70,13 @@ public class User {
      **/
     public String getPostalCode() {
         return postalCode;
+    }
+
+    /** Time-of-use tariff getter method.
+     * @return True if TOU tariff is enabled.
+     **/
+    public boolean isTimeOfUse() {
+        return timeOfUse;
     }
 
     /** Admin checking method.
