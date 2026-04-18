@@ -1,6 +1,7 @@
 package app.controller.component;
 
 import app.core.Session;
+import app.database.UserDatabase;
 import app.model.User;
 import app.util.Formatter;
 import javafx.application.Platform;
@@ -48,7 +49,36 @@ public class EditUsernameController {
 
         // detect changes
         usernameField.textProperty().addListener((obs, oldVal, newVal) -> {
-            isDirty = !normalize(newVal).equals(normalize(originalUsername));
+            String username = normalize(newVal);
+            isDirty = !username.equals(normalize(originalUsername));
+
+            if (username.isEmpty()) {
+                showError("Username cannot be empty!");
+                return;
+            }
+
+            if (username.length() < 3) {
+                showError("Username must be at least 3 characters!");
+                return;
+            }
+
+            if (username.length() > 30) {
+                showError("Username cannot exceed 30 characters!");
+                return;
+            }
+
+            // ✅ Skip duplicate check if same as original
+            if (username.equals(normalize(originalUsername))) {
+                clearMessages();
+                return;
+            }
+
+            // 🔥 Real-time DB check
+            if (UserDatabase.usernameExists(username)) {
+                showError("Username already exists!");
+            } else {
+                clearMessages(); // or showSuccess("Username available!")
+            }
         });
 
         if (user != null) {
@@ -115,6 +145,17 @@ public class EditUsernameController {
 
         if (newUsername.length() > 30) {
             showError("Username cannot exceed 30 characters!");
+            return;
+        }
+
+        if (newUsername.equals(normalize(originalUsername))) {
+            showError("No changes made.");
+            return;
+        }
+
+        boolean success = UserDatabase.updateUsername(user.getId(), newUsername);
+        if (!success) {
+            showError("Username already exists.");
             return;
         }
 

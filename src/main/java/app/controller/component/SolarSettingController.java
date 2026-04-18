@@ -15,6 +15,8 @@ public class SolarSettingController {
     @FXML
     private ToggleButton batteryToggle;
     @FXML
+    private ToggleButton touToggle;
+    @FXML
     private ComboBox<String> systemSizeCombo;
     @FXML
     private ComboBox<String> batteryCapacityCombo;
@@ -38,9 +40,12 @@ public class SolarSettingController {
         // default state
         solarToggle.setSelected(true);
         batteryToggle.setSelected(true);
+        touToggle.setSelected(true);
+
 
         solarToggle.setText("ON");
         batteryToggle.setText("ON");
+        touToggle.setText("ON");
 
         // initial disable state
         systemSizeCombo.setDisable(false);
@@ -49,19 +54,37 @@ public class SolarSettingController {
         // apply initial colors
         updateToggleColor(solarToggle);
         updateToggleColor(batteryToggle);
+        updateToggleColor(touToggle);
 
         // Solar toggle
         solarToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
             solarToggle.setText(newVal ? "ON" : "OFF");
             systemSizeCombo.setDisable(!newVal);
+            // if solar OFF → force battery disabled
+            if (!newVal) {
+                batteryToggle.setDisable(true);
+                batteryCapacityCombo.setDisable(true);
+            }
+            else {
+                // restore battery state properly when solar turns ON
+
+                batteryToggle.setDisable(false);
+
+                batteryCapacityCombo.setDisable(!batteryToggle.isSelected());
+            }
             updateToggleColor(solarToggle);
         });
 
         // Battery toggle
         batteryToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
             batteryToggle.setText(newVal ? "ON" : "OFF");
+            updateToggleColor(batteryToggle);
             batteryCapacityCombo.setDisable(!newVal);
-            updateToggleColor(batteryToggle); // ✅ FIXED
+        });
+
+        touToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            touToggle.setText(newVal ? "ON" : "OFF");
+            updateToggleColor(touToggle);
         });
     }
     private void updateToggleColor(ToggleButton toggle) {

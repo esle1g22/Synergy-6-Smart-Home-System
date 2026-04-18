@@ -1,6 +1,7 @@
 package app.controller.component;
 
 import app.core.Session;
+import app.database.UserDatabase;
 import app.model.User;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -109,6 +110,13 @@ public class EditPostalController {
 
         if (postal == null || !postal.matches("^(0[1-9]\\d{3}|[1-9]\\d{4})$")) {
             showError("Postal code must be between 01000 and 99999!");
+            return;
+        }
+
+        boolean success = UserDatabase.updatePostalCode(user.getId(), postal);
+
+        if (!success) {
+            showError("Failed to update postal code!");
             return;
         }
 

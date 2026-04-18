@@ -2,6 +2,7 @@ package app.controller.component;
 
 import app.core.Navigator;
 import app.core.Session;
+import app.database.UserDatabase;
 import app.model.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -94,19 +95,37 @@ public class AccountController {
 
     // === Callback methods used by popup controllers ===
 
-    public void updateUsername(String username) {
-        currentUser.setUsername(username);
-        usernameLabel.setText(username);
+    public boolean updateUsername(String username) {
+        boolean success = UserDatabase.updateUsername(currentUser.getId(), username);
+
+        if (success) {
+            currentUser.setUsername(username);
+            usernameLabel.setText(username);
+        }
+
+        return success;
     }
 
-    public void updateEmail(String newEmail) {
-        currentUser.setEmail(newEmail);
-        emailLabel.setText(newEmail);
+    public boolean updateEmail(String newEmail) {
+        boolean success = UserDatabase.updateEmail(currentUser.getId(), newEmail);
+
+        if (success) {
+            currentUser.setEmail(newEmail);
+            emailLabel.setText(newEmail);
+        }
+
+        return success;
     }
 
-    public void updatePostal(String postal) {
-        currentUser.setPostalCode(postal);
-        postalCodeLabel.setText(postal);
+    public boolean updatePostal(String postal) {
+        boolean success = UserDatabase.updatePostalCode(currentUser.getId(), postal);
+
+        if (success) {
+            currentUser.setPostalCode(postal);
+            postalCodeLabel.setText(postal);
+        }
+
+        return success;
     }
 
     public void backToSettingPage() {

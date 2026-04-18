@@ -147,6 +147,7 @@ public class UserDatabase {
         return null;
     }
 
+
     public static boolean updatePassword(String username, String newPassword) {
         String sql = "UPDATE users SET password = ? WHERE username = ?";
 
@@ -158,6 +159,34 @@ public class UserDatabase {
             pstmt.executeUpdate();
             return true;
 
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updatePassword(int userId, String oldPassword, String newPassword) {
+        String checkSql = "SELECT id FROM users WHERE id = ? AND password = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(checkSql)) {
+            check.setInt(1, userId);
+            check.setString(2, oldPassword);
+            try (ResultSet rs = check.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+
+        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newPassword);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Update password failed: " + e.getMessage());
             return false;

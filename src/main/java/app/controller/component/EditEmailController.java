@@ -1,6 +1,7 @@
 package app.controller.component;
 
 import app.core.Session;
+import app.database.UserDatabase;
 import app.model.User;
 import app.util.EmailSender;
 import app.util.Formatter;
@@ -31,8 +32,6 @@ public class EditEmailController {
     private AccountController accountController;
     private User user;
     private String generatedOtp;
-
-    private boolean isChanged = false;
     private String originalEmail;
     private boolean isDirty = false;
 
@@ -88,20 +87,25 @@ public class EditEmailController {
 
         // detect changes properly
         emailField.textProperty().addListener((obs, oldValue, newVal) -> {
-            if (!normalize(newVal).equals(normalize(originalEmail))) {
-                isDirty = true;
-            }
+            String email = normalize(newVal);
+            isDirty = !email.equals(normalize(originalEmail));
 
-            if (newVal == null || newVal.isEmpty()) {
+            if (email.isEmpty()) {
                 showError("Email cannot be empty");
                 return;
             }
 
-            if (!newVal.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
                 showError("Invalid email format");
-            } else {
-                clearMessages();
+                return;
             }
+
+            // ✅ skip if same as original
+            if (email.equals(normalize(originalEmail))) {
+                clearMessages();
+                return;
+            }
+            clearMessages(); // only UI check here
         });
 
         // 🔥 IMPORTANT: attach AFTER scene is ready
@@ -171,8 +175,18 @@ public class EditEmailController {
             return;
         }
 
+        if (normalize(email).equals(normalize(originalEmail))) {
+            showError("This is already your current email.");
+            return;
+        }
+
         if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
             showError("Invalid email format.");
+            return;
+        }
+
+        if (UserDatabase.emailExists(email)) {
+            showError("Email already exists!");
             return;
         }
 
@@ -223,15 +237,25 @@ public class EditEmailController {
         }
 
         String newEmail = emailField.getText();
+
+        boolean success = UserDatabase.updateEmail(user.getId(), newEmail);
+
+        if (!success) {
+            showError("Email already exists or update failed!");
+            return;
+        }
+
         user.setEmail(newEmail);
 
         if (accountController != null) {
             accountController.updateEmail(newEmail);
         }
 
+        generatedOtp = null;
+        setOtpFieldsDisabled(true);
+        clearOtpFields();
+
         originalEmail = newEmail; // reset baseline
-        isChanged = false;        // reset dirty state
-        originalEmail = emailField.getText();
         isDirty = false;
 
         showSuccess("Email updated successfully!");
