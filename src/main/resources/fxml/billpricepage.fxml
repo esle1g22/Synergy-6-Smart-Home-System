@@ -31,7 +31,7 @@
         <Label text="901kWh Onwards : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
         <TextField fx:id="general10" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="9"/>
     </GridPane>
-    <Label text="Time-of-Use Tariff &amp; Tariff" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 20 0 10 0;" minWidth="310"/>
+    <Label text="Time-of-Use Tariff" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 20 0 10 0;" minWidth="310"/>
     <GridPane hgap="10" vgap="5" minWidth="310">
         <Label text="Peak Hour Range (0-24) : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <ComboBox fx:id="peakHourStart" style="-fx-font-size: 10px" prefWidth="25" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
