@@ -7,6 +7,10 @@ CREATE TABLE IF NOT EXISTS users (
     city_id INTEGER,
     postal_code TEXT,
     is_timeofuse INTEGER NOT NULL DEFAULT 0,
+    solar_implementation INTEGER NOT NULL DEFAULT 0,
+    solar_size REAL NOT NULL DEFAULT 0.0,
+    battery_implementation INTEGER NOT NULL DEFAULT 0,
+    battery_size REAL NOT NULL DEFAULT 0.0,
     FOREIGN KEY (city_id) REFERENCES cities(id)
 );
 
@@ -176,3 +180,23 @@ CREATE TABLE IF NOT EXISTS feedback (
     created_at DATETIME NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS electricity_price (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    general_1 REAL NOT NULL DEFAULT 0.218,
+    general_2 REAL NOT NULL DEFAULT 0.218,
+    general_3 REAL NOT NULL DEFAULT 0.334,
+    general_4 REAL NOT NULL DEFAULT 0.516,
+    general_5 REAL NOT NULL DEFAULT 0.516,
+    general_6 REAL NOT NULL DEFAULT 0.546,
+    general_7 REAL NOT NULL DEFAULT 0.546,
+    general_8 REAL NOT NULL DEFAULT 0.571,
+    general_9 REAL NOT NULL DEFAULT 0.571,
+    general_10 REAL NOT NULL DEFAULT 0.571,
+    peak_hour_start INTEGER NOT NULL DEFAULT 14,
+    peak_hour_end INTEGER NOT NULL DEFAULT 22,
+    off_peak_rate REAL NOT NULL DEFAULT 0.2443,
+    peak_rate REAL NOT NULL DEFAULT 0.2852
+);
+
+INSERT OR IGNORE INTO electricity_price (id) VALUES (1);

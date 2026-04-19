@@ -31,25 +31,50 @@ public class User {
      * User's time-of-use tariff setting
      **/
     private final boolean timeOfUse;
+    /**
+     * User's solar panel implementation toggle
+     **/
+    private final boolean solarImplementation;
+    /**
+     * User's solar system size in kW
+     **/
+    private final double solarSize;
+    /**
+     * User's battery implementation toggle
+     **/
+    private final boolean batteryImplementation;
+    /**
+     * User's battery capacity in kWh
+     **/
+    private final double batterySize;
 
 
     /**
      * Constructor for the user class.
      *
-     * @param id         User ID from database.
-     * @param username   Username of this user.
-     * @param email      User's email address.
-     * @param role       User's role, might be admin.
-     * @param postalCode User's postal code.
-     * @param timeOfUse  User's TOU tariff setting.
+     * @param id                    User ID from database.
+     * @param username              Username of this user.
+     * @param email                 User's email address.
+     * @param role                  User's role, might be admin.
+     * @param postalCode            User's postal code.
+     * @param timeOfUse             User's TOU tariff setting.
+     * @param solarImplementation   Whether solar is enabled.
+     * @param solarSize             Solar system size in kW.
+     * @param batteryImplementation Whether battery is enabled.
+     * @param batterySize           Battery capacity in kWh.
      **/
-    public User(int id, String username, String email, String role, String postalCode, boolean timeOfUse) {
+    public User(int id, String username, String email, String role, String postalCode, boolean timeOfUse,
+                boolean solarImplementation, double solarSize, boolean batteryImplementation, double batterySize) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.role = role;
         this.postalCode = postalCode;
         this.timeOfUse = timeOfUse;
+        this.solarImplementation = solarImplementation;
+        this.solarSize = solarSize;
+        this.batteryImplementation = batteryImplementation;
+        this.batterySize = batterySize;
     }
 
     /**
@@ -104,6 +129,42 @@ public class User {
      **/
     public boolean isTimeOfUse() {
         return timeOfUse;
+    }
+
+    /**
+     * Solar implementation getter method.
+     *
+     * @return True if solar is enabled.
+     **/
+    public boolean isSolarImplementation() {
+        return solarImplementation;
+    }
+
+    /**
+     * Solar size getter method.
+     *
+     * @return Solar system size in kW.
+     **/
+    public double getSolarSize() {
+        return solarSize;
+    }
+
+    /**
+     * Battery implementation getter method.
+     *
+     * @return True if battery is enabled.
+     **/
+    public boolean isBatteryImplementation() {
+        return batteryImplementation;
+    }
+
+    /**
+     * Battery size getter method.
+     *
+     * @return Battery capacity in kWh.
+     **/
+    public double getBatterySize() {
+        return batterySize;
     }
 
     /**
