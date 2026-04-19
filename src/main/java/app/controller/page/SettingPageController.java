@@ -2,32 +2,30 @@ package app.controller.page;
 
 import app.controller.component.DeleteAccountController;
 import app.controller.component.LogOutController;
-import app.core.AutomationService;
 import app.core.Navigator;
 import app.core.Session;
 import app.util.RememberUser;
-import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.layout.AnchorPane;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 
 public class SettingPageController {
 
-    @FXML
-    private Label notificationLabel;
-
+    @FXML private Label databasePanelLabel, pricePanelLabel;
 
     @FXML
     private void initialize() {
-        notificationLabel.setOnMouseClicked(e -> openNotificationPopup());
+        if (Session.getCurrentUser().isAdmin()) {
+            databasePanelLabel.setVisible(true);
+            databasePanelLabel.setManaged(true);
+            pricePanelLabel.setVisible(true);
+            pricePanelLabel.setManaged(true);
+        }
     }
 
     @FXML
@@ -49,46 +47,21 @@ public class SettingPageController {
         if (result) {
             Session.removeCurrentUser();
             RememberUser.removeRememberedUser();
-            AutomationService.shutdown();
             Navigator.goTo("welcomepage", false);
         }
     }
 
-    public void openAccount(Event event) {
+    public void openAccount() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/account.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("User Profile");
-            stage.setScene(new Scene(root));
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            stage.showAndWait();
+            Navigator.goTo("account", false);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public void openSolarSetting(Event event) {
+    public void openSolarSetting() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/solarsetting.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Solar Setting");
-            stage.setScene(new Scene(root));
-
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            stage.show();
+            Navigator.goTo("solarsetting", false);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -96,114 +69,51 @@ public class SettingPageController {
     }
 
     // Method that will be called by FXML
-    public void openTerms(Event event) {
+    public void openTerms() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/terms.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Terms & Conditions");
-            stage.setScene(new Scene(root));
-
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            stage.show();
-
+            Navigator.goTo("terms", false);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public void openPrivacy(Event event) {
+    public void openPrivacy() {
         try {
-            // Load the privacy FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/privacy.fxml"));
-            Parent root = loader.load();
-
-            // Create a new Stage (popup window)
-            Stage stage = new Stage();
-            stage.setTitle("Privacy Policy");
-            stage.setScene(new Scene(root));
-
-            // Make it modal so the main window is blocked while open
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            // Show the popup
-            stage.show();
-
+            Navigator.goTo("privacy", false);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private void openNotificationPopup() {
+    public void openFeedback() {
         try {
-            // Load the FXML for pop-up
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/notificationpopup.fxml"));
-            AnchorPane pane = loader.load();
-            pane.setStyle("-fx-background-color: #ffed90;");
-            // Create new Stage (pop-up window)
-            Stage stage = new Stage();
-            stage.setTitle("Today's Notifications");
-            stage.setScene(new Scene(pane));
-
-            stage.initModality(Modality.APPLICATION_MODAL); // blocks main window interaction
-            stage.setResizable(false);
-            stage.showAndWait();
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void openFeedback(Event event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/feedback.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Feedback");
-            stage.setScene(new Scene(root));
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-            stage.show();
-
+            Navigator.goTo("feedback", false);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public void openAboutUs(Event event) {
+    public void openAboutUs() {
         try {
-            // Load the About Us FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/aboutus.fxml"));
-            Parent root = loader.load();
-
-            // Create a new Stage (popup window)
-            Stage stage = new Stage();
-            stage.setTitle("About Us");
-            stage.setScene(new Scene(root));
-
-            // Make it modal so the main window is blocked while open
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-
-            // Tie the popup to the current window
-            stage.initOwner(((Node) event.getSource()).getScene().getWindow());
-
-            // Show the popup
-            stage.show();
-
+            Navigator.goTo("aboutus", false);
         } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void openAdminPanel() {
+        try {
+            Navigator.goTo("adminpage", false);
+        } catch (Exception e) {
+            System.err.println("Page loading failed: " + e.getMessage());
+        }
+    }
+
+    public void openPricePanel() {
+        try {
+            Navigator.goTo("billpricepage", false);
+        } catch (Exception e) {
+            System.err.println("Page loading failed: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -219,17 +129,16 @@ public class SettingPageController {
         stage.showAndWait();
 
         if (controller.getAnswer()) {
-            RememberUser.removeRememberedUser();
-            AutomationService.shutdown();
-            Navigator.goTo("welcomepage", false);
+                RememberUser.removeRememberedUser();
+                Navigator.goTo("welcomepage", false);
         }
     }
 
-    @FXML private void openAdminPanel() {
+    public void backToSettingPage() {
         try {
-            Navigator.goTo("adminpage", false);
-        } catch  (IOException e) {
-            System.err.println("Failed to open admin panel: " + e.getMessage());
+            Navigator.goTo("settingpage", false);
+        } catch (Exception e) {
+            System.err.println("Page loading failed: " + e.getMessage());
         }
     }
 

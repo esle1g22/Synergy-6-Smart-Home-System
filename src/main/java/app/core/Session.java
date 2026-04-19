@@ -1,5 +1,6 @@
 package app.core;
 
+import app.database.UserDatabase;
 import app.model.User;
 
 public class Session {
@@ -13,9 +14,17 @@ public class Session {
     /** Last page top bottom - Uses only when go setting **/
     private static Boolean includeTopBottomBar;
 
-    /** ---------------------- **/
-    /** Setters & Getters **/
-    /** ---------------------- **/
+    private static String currentPage;
+
+
+
+    public static void setCurrentPage(String page) {
+        currentPage = page;
+    }
+
+    public static String getCurrentPage() {
+        return currentPage;
+    }
 
     // Set current user
     public static void setCurrentUser(User user) {
@@ -31,6 +40,8 @@ public class Session {
     public static String getCurrentUsername() {
         return currentUser != null ? currentUser.getUsername() : null;
     }
+
+    public static void refreshCurrentUser() {currentUser = UserDatabase.getUserByUsername(currentUser.getUsername());}
 
     // Remove current user
     public static void removeCurrentUser() {

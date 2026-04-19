@@ -7,6 +7,7 @@ import app.core.Session;
 import app.database.*;
 import app.model.Suggestion;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.chart.*;
@@ -27,28 +28,43 @@ import javafx.scene.text.Text;
 public class StatisticsPageController implements OnDataReceivedListener {
 
     // Weather components
-    @FXML private Label weatherText, temperature;
-    @FXML private ImageView weatherImage;
+    @FXML
+    private Label weatherText, temperature;
+    @FXML
+    private ImageView weatherImage;
+    private static Image cachedWeatherImage;
+    private static String cachedWeatherText, cachedTemperatureText;
 
     // Daily summaries components
-    @FXML private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal, noAppliancesLabel;
-    @FXML private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
+    @FXML
+    private Label appliance1, appliance2, appliance3, applianceOther, applianceTotal, noAppliancesLabel;
+    @FXML
+    private Label consumed1, consumed2, consumed3, consumedOther, consumedTotal;
 
     // Suggestions components
-    @FXML private HBox suggestionButtonHBox;
-    @FXML private Label suggestionLabel, noSuggestionLabel;
-    @FXML private Button dismiss;
+    @FXML
+    private HBox suggestionButtonHBox;
+    @FXML
+    private Label suggestionLabel, noSuggestionLabel;
+    @FXML
+    private Button dismiss;
 
     // Charts components
-    @FXML private Label billLegend;
-    @FXML private LineChart<String, Number> energyChart;
-    @FXML private CategoryAxis xAxis;
-    @FXML private NumberAxis yAxis;
+    @FXML
+    private Label billLegend;
+    @FXML
+    private LineChart<String, Number> energyChart;
+    @FXML
+    private CategoryAxis xAxis;
+    @FXML
+    private NumberAxis yAxis;
     private final XYChart.Series<String, Number> energyConsumedSeries = new XYChart.Series<>();
     private final XYChart.Series<String, Number> billPriceSeries = new XYChart.Series<>();
     private boolean isUpdating = false;
-    @FXML private ChoiceBox<String> showByChoiceBox;
-    @FXML private ChoiceBox<String> dataCountChoice;
+    @FXML
+    private ChoiceBox<String> showByChoiceBox;
+    @FXML
+    private ChoiceBox<String> dataCountChoice;
 
 
     @Override
@@ -58,61 +74,86 @@ public class StatisticsPageController implements OnDataReceivedListener {
         updateChart();
     }
 
-    @FXML private void initialize() {
+    @FXML
+    private void initialize() {
         initializeWeather();
+        AutomationService.addListener(this);
         updateDailySummary();
         updateSuggestion();
         initializeChart();
-        AutomationService.addListener(this);
     }
 
     private void initializeWeather() {
-        // Fetch user details
-        User currentUser = Session.getCurrentUser();
-        if (currentUser == null) {
-            weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
-            weatherText.setText("No Location Details");
-            temperature.setText("Temperature: N/A");
-            return;
+        // Serve cache instantly if available
+        if (cachedWeatherImage != null) {
+            weatherImage.setImage(cachedWeatherImage);
+            weatherText.setText(cachedWeatherText);
+            temperature.setText(cachedTemperatureText);
+            return; // no thread needed
         }
 
-        // Get current weather
-        String postalCode = "79100"; //-- DATABASE WAITING --//
-        Map.Entry<String, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
-        if (weatherEntry == null) {
-            weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
-            weatherText.setText("No Location Details");
-            temperature.setText("Temperature: N/A");
-            return;
-        }
+        // Set placeholder while loading for first run
+        weatherImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/images/weather/not_available.png")).toExternalForm()));
+        weatherText.setText("Loading...");
+        temperature.setText("Temperature: ...");
 
-        // Check currently day or night for picture preparation
-        int hour = LocalTime.now().getHour();
-        boolean isNight = hour < 6 || hour >= 18;
-        String weatherKey = weatherEntry.getKey().toLowerCase().replace(" ", "_");
-        Image image = null;
-
-        // First attempt: try _night variant if it's nighttime
-        if (isNight) {
-            String nightPath = "/images/weather/" + weatherKey + "_night.png";
-            URL nightUrl = getClass().getResource(nightPath);
-            if (nightUrl != null) {
-                image = new Image(nightUrl.toExternalForm());
+        Thread weatherThread = new Thread(() -> {
+            User currentUser = Session.getCurrentUser();
+            if (currentUser == null) {
+                Platform.runLater(() -> {
+                    weatherText.setText("No Location Details");
+                    temperature.setText("Temperature: N/A");
+                });
+                return;
             }
-        }
 
-        // Second attempt (or default): load without _night suffix
-        if (image == null) {
-            String dayPath = "/images/weather/" + weatherKey + ".png";
-            URL dayUrl = getClass().getResource(dayPath);
-            if (dayUrl != null) {
-                image = new Image(dayUrl.toExternalForm());
+            String postalCode = "79100";
+            Map.Entry<String, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
+            if (weatherEntry == null) {
+                Platform.runLater(() -> {
+                    weatherText.setText("No Location Details");
+                    temperature.setText("Temperature: N/A");
+                });
+                return;
             }
-        }
 
-        weatherImage.setImage((image != null) ? image : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm()));
-        weatherText.setText(weatherEntry.getKey());
-        temperature.setText("Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C");
+            int hour = LocalTime.now().getHour();
+            boolean isNight = hour < 6 || hour > 18;
+            String weatherKey = weatherEntry.getKey().toLowerCase().replace(" ", "_");
+            Image image = null;
+
+            if (isNight) {
+                String nightPath = "/images/weather/" + weatherKey + "_night.png";
+                URL nightUrl = getClass().getResource(nightPath);
+                if (nightUrl != null) image = new Image(nightUrl.toExternalForm());
+            }
+
+            if (image == null) {
+                String dayPath = "/images/weather/" + weatherKey + ".png";
+                URL dayUrl = getClass().getResource(dayPath);
+                if (dayUrl != null) image = new Image(dayUrl.toExternalForm());
+            }
+
+            final Image finalImage = (image != null)
+                    ? image
+                    : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm());
+            final String finalWeather = weatherEntry.getKey();
+            final String finalTemp = "Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C";
+
+            // Save to cache before updating UI
+            cachedWeatherImage = finalImage;
+            cachedWeatherText = finalWeather;
+            cachedTemperatureText = finalTemp;
+
+            Platform.runLater(() -> {
+                weatherImage.setImage(finalImage);
+                weatherText.setText(finalWeather);
+                temperature.setText(finalTemp);
+            });
+        });
+
+        weatherThread.setDaemon(true);
+        weatherThread.start();
     }
 
     private void initializeChart() {
@@ -262,13 +303,13 @@ public class StatisticsPageController implements OnDataReceivedListener {
         String showBy = showByChoiceBox.getValue();
         int dataCount = Integer.parseInt(dataCountChoice.getValue().split(" ")[0]);
 
-        // Hide legend for bill if hourly
-        if (showBy.equals("Hour")) {
-            billLegend.setVisible(false);
-            billLegend.setManaged(false);
-        } else {
+        // Show legend for bill if monthly or is TOU
+        if (currentUser.isTimeOfUse() || showBy.equals("Month")) {
             billLegend.setVisible(true);
             billLegend.setManaged(true);
+        } else {
+            billLegend.setVisible(false);
+            billLegend.setManaged(false);
         }
 
         // Build data first, then insert all at once
@@ -281,8 +322,9 @@ public class StatisticsPageController implements OnDataReceivedListener {
         }
         List<XYChart.Data<String, Number>> billPriceList = new ArrayList<>();
         switch (showBy) {
+            case "Hour" -> billPriceList = BillHourlyDatabase.getRecent(currentUser.getId(), dataCount);
             case "Day" -> billPriceList = BillDailyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Week" -> billPriceList = new ArrayList<>();
+            case "Week" -> billPriceList = BillWeeklyDatabase.getRecent(currentUser.getId(), dataCount);
             case "Month" -> billPriceList = BillMonthlyDatabase.getRecent(currentUser.getId(), dataCount);
         }
 
@@ -301,13 +343,13 @@ public class StatisticsPageController implements OnDataReceivedListener {
         // Set up the modification on y-axis
         yAxis.setLowerBound(0);
         yAxis.setUpperBound((maxValue != 0) ? upperBound : 6);
-        yAxis.setTickUnit((maxValue != 0) ? upperBound : 1);
+        yAxis.setTickUnit((maxValue != 0) ? tickUnit : 1);
 
         // Chart modification
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
         billPriceSeries.getData().clear();
-        billPriceSeries.getData().addAll(billPriceList);
+        if (currentUser.isTimeOfUse() || showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
@@ -355,14 +397,5 @@ public class StatisticsPageController implements OnDataReceivedListener {
             }
         };
         timer.start();
-    }
-
-    private static List<XYChart.Data<String, Number>> getWeeklyBill(int dataCount) {
-        Random random = new Random();
-        List<XYChart.Data<String, Number>> returnList = new ArrayList<>();
-        for (int i = dataCount; i >= 1; i--) {
-            returnList.add(new XYChart.Data<>(String.format("%2d WEK", i), (75 * random.nextDouble())));
-        }
-        return returnList;
     }
 }

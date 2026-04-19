@@ -12,7 +12,7 @@
     <!-- Table choosing box -->
     <HBox prefWidth="310" alignment="CENTER_LEFT" style="-fx-padding: 20 0 20 0">
         <Label text="Database Table -> " style="-fx-font-size: 12px;"/>
-        <ChoiceBox fx:id="tableChoice" prefWidth="200"/>
+        <ComboBox fx:id="tableChoice" prefWidth="200"/>
     </HBox>
     <!-- Yep, just table -->
     <TableView fx:id="dataTable" minWidth="310" maxWidth="Infinity" prefHeight="400" />

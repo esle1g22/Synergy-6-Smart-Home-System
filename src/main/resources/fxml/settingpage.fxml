@@ -28,10 +28,6 @@
                 <Label text="Solar Setting"
                        onMouseClicked="#openSolarSetting"
                        style= "-fx-cursor: hand;"/>
-                <Label fx:id="notificationLabel"
-                       text="Notification"
-                       style= "-fx-cursor: hand;"/>
-                <Label text="Preference"/>
                 <Label text="Terms"
                        onMouseClicked="#openTerms"
                        style= "-fx-cursor: hand;"/>
@@ -44,8 +40,11 @@
                 <Label text="About Us"
                        onMouseClicked="#openAboutUs"
                        style="-fx-cursor: hand;"/>
-                <Label text="Admin Panel"
+                <Label fx:id="databasePanelLabel" text="[Admin] Database Panel" visible="false" managed="false"
                        onMouseClicked="#openAdminPanel"
+                       style="-fx-cursor: hand;"/>
+                <Label fx:id="pricePanelLabel" text="[Admin] Electricity Price" visible="false" managed="false"
+                       onMouseClicked="#openPricePanel"
                        style="-fx-cursor: hand;"/>
             </VBox>
 

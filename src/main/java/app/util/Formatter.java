@@ -17,11 +17,12 @@ public class Formatter {
     }
 
     public static void limitWords(TextInputControl field, int maxLength) {
-        field.textProperty().addListener((obs, oldValue, newValue) -> {
-            if (newValue.length() > maxLength) {
-                field.setText(oldValue);
+        field.setTextFormatter(new TextFormatter<>(change -> {
+            if (change.getControlNewText().length() <= maxLength) {
+                return change;
             }
-        });
+            return null;
+        }));
     }
 
     public static void onlyInteger(TextInputControl field) {
@@ -32,6 +33,22 @@ public class Formatter {
             }
             return null; // reject non-integer input
         }));
+    }
+
+    public static TextFormatter<String> emailFormatter() {
+        return new TextFormatter<>(change -> {
+            String newText = change.getControlNewText();
+
+            // no space + max 30 + valid characters
+            if (newText.length() > 30) return null;
+            if (newText.contains(" ")) return null;
+
+            if (newText.matches("[A-Za-z0-9@._+\\-]*")) {
+                return change;
+            }
+
+            return null;
+        });
     }
 
     public static LocalDateTime stringToDateTime(String stringDateTime) {

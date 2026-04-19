@@ -1,33 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/23.0.1"
+<AnchorPane prefWidth="350" prefHeight="700"
+            xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
-            prefHeight="350" prefWidth="350"
-            style="-fx-background-color: #ffed90; -fx-padding: 15"
-            fx:controller="app.controller.component.FeedbackController">
+            fx:controller="app.controller.component.FeedbackController"
+            style="-fx-background-color: #ffed90;">
 
-    <VBox spacing="15" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0"
-          AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+    <VBox spacing="15"
+          prefWidth="350"
+          prefHeight="700"
+          style="-fx-padding: 20;">
 
-        <Label text="Feedback" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+        <!-- Title -->
+        <Label text="Feedback"
+               style="-fx-font-size: 22px;
+                      -fx-font-family: 'Berlin Sans FB Demi Bold';"/>
 
-        <TextArea fx:id="feedbackTextArea" promptText="Write your feedback here..."
-                  wrapText="true" prefHeight="180" />
+        <!-- Description -->
+        <Label wrapText="true"
+               text="We value your feedback and suggestions. Please share your thoughts to help us improve SYnergy6."/>
 
+        <!-- Text Area -->
+        <TextArea fx:id="feedbackTextArea"
+                  promptText="Write your feedback here..."
+                  wrapText="true"
+                  prefHeight="350"
+                  VBox.vgrow="ALWAYS"/>
+
+        <!-- Messages -->
+        <Label fx:id="successLabel"
+               wrapText="true"
+               style="-fx-text-fill: green; -fx-font-weight: bold;" />
+
+        <Label fx:id="errorLabel"
+               wrapText="true"
+               style="-fx-text-fill: red; -fx-font-weight: bold;" />
+
+        <!-- PUSH BUTTONS TO BOTTOM -->
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- BUTTON ROW -->
         <HBox spacing="10" alignment="CENTER_LEFT">
-            <!-- Status labels on the same line -->
-            <Label fx:id="successLabel" wrapText="true" text="" style="-fx-text-fill: green; -fx-font-weight: bold;" />
-            <Label fx:id="errorLabel" wrapText="true" text="" style="-fx-text-fill: red; -fx-font-weight: bold;" />
+
+            <!-- Submit LEFT -->
+            <Button text="Submit"
+                    onAction="#submitFeedback"
+                    style="-fx-background-color: #894e00; -fx-text-fill: white;"/>
+
+            <!-- pushes Back to far right -->
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Back RIGHT -->
+            <Label text="&lt;&lt; Back"
+                   onMouseClicked="#backToSettingPage"
+                   style="-fx-cursor: hand;
+                          -fx-font-family: 'Berlin Sans FB Demi Bold';
+                          -fx-font-size: 18px;"/>
         </HBox>
 
-        <!-- Spacer pushes buttons to the bottom -->
-        <Region VBox.vgrow="ALWAYS" />
-
-        <HBox spacing="10" alignment="CENTER_RIGHT">
-            <Button text="Cancel" onAction="#closeWindow" style="-fx-background-color: #cca881;"/>
-            <Button text="Submit" onAction="#submitFeedback" style="-fx-background-color: #894e00; -fx-text-fill: white;"/>
-        </HBox>
     </VBox>
+
 </AnchorPane>

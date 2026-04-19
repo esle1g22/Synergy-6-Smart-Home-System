@@ -149,6 +149,7 @@ public class UserDatabase {
         return null;
     }
 
+
     public static boolean updatePassword(String username, String newPassword) {
         String sql = "UPDATE users SET password = ? WHERE username = ?";
 
