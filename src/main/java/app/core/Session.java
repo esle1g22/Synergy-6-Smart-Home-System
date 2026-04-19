@@ -16,9 +16,6 @@ public class Session {
 
     private static String currentPage;
 
-    /** ---------------------- **/
-    /** Setters & Getters **/
-    /** ---------------------- **/
 
 
     public static void setCurrentPage(String page) {

@@ -10,27 +10,27 @@ public class User {
     /**
      * Unique user id
      **/
-    private int id;
+    private final int id;
     /**
      * Username
      **/
-    private String username;
+    private final String username;
     /**
      * User's email address
      **/
-    private String email;
+    private final String email;
     /**
      * User's role: admin or others
      **/
-    private String role;
+    private final String role;
     /**
      * User's postal code
      **/
-    private String postalCode;
+    private final String postalCode;
     /**
      * User's time-of-use tariff setting
      **/
-    private boolean timeOfUse;
+    private final boolean timeOfUse;
 
 
     /**

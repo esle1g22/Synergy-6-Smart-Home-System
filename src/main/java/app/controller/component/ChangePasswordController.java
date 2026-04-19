@@ -1,6 +1,5 @@
 package app.controller.component;
 
-import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
 import app.model.User;
@@ -78,9 +77,7 @@ public class ChangePasswordController {
     }
 
     private void changeListener(TextInputControl field) {
-        field.textProperty().addListener((obs, oldVal, newVal) -> {
-            isDirty = true;
-        });
+        field.textProperty().addListener((obs, oldVal, newVal) -> isDirty = true);
     }
 
     private void attachCloseHandler() {
@@ -187,7 +184,7 @@ public class ChangePasswordController {
 
         isDirty = false;
 
-        showSuccess("Password updated successfully!");
+        showSuccess();
 
         clearFields();
     }
@@ -225,11 +222,10 @@ public class ChangePasswordController {
 
     // ================= MESSAGES =================
 
-    private void showSuccess(String msg) {
-        successLabel.setText(msg);
+    private void showSuccess() {
+        successLabel.setText("Password updated successfully!");
         successLabel.setVisible(true);
         successLabel.setManaged(true);
-
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
     }
@@ -241,13 +237,5 @@ public class ChangePasswordController {
 
         successLabel.setVisible(false);
         successLabel.setManaged(false);
-    }
-
-    private void clearMessages() {
-        successLabel.setVisible(false);
-        successLabel.setManaged(false);
-
-        errorLabel.setVisible(false);
-        errorLabel.setManaged(false);
     }
 }

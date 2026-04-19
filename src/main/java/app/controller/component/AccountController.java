@@ -38,15 +38,6 @@ public class AccountController {
     }
 
     @FXML
-    private void handleAboutUsBack() {
-        try {
-            Navigator.goTo("settingpage", false);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    @FXML
     private void handleEditUsername() throws IOException {
         loadPopup("/fxml/username.fxml", "Edit Username");
     }

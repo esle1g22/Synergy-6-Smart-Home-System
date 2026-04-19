@@ -11,10 +11,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.application.Platform;
-import javafx.stage.WindowEvent;
+
+import java.util.Objects;
 
 public class EditEmailController {
 
@@ -111,10 +113,6 @@ public class EditEmailController {
         // 🔥 IMPORTANT: attach AFTER scene is ready
         Platform.runLater(this::attachCloseHandler);
 
-    }
-
-    private void markDirty() {
-        isDirty = true;
     }
 
     private void attachCloseHandler() {
@@ -299,14 +297,10 @@ public class EditEmailController {
 
         // Move to previous field on backspace
         current.setOnKeyPressed(event -> {
-            switch (event.getCode()) {
-                case BACK_SPACE:
-                    if (current.getText().isEmpty() && previous != null) {
-                        previous.requestFocus();
-                    }
-                    break;
-                default:
-                    break;
+            if (Objects.requireNonNull(event.getCode()) == KeyCode.BACK_SPACE) {
+                if (current.getText().isEmpty() && previous != null) {
+                    previous.requestFocus();
+                }
             }
         });
     }

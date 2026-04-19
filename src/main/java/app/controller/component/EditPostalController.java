@@ -51,9 +51,7 @@ public class EditPostalController {
         }));
 
         // detect changes
-        postalField.textProperty().addListener((obs, oldVal, newVal) -> {
-            isDirty = !normalize(newVal).equals(normalize(originalPostal));
-        });
+        postalField.textProperty().addListener((obs, oldVal, newVal) -> isDirty = !normalize(newVal).equals(normalize(originalPostal)));
 
         if (user != null) {
             postalField.setText(user.getPostalCode());
@@ -129,15 +127,15 @@ public class EditPostalController {
         originalPostal = postal;
         isDirty = false;
 
-        showSuccess("Postal code updated!");
+        showSuccess();
     }
 
     private String normalize(String s) {
         return s == null ? "" : s.trim();
     }
 
-    private void showSuccess(String msg) {
-        successLabel.setText(msg);
+    private void showSuccess() {
+        successLabel.setText("Postal code updated!");
         successLabel.setVisible(true);
         successLabel.setManaged(true);
 
@@ -152,12 +150,5 @@ public class EditPostalController {
 
         successLabel.setVisible(false);
         successLabel.setManaged(false);
-    }
-
-    private void clearMessages() {
-        successLabel.setVisible(false);
-        successLabel.setManaged(false);
-        errorLabel.setVisible(false);
-        errorLabel.setManaged(false);
     }
 }

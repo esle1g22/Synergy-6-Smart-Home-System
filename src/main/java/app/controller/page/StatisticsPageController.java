@@ -304,7 +304,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
         int dataCount = Integer.parseInt(dataCountChoice.getValue().split(" ")[0]);
 
         // Show legend for bill if monthly or is TOU
-        if (UserDatabase.isTimeOfUse(currentUser.getId()) || showBy.equals("Month")) {
+        if (currentUser.isTimeOfUse() || showBy.equals("Month")) {
             billLegend.setVisible(true);
             billLegend.setManaged(true);
         } else {
@@ -349,7 +349,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
         billPriceSeries.getData().clear();
-        if (UserDatabase.isTimeOfUse(currentUser.getId()) || showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
+        if (currentUser.isTimeOfUse() || showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;

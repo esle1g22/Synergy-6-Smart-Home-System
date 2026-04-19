@@ -1,28 +1,12 @@
 package app.controller.page;
 
-import app.controller.component.InsertDataPopup;
 import app.core.Navigator;
-import app.database.TableQuery;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.paint.Color;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
-import org.w3c.dom.Text;
-
-import java.sql.Array;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-
-import static javafx.scene.control.PopupControl.USE_COMPUTED_SIZE;
 
 public class BillPricePage {
 
@@ -31,8 +15,8 @@ public class BillPricePage {
     @FXML private TextField offPeakPrice, peakPrice;
     @FXML private ComboBox<Integer> peakHourStart, peakHourEnd;
     @FXML private Label respondLabel;
-    private ObservableList<TextField> generalTariffTextField = FXCollections.observableArrayList();
-    private ObservableList<TextField> timeOfUseTextField = FXCollections.observableArrayList();
+    private final ObservableList<TextField> generalTariffTextField = FXCollections.observableArrayList();
+    private final ObservableList<TextField> timeOfUseTextField = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {

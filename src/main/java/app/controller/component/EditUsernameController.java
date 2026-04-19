@@ -168,15 +168,15 @@ public class EditUsernameController {
         originalUsername = newUsername;
         isDirty = false;
 
-        showSuccess("Username updated!");
+        showSuccess();
     }
 
     private String normalize(String s) {
         return s == null ? "" : s.trim();
     }
 
-    private void showSuccess(String msg) {
-        successLabel.setText(msg);
+    private void showSuccess() {
+        successLabel.setText("Username updated!");
         successLabel.setVisible(true);
         successLabel.setManaged(true);
 
