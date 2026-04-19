@@ -3,6 +3,7 @@ package app.controller.component;
 import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
+import app.model.User;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ToggleButton;
@@ -34,6 +35,8 @@ public class SolarSettingController {
 
     @FXML
     public void initialize() {
+        User currentUser = Session.getCurrentUser();
+        boolean tou = UserDatabase.isTimeOfUse(currentUser.getId());
 
         // fill values safely
         systemSizeCombo.getItems().addAll("4","5","10","12");
@@ -42,12 +45,12 @@ public class SolarSettingController {
         // default state
         solarToggle.setSelected(true);
         batteryToggle.setSelected(true);
-        touToggle.setSelected(true);
+        touToggle.setSelected(tou);
 
 
         solarToggle.setText("ON");
         batteryToggle.setText("ON");
-        touToggle.setText("ON");
+        touToggle.setText(tou ? "ON" : "OFF");
 
         // initial disable state
         systemSizeCombo.setDisable(false);
