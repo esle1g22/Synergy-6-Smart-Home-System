@@ -5,11 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 public class CompressionService {
-
-    private static final double PEAK_RATE = 0.2852;
-    private static final double OFF_PEAK_RATE = 0.2443;
 
     public static void runAll() {
         compressToHourly();
@@ -70,6 +68,12 @@ public class CompressionService {
     }
 
     private static void compressBillHourly() {
+        List<Double> touTariff = BillPriceDatabase.getTouTariff();
+        double offPeakRate = touTariff.size() == 2 ? touTariff.get(0) : 0.2443;
+        double peakRate = touTariff.size() == 2 ? touTariff.get(1) : 0.2852;
+        int peakStart = BillPriceDatabase.getPeakHourStart();
+        int peakEnd = BillPriceDatabase.getPeakHourEnd();
+
         String selectNewHourly = "SELECT eh.user_id, eh.date, eh.hour, eh.energy_use " +
                 "FROM energy_consumption_hourly eh " +
                 "WHERE eh.appliance_id IS NULL " +
@@ -97,10 +101,10 @@ public class CompressionService {
                 if (isTOU) {
                     int dayOfWeek = getDayOfWeek(date);
                     boolean isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-                    boolean isPeakHour = hour >= 14 && hour <= 21;
-                    rate = (isWeekday && isPeakHour) ? PEAK_RATE : OFF_PEAK_RATE;
+                    boolean isPeakHour = hour >= peakStart && hour < peakEnd;
+                    rate = (isWeekday && isPeakHour) ? peakRate : offPeakRate;
                 } else {
-                    rate = OFF_PEAK_RATE;
+                    rate = offPeakRate;
                 }
 
                 double amount = energyUse * rate;
