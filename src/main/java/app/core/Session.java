@@ -1,5 +1,6 @@
 package app.core;
 
+import app.database.UserDatabase;
 import app.model.User;
 
 public class Session {
@@ -42,6 +43,8 @@ public class Session {
     public static String getCurrentUsername() {
         return currentUser != null ? currentUser.getUsername() : null;
     }
+
+    public static void refreshCurrentUser() {currentUser = UserDatabase.getUserByUsername(currentUser.getUsername());}
 
     // Remove current user
     public static void removeCurrentUser() {

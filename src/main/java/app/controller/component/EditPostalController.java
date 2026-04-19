@@ -120,7 +120,7 @@ public class EditPostalController {
             return;
         }
 
-        user.setPostalCode(postal);
+        Session.refreshCurrentUser();
 
         if (accountController != null) {
             accountController.updatePostal(postal);

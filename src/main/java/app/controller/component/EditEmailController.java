@@ -245,7 +245,7 @@ public class EditEmailController {
             return;
         }
 
-        user.setEmail(newEmail);
+        Session.refreshCurrentUser();
 
         if (accountController != null) {
             accountController.updateEmail(newEmail);

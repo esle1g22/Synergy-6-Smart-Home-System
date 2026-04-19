@@ -159,7 +159,7 @@ public class EditUsernameController {
             return;
         }
 
-        user.setUsername(newUsername);
+        Session.refreshCurrentUser();
 
         if (accountController != null) {
             accountController.updateUsername(newUsername);

@@ -183,7 +183,7 @@ public class ChangePasswordController {
         }
 
         // 4. update password
-        user.setPassword(newPass);
+        Session.refreshCurrentUser();
 
         isDirty = false;
 

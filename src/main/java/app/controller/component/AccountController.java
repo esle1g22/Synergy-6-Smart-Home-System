@@ -99,7 +99,7 @@ public class AccountController {
         boolean success = UserDatabase.updateUsername(currentUser.getId(), username);
 
         if (success) {
-            currentUser.setUsername(username);
+            Session.refreshCurrentUser();
             usernameLabel.setText(username);
         }
 
@@ -110,7 +110,7 @@ public class AccountController {
         boolean success = UserDatabase.updateEmail(currentUser.getId(), newEmail);
 
         if (success) {
-            currentUser.setEmail(newEmail);
+            Session.refreshCurrentUser();
             emailLabel.setText(newEmail);
         }
 
@@ -121,7 +121,7 @@ public class AccountController {
         boolean success = UserDatabase.updatePostalCode(currentUser.getId(), postal);
 
         if (success) {
-            currentUser.setPostalCode(postal);
+            Session.refreshCurrentUser();
             postalCodeLabel.setText(postal);
         }
 

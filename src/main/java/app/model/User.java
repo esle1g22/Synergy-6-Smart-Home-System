@@ -7,97 +7,111 @@ package app.model;
  */
 public class User {
 
-    /** Unique user id **/
+    /**
+     * Unique user id
+     **/
     private int id;
-    /** Username **/
+    /**
+     * Username
+     **/
     private String username;
-    /** User's email address **/
+    /**
+     * User's email address
+     **/
     private String email;
-    /** User's role: admin or others **/
+    /**
+     * User's role: admin or others
+     **/
     private String role;
-    private String phone;
+    /**
+     * User's postal code
+     **/
     private String postalCode;
-    private String country;
-    private String password;
+    /**
+     * User's time-of-use tariff setting
+     **/
+    private boolean timeOfUse;
 
 
-    /** Constructor for the user class.
-     * @param id User ID from database.
-     * @param username Username of this user.
-     * @param email User's email address.
-     * @param role User's role, might be admin. **/
-    public User(int id, String username, String email, String role, String postalCode) {
+    /**
+     * Constructor for the user class.
+     *
+     * @param id         User ID from database.
+     * @param username   Username of this user.
+     * @param email      User's email address.
+     * @param role       User's role, might be admin.
+     * @param postalCode User's postal code.
+     * @param timeOfUse  User's TOU tariff setting.
+     **/
+    public User(int id, String username, String email, String role, String postalCode, boolean timeOfUse) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.role = role;
         this.postalCode = postalCode;
+        this.timeOfUse = timeOfUse;
     }
 
-    /** User ID getter method.
+    /**
+     * User ID getter method.
+     *
      * @return Unique user ID.
      **/
     public int getId() {
         return id;
     }
 
-    /** Username getter method.
+    /**
+     * Username getter method.
+     *
      * @return Username.
      **/
     public String getUsername() {
         return username;
     }
 
-    /** Email address getter method.
+    /**
+     * Email address getter method.
+     *
      * @return User's email address.
      **/
     public String getEmail() {
         return email;
     }
 
-    /** Role getter method.
+    /**
+     * Role getter method.
+     *
      * @return User's role, admin or else.
      **/
     public String getRole() {
         return role;
     }
 
-    /** Admin checking method.
+    /**
+     * Postal code getter method.
+     *
+     * @return User's postal code.
+     **/
+    public String getPostalCode() {
+        return postalCode;
+    }
+
+    /**
+     * Time-of-use tariff getter method.
+     *
+     * @return True if TOU tariff is enabled.
+     **/
+    public boolean isTimeOfUse() {
+        return timeOfUse;
+    }
+
+    /**
+     * Admin checking method.
+     *
      * @return True if role is admin, else false.
      **/
-
-    public String getPhone() { return phone; }
-    public String getPostalCode() { return postalCode; }
-    public String getCountry() { return country; }
     public boolean isAdmin() {
         return "admin".equals(role);
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public void setPostalCode(String postalCode) {
-        this.postalCode = postalCode;
-    }
-
-    public void setCountry(String country) {
-        this.country = country;
-    }
-
-    public void setPassword(String newPass) {
-        this.password = newPass;
-    }
-
-    public String getPassword() {
-        return password;
     }
 }

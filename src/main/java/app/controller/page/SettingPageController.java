@@ -5,7 +5,6 @@ import app.controller.component.LogOutController;
 import app.core.Navigator;
 import app.core.Session;
 import app.util.RememberUser;
-import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -21,7 +20,7 @@ public class SettingPageController {
 
     @FXML
     private void initialize() {
-        if (Session.getCurrentUser().getRole().equals("admin")) {
+        if (Session.getCurrentUser().isAdmin()) {
             databasePanelLabel.setVisible(true);
             databasePanelLabel.setManaged(true);
             pricePanelLabel.setVisible(true);
@@ -115,6 +114,7 @@ public class SettingPageController {
             Navigator.goTo("billpricepage", false);
         } catch (Exception e) {
             System.err.println("Page loading failed: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

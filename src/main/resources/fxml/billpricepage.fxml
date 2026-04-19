@@ -9,7 +9,46 @@
       alignment="TOP_CENTER" style="-fx-padding: 20; -fx-background-color: #ffed90;">
     <!-- Title -->
     <Label text="Electricity Price Setting" style="-fx-font-size: 20px; -fx-font-weight: bold;" underline="true" minWidth="310"/>
-    <!-- Yep, just table -->
+    <Label text="General Tariff (RM/kWh)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 10 0 10 0;" minWidth="310"/>
+    <GridPane hgap="10" vgap="5" minWidth="310">
+        <Label text="First 100kWh    : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="general1" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="101kWh - 200kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="general2" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label text="201kWh - 300kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="general3" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label text="301kWh - 400kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <TextField fx:id="general4" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <Label text="401kWh - 500kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <TextField fx:id="general5" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+        <Label text="501kWh - 600kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+        <TextField fx:id="general6" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+        <Label text="601kWh - 700kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+        <TextField fx:id="general7" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+        <Label text="701kWh - 800kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+        <TextField fx:id="general8" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+        <Label text="801kWh - 900kWh : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+        <TextField fx:id="general9" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+        <Label text="901kWh Onwards : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
+        <TextField fx:id="general10" style="-fx-font-size: 10px" prefWidth="100" GridPane.columnIndex="1" GridPane.rowIndex="9"/>
+    </GridPane>
+    <Label text="Time-of-Use Tariff &amp; Tariff" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 20 0 10 0;" minWidth="310"/>
+    <GridPane hgap="10" vgap="5" minWidth="310">
+        <Label text="Peak Hour Range (0-24) : " style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <ComboBox fx:id="peakHourStart" style="-fx-font-size: 10px" prefWidth="25" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="to" style="-fx-font-size: 12px;" prefWidth="20" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+        <ComboBox fx:id="peakHourEnd" style="-fx-font-size: 10px" prefWidth="25" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+        <Label text="Off-Peak Price (sen/kWh) :" style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="offPeakPrice" style="-fx-font-size: 10px" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.columnSpan="3"/>
+        <Label text="Peak Price (sen/kWh) :" style="-fx-font-size: 12px;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="peakPrice" style="-fx-font-size: 10px" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.columnSpan="3"/>
+    </GridPane>
+    <HBox minWidth="310" prefWidth="310" maxWidth="310" alignment="CENTER" style="-fx-padding: 20 20 20 0;">
+        <Label fx:id="respondLabel" visible="false"/>
+        <Region HBox.hgrow="SOMETIMES"/>
+        <Button text="Save" onMouseClicked="#saveUpdate" style="-fx-background-color: #cca881; -fx-background-radius: 10; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+    </HBox>
+    <!-- Back button in the end -->
     <Region VBox.vgrow="ALWAYS"/>
     <Label text="&lt;&lt; Back" onMouseClicked="#backToSetting" style="-fx-cursor: hand; -fx-font-family: 'Berlin Sans FB Demi Bold'; -fx-font-size: 18px;" minWidth="310" alignment="CENTER_RIGHT"/>
 </VBox>
