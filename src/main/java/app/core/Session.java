@@ -1,12 +1,8 @@
 package app.core;
 
+import app.database.UserDatabase;
 import app.model.User;
 
-/**
- * A class to save global variable specifically, act as session
- * This class handles:
- * - Stores user's data
- */
 public class Session {
 
     /** Current active user session **/
@@ -18,51 +14,54 @@ public class Session {
     /** Last page top bottom - Uses only when go setting **/
     private static Boolean includeTopBottomBar;
 
-    /**
-     * Current user setter method
-     *
-     * @param user user class needed to set
-     */
+    private static String currentPage;
+
+
+
+    public static void setCurrentPage(String page) {
+        currentPage = page;
+    }
+
+    public static String getCurrentPage() {
+        return currentPage;
+    }
+
+    // Set current user
     public static void setCurrentUser(User user) {
         currentUser = user;
     }
 
-    /**
-     * Current user getter method
-     */
-    public static String getCurrentUser() {
-        return currentUser.getUsername();
+    // Return the full User object
+    public static User getCurrentUser() {
+        return currentUser;
     }
 
-    /**
-     * Current session removal function
-     */
+    // Return username only (optional)
+    public static String getCurrentUsername() {
+        return currentUser != null ? currentUser.getUsername() : null;
+    }
+
+    public static void refreshCurrentUser() {currentUser = UserDatabase.getUserByUsername(currentUser.getUsername());}
+
+    // Remove current user
     public static void removeCurrentUser() {
         currentUser = null;
     }
 
-    /**
-     * Will record details of last page if going to setting
-     *
-     * @param page last page name
-     */
+    // Record last page if going to setting
     public static void setLastPage(String page, Boolean include) {
-        if (!page.equals("settingpage")) {
+        if (page.equals("statisticspage") || page.equals("controlpage") || page.equals("solarpage")) {
             lastPage = page;
             includeTopBottomBar = include;
         }
     }
 
-    /**
-     * Current page name getter method
-     */
+    // Get last page
     public static String getLastPage() {
         return lastPage;
     }
 
-    /**
-     * Current page include top bottom bar getter method
-     */
+    // Get include top bottom bar flag
     public static Boolean getIncludeTopBottomBar() {
         return includeTopBottomBar;
     }

@@ -1,6 +1,7 @@
 package app.controller.page;
 
 import app.controller.component.ForgetPasswordController;
+import app.core.AutomationService;
 import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
@@ -124,6 +125,7 @@ public class LoginPageController {
                 RememberUser.saveRememberedUser(username, password);
             }
             Session.setCurrentUser(user);
+            AutomationService.start(user.getId());
             Navigator.goTo("statisticspage", true);
         } else {
             errorLabel.setText("Username or password incorrect.");

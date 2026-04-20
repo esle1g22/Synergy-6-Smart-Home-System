@@ -37,7 +37,13 @@ public class DatabaseManager {
                 sql.append(line);
 
                 if (line.trim().endsWith(";")) {
-                    stmt.execute(sql.toString());
+                    try {
+                        stmt.execute(sql.toString());
+                    } catch (SQLException e) {
+                        if (!e.getMessage().contains("duplicate column name")) {
+                            System.err.println("Schema statement failed: " + e.getMessage());
+                        }
+                    }
                     sql.setLength(0);
                 }
             }
