@@ -73,6 +73,7 @@ public class CompressionService {
         double peakRate = touTariff.size() == 2 ? touTariff.get(1) : 0.2852;
         int peakStart = BillPriceDatabase.getPeakHourStart();
         int peakEnd = BillPriceDatabase.getPeakHourEnd();
+        List<Double> generalTariff = BillPriceDatabase.getGeneralTariff();
 
         String selectNewHourly = "SELECT eh.user_id, eh.date, eh.hour, eh.energy_use " +
                 "FROM energy_consumption_hourly eh " +
@@ -80,7 +81,7 @@ public class CompressionService {
                 "  AND NOT EXISTS ( " +
                 "    SELECT 1 FROM bill_hourly bh " +
                 "    WHERE bh.user_id = eh.user_id AND bh.date = eh.date AND bh.hour = eh.hour " +
-                "  )";
+                "  ) ORDER BY eh.user_id, eh.date, eh.hour";
 
         String insertBill = "INSERT INTO bill_hourly (user_id, date, hour, amount) VALUES (?, ?, ?, ?)";
 
@@ -96,18 +97,18 @@ public class CompressionService {
                 double energyUse = rs.getDouble("energy_use");
 
                 boolean isTOU = UserDatabase.isTimeOfUse(userId);
-                double rate;
+                double amount;
 
                 if (isTOU) {
                     int dayOfWeek = getDayOfWeek(date);
                     boolean isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
                     boolean isPeakHour = hour >= peakStart && hour < peakEnd;
-                    rate = (isWeekday && isPeakHour) ? peakRate : offPeakRate;
+                    double rate = (isWeekday && isPeakHour) ? peakRate : offPeakRate;
+                    amount = energyUse * rate;
                 } else {
-                    rate = offPeakRate;
+                    double monthlyUsageSoFar = getMonthlyUsageSoFar(conn, userId, date, hour);
+                    amount = calculateTieredBill(energyUse, monthlyUsageSoFar, generalTariff);
                 }
-
-                double amount = energyUse * rate;
 
                 ins.setInt(1, userId);
                 ins.setString(2, date);
@@ -119,6 +120,54 @@ public class CompressionService {
         } catch (SQLException e) {
             System.err.println("Compress bill hourly failed: " + e.getMessage());
         }
+    }
+
+    private static double getMonthlyUsageSoFar(Connection conn, int userId, String date, int hour) {
+        String sql = "SELECT COALESCE(SUM(energy_use), 0) AS total FROM energy_consumption_hourly " +
+                "WHERE user_id = ? AND appliance_id IS NULL " +
+                "AND strftime('%Y-%m', date) = strftime('%Y-%m', ?) " +
+                "AND (date < ? OR (date = ? AND hour < ?))";
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            pstmt.setString(2, date);
+            pstmt.setString(3, date);
+            pstmt.setString(4, date);
+            pstmt.setInt(5, hour);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("total");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get monthly usage so far failed: " + e.getMessage());
+        }
+        return 0.0;
+    }
+
+    private static double calculateTieredBill(double energyUse, double usageSoFar, List<Double> tiers) {
+        if (tiers.size() != 10) {
+            return energyUse * 0.2443;
+        }
+
+        double[] tierCaps = {100, 200, 300, 400, 500, 600, 700, 800, 900, Double.MAX_VALUE};
+        double totalBill = 0.0;
+        double remaining = energyUse;
+
+        for (int i = 0; i < 10 && remaining > 0; i++) {
+            double tierStart = (i == 0) ? 0 : tierCaps[i - 1];
+            double tierEnd = tierCaps[i];
+
+            if (usageSoFar >= tierEnd) {
+                continue;
+            }
+
+            double availableInTier = tierEnd - Math.max(usageSoFar, tierStart);
+            double usedInTier = Math.min(remaining, availableInTier);
+            totalBill += usedInTier * tiers.get(i);
+            remaining -= usedInTier;
+            usageSoFar += usedInTier;
+        }
+
+        return totalBill;
     }
 
     private static int getDayOfWeek(String date) {
