@@ -57,4 +57,21 @@ public class SuggestionDatabase {
             System.err.println("Delete suggestion failed: " + e.getMessage());
         }
     }
+
+    public static boolean addSuggestion(int userId, String message) {
+        String sql = "INSERT INTO suggestions (user_id, message) VALUES (?, ?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            pstmt.setString(2, message);
+            pstmt.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println("Add suggestion failed: " + e.getMessage());
+            return false;
+        }
+    }
 }
