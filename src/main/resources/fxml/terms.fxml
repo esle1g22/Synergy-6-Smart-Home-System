@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefWidth="350" prefHeight="700"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.page.SettingPageController"
+            style="-fx-background-color: #ffed90;">
+
+    <VBox spacing="20"
+          prefWidth="350"
+          prefHeight="700"
+          style="-fx-background-color: #ffed90; -fx-padding: 20;">
+
+        <!-- Title -->
+        <Label text="Terms &amp; Conditions"
+               underline="true"
+               style="-fx-font-size: 22px;
+                      -fx-font-family: 'Berlin Sans FB Demi Bold';"/>
+
+        <!-- Content -->
+        <VBox spacing="12">
+
+            <Label wrapText="true"
+                   text="By using this application, you agree to the following Terms and Conditions."/>
+
+            <Label wrapText="true"
+                   text="1. Account Responsibility: You are responsible for maintaining the confidentiality of your account and password."/>
+
+            <Label wrapText="true"
+                   text="2. Acceptable Use: You agree not to misuse the system or attempt unauthorized access."/>
+
+            <Label wrapText="true"
+                   text="3. Data Accuracy: You must provide accurate and up-to-date information."/>
+
+            <Label wrapText="true"
+                   text="4. System Availability: We are not responsible for temporary downtime due to maintenance or technical issues."/>
+
+            <Label wrapText="true"
+                   text="5. Termination: We may suspend or terminate accounts that violate these terms."/>
+
+            <Label wrapText="true"
+                   text="6. Changes to Terms: These terms may be updated at any time without prior notice."/>
+
+            <Label wrapText="true"
+                   text="7. Irreversible Actions: Certain actions like account deletion cannot be undone."/>
+
+        </VBox>
+
+        <!-- Push BACK to bottom -->
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- BACK BUTTON -->
+        <HBox alignment="CENTER_RIGHT">
+
+            <Label text="&lt;&lt; Back"
+                   onMouseClicked="#backToSettingPage"
+                   style="-fx-cursor: hand;
+                          -fx-font-family: 'Berlin Sans FB Demi Bold';
+                          -fx-font-size: 18px;"/>
+        </HBox>
+
+    </VBox>
+
+</AnchorPane>

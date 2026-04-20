@@ -33,7 +33,7 @@ public class UserDatabase {
     }
 
     public static User login(String username, String password) {
-        String sql = "SELECT id, username, email, role FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT id, username, email, role, postal_code, is_timeofuse FROM users WHERE username = ? AND password = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -47,7 +47,9 @@ public class UserDatabase {
                         rs.getInt("id"),
                         rs.getString("username"),
                         rs.getString("email"),
-                        rs.getString("role")
+                        rs.getString("role"),
+                        rs.getString("postal_code"),
+                        rs.getInt("is_timeofuse") == 1
                 );
             }
 
@@ -91,7 +93,7 @@ public class UserDatabase {
     }
 
     public static User getUserByUsername(String username) {
-        String sql = "SELECT id, username, email, role FROM users WHERE username = ?";
+        String sql = "SELECT id, username, email, role, postal_code, is_timeofuse FROM users WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -104,7 +106,9 @@ public class UserDatabase {
                         rs.getInt("id"),
                         rs.getString("username"),
                         rs.getString("email"),
-                        rs.getString("role")
+                        rs.getString("role"),
+                        rs.getString("postal_code"),
+                        rs.getInt("is_timeofuse") == 1
                 );
             }
 
@@ -145,6 +149,7 @@ public class UserDatabase {
         return null;
     }
 
+
     public static boolean updatePassword(String username, String newPassword) {
         String sql = "UPDATE users SET password = ? WHERE username = ?";
 
@@ -156,6 +161,34 @@ public class UserDatabase {
             pstmt.executeUpdate();
             return true;
 
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updatePassword(int userId, String oldPassword, String newPassword) {
+        String checkSql = "SELECT id FROM users WHERE id = ? AND password = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(checkSql)) {
+            check.setInt(1, userId);
+            check.setString(2, oldPassword);
+            try (ResultSet rs = check.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update password failed: " + e.getMessage());
+            return false;
+        }
+
+        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newPassword);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Update password failed: " + e.getMessage());
             return false;
@@ -185,6 +218,118 @@ public class UserDatabase {
             System.err.println("Delete account failed: " + e.getMessage());
         }
 
+        return false;
+    }
+
+    public static boolean updateUsername(int userId, String newUsername) {
+        String currentSql = "SELECT username FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(currentSql)) {
+            check.setInt(1, userId);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next() && newUsername.equals(rs.getString("username"))) {
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update username failed: " + e.getMessage());
+            return false;
+        }
+
+        if (usernameExists(newUsername)) {
+            return false;
+        }
+
+        String sql = "UPDATE users SET username = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newUsername);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update username failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updateEmail(int userId, String newEmail) {
+        String currentSql = "SELECT email FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement check = conn.prepareStatement(currentSql)) {
+            check.setInt(1, userId);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next() && newEmail.equals(rs.getString("email"))) {
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Update email failed: " + e.getMessage());
+            return false;
+        }
+
+        if (emailExists(newEmail)) {
+            return false;
+        }
+
+        String sql = "UPDATE users SET email = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newEmail);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update email failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updatePostalCode(int userId, String postalCode) {
+        String sql = "UPDATE users SET postal_code = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, postalCode);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Update postal code failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updateUserProfile(int userId, String username, String email, String postalCode) {
+        if (!updateUsername(userId, username)) return false;
+        if (!updateEmail(userId, email)) return false;
+        if (!updatePostalCode(userId, postalCode)) return false;
+        return true;
+    }
+
+    public static boolean updateTimeOfUse(int userId, boolean enabled) {
+        String sql = "UPDATE users SET is_timeofuse = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, enabled ? 1 : 0);
+            pstmt.setInt(2, userId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update time of use failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean isTimeOfUse(int userId) {
+        String sql = "SELECT is_timeofuse FROM users WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt("is_timeofuse") == 1;
+            }
+        } catch (SQLException e) {
+            System.err.println("Get time of use failed: " + e.getMessage());
+        }
         return false;
     }
 }

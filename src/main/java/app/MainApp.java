@@ -1,5 +1,6 @@
 package app;
 
+import app.core.AutomationService;
 import app.util.FontLoader;
 import app.core.Navigator;
 import app.database.DatabaseManager;
@@ -8,6 +9,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -26,14 +29,24 @@ public class MainApp extends Application {
      */
     @Override
     public void start(Stage stage) throws IOException {
-        FontLoader.loadFonts(); // load all fonts
+        FontLoader.loadFonts();
+
         // Load first page
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/loginpage.fxml"));
+        Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/loginpage.fxml")));
         DatabaseManager.initialize();
         Navigator.init(stage);
         stage.setTitle("Synergy-6");
         stage.show();
     }
 
+    /**
+     * Called automatically by JavaFX when the app window is closed.
+     * Ensures background threads are shut down cleanly.
+     */
+    @Override
+    public void stop() {
+        AutomationService.shutdown();
+        System.out.println("App closed cleanly.");
+    }
 }
 

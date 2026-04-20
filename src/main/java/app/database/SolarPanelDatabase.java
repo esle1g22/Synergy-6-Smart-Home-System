@@ -80,4 +80,17 @@ public class SolarPanelDatabase {
 
         return false;
     }
+    public static int getEfficiency(int panelId) {
+        String sql = "SELECT efficiency FROM solar_panels WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, panelId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt("efficiency");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get efficiency failed: " + e.getMessage());
+        }
+        return 0;
+    }
 }

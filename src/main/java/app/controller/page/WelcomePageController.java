@@ -1,5 +1,6 @@
 package app.controller.page;
 
+import app.core.AutomationService;
 import app.core.Navigator;
 import app.core.Session;
 import app.database.UserDatabase;
@@ -46,9 +47,10 @@ public class WelcomePageController {
             if (user != null) {
                 Session.setCurrentUser(user);
                 Navigator.goTo("statisticspage", true);
+                AutomationService.start(user.getId());
+                return;
             }
-        } else {
-            Navigator.goTo("loginpage", false);
         }
+        Navigator.goTo("loginpage", false);
     }
 }

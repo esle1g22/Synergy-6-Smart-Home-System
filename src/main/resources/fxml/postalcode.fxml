@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="200" prefWidth="300"
+            style="-fx-background-color: #ffed90;"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="app.controller.component.EditPostalController">
+
+    <VBox spacing="15" alignment="CENTER"
+          AnchorPane.topAnchor="10"
+          AnchorPane.bottomAnchor="10"
+          AnchorPane.leftAnchor="10"
+          AnchorPane.rightAnchor="10">
+
+        <Label text="Edit Postal Code"
+               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+        <TextField fx:id="postalField"
+                   promptText="Enter postal code (5 digits)"/>
+
+        <HBox spacing="5"
+              alignment="CENTER"
+              minHeight="40"
+              prefHeight="40"
+              maxHeight="40">
+            <Label fx:id="successLabel"
+                   textFill="green"
+                   style="-fx-font-weight: bold;"
+                   wrapText="true"
+                   maxWidth="280"
+                   visible="false"
+                   managed="false"/>
+
+            <Label fx:id="errorLabel"
+                   textFill="red"
+                   style="-fx-font-weight: bold;"
+                   wrapText="true"
+                   maxWidth="280"
+                   visible="false"
+                   managed="false"/>
+        </HBox>
+
+
+        <HBox spacing="20" alignment="CENTER">
+            <Button text="Save"
+                    onAction="#handleSave"
+                    style="-fx-background-color: #caa87c; -fx-text-fill: white;"
+                    prefWidth="100"/>
+        </HBox>
+
+    </VBox>
+</AnchorPane>

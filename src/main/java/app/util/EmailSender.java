@@ -8,17 +8,16 @@ import javax.mail.internet.MimeMessage;
 /**
  * A class to handle the email sending process.
  * This class handles:
- * - sending email to specific email address
+ * - Sending email to specific email address.
  */
 public class EmailSender {
 
     /**
      * Create a MimeMessage using the parameters provided.
-     *
-     * @param toEmailAddress email address of the receiver
-     * @param subject        subject of the email
-     * @param bodyText       body text of the email
-     * @throws MessagingException - if a wrongly formatted address is encountered.
+     * @param toEmailAddress Email address of the receiver.
+     * @param subject Subject of the email.
+     * @param bodyText Body text of the email.
+     * @throws MessagingException Wrongly formatted address is encountered.
      */
     public static void sendEmail(String toEmailAddress, String subject, String bodyText) throws MessagingException {
 

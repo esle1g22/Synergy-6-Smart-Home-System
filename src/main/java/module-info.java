@@ -6,6 +6,7 @@ module app {
     requires jdk.compiler;
     requires java.mail;
     requires java.net.http;
+    requires com.google.gson;
 
     exports app;
     exports app.model;

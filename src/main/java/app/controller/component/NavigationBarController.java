@@ -1,12 +1,9 @@
 package app.controller.component;
 
-import app.controller.page.SettingPageController;
 import app.core.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.Cursor;
-import javafx.scene.layout.AnchorPane;
-
 import java.io.IOException;
 
 /**
