@@ -98,21 +98,21 @@ public class SolarPageController {
 
     private void updateEfficiencyPanel(double value) {
         String status = getEfficiencyStatus(value);
-        efficiencyLabel.setText("solar panel efficiency\n" + formatWhole(value) + "% - " + status);
+        efficiencyLabel.setText("Solar Panel Efficiency\n" + formatWhole(value) + "% - " + status);
         // Efficiency gauge is out of 100
         updateGauge(efficiencyGreenArc, efficiencyRedArc, value, 100.0);
     }
 
     private void updateGenerationPanel(double value) {
         String status = getGenerationStatus(value);
-        generationLabel.setText("solar power generation\n" + formatOneDecimal(value) + "kW - " + status);
+        generationLabel.setText("Solar Power Generation\n" + formatOneDecimal(value) + "kW - " + status);
         // Assume generation max is 10 kW for now
         updateGauge(generationGreenArc, generationRedArc, value, 10.0);
     }
 
     private void updateConsumptionPanel(double value) {
         String status = getConsumptionStatus(value);
-        consumptionLabel.setText("energy consumption\n" + formatOneDecimal(value) + "kWh - " + status);
+        consumptionLabel.setText("Energy Consumption\n" + formatOneDecimal(value) + "kWh - " + status);
         // Assume consumption max is 15 kWh for now
         // Lower consumption is better, so invert the gauge visually
         updateGauge(consumptionGreenArc, consumptionRedArc, 15.0 - value, 15.0);
