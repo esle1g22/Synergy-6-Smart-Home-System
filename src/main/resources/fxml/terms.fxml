@@ -6,7 +6,7 @@
 <AnchorPane prefWidth="350" prefHeight="700"
             xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="app.controller.page.SettingPageController"
+            fx:controller="app.controller.component.TermsController"
             style="-fx-background-color: #ffed90;">
 
     <VBox spacing="20"

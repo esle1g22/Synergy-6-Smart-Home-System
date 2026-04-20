@@ -253,7 +253,7 @@ public class EditEmailController {
         setOtpFieldsDisabled(true);
         clearOtpFields();
 
-        originalEmail = newEmail; // reset baseline
+        originalEmail = Session.getCurrentUser().getEmail();
         isDirty = false;
 
         showSuccess("Email updated successfully!");

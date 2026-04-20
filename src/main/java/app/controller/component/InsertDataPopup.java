@@ -1,19 +1,16 @@
 package app.controller.component;
 
+import app.core.Session;
 import app.database.TableQuery;
-import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 public class InsertDataPopup {
@@ -51,7 +48,7 @@ public class InsertDataPopup {
             textField.setPromptText("Enter " + col + "...");
             textField.setMaxWidth(Double.MAX_VALUE); // stretch to fill column
 
-            inputGridPane.add(label,     0, row);
+            inputGridPane.add(label, 0, row);
             inputGridPane.add(textField, 1, row);
 
             fieldMap.put(col, textField);
@@ -74,6 +71,7 @@ public class InsertDataPopup {
         if (success) {
             respondLabel.setText("Row inserted successfully.");
             respondLabel.setStyle("-fx-text-fill: green;");
+            Session.refreshCurrentUser();
         } else {
             respondLabel.setText("Insert failed.");
             respondLabel.setStyle("-fx-text-fill: red;");

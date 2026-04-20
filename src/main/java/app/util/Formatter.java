@@ -1,5 +1,6 @@
 package app.util;
 
+import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
 
@@ -54,5 +55,32 @@ public class Formatter {
     public static LocalDateTime stringToDateTime(String stringDateTime) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         return LocalDateTime.parse(stringDateTime, formatter);
+    }
+
+    public static void setDouble4DecimalFormat(TextInputControl field) {
+        field.textProperty().addListener((observable, oldValue, newValue) -> {
+            // Allow empty field
+            if (newValue.isEmpty()) {
+                return;
+            }
+            // Regex: digits + optional decimal with up to 4 places
+            if (!newValue.matches("\\d*(\\.\\d{0,4})?")) {
+                field.setText(oldValue);
+            }
+        });
+    }
+
+    public static double parseDoubleSafe(String value) {
+        if (value == null) return 0.0;
+        value = value.trim();
+        if (value.isEmpty()) return 0.0;
+        if (value.startsWith(".")) value = "0" + value;
+        if (value.equals("-") || value.equals("-.")) return 0.0;
+
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
     }
 }

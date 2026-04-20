@@ -121,7 +121,7 @@ public class AccountController {
 
     public void backToSettingPage() {
         try {
-            Navigator.goTo("settingpage", true);
+            Navigator.goTo("settingpage", false);
         } catch (IOException e) {
             System.err.println("Page loading failed: " + e.getMessage());
         }

@@ -165,7 +165,7 @@ public class EditUsernameController {
             accountController.updateUsername(newUsername);
         }
 
-        originalUsername = newUsername;
+        originalUsername = Session.getCurrentUser().getUsername();
         isDirty = false;
 
         showSuccess();

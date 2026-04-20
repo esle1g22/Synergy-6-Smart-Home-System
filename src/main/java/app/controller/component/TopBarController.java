@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -38,7 +39,7 @@ public class TopBarController {
         try {
             // Load the FXML for pop-up
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/notificationpopup.fxml"));
-            AnchorPane pane = loader.load();
+            VBox pane = loader.load();
             pane.setStyle("-fx-background-color: #ffed90;");
             // Create new Stage (pop-up window)
             Stage stage = new Stage();
