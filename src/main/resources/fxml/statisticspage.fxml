@@ -99,7 +99,7 @@
                                                 <javafx.scene.shape.Rectangle width="8" height="8" fill="orangered"/>
                                         </graphic>
                                 </Label>
-                                <Label text="Bill Price (RM)" style="-fx-font-size: 11px;" fx:id="billLegend">
+                                <Label text="Bill Price (RM)" style="-fx-font-size: 11px;">
                                         <graphic>
                                                 <javafx.scene.shape.Rectangle width="8" height="8" fill="dodgerblue"/>
                                         </graphic>

@@ -23,8 +23,8 @@
             fx:controller="app.controller.page.SolarPageController">
 
     <VBox alignment="TOP_CENTER"
-          spacing="5.0"
-          style="-fx-background-color: #ffed90; -fx-padding: 70 20 70 20"
+          spacing="10"
+          style="-fx-background-color: #ffed90; -fx-padding: 90 20 70 20"
           AnchorPane.topAnchor="0.0"
           AnchorPane.bottomAnchor="0.0"
           AnchorPane.leftAnchor="0.0"
@@ -122,51 +122,53 @@
             </VBox>
         </GridPane>
 
-        <HBox spacing="5" alignment="CENTER">
+        <HBox spacing="5" alignment="CENTER" style="-fx-padding: 10 0 10 0">
             <Line endX="140"/>
             <Circle radius="3"/>
             <Line endX="140"/>
         </HBox>
 
-        <!-- Chart section -->
-        <VBox alignment="CENTER" spacing="1.0">
-            <Label text="Solar Panel Production &amp; Grid Energy Used" underline="true" style="-fx-font-weight: bold"/>
-
-            <LineChart fx:id="solarChart"
-                       prefHeight="190.0"
-                       prefWidth="300.0"
-                       minHeight="190.0"
-                       maxHeight="190.0"
-                       maxWidth="320.0"
-                       animated="false"
-                       verticalGridLinesVisible="false"
-                       style="-fx-background-color: transparent;">
+        <VBox alignment="CENTER" spacing="5">
+            <Label text="Solar Panel Production &amp; Grid Energy Used" underline="true" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <!-- ===== Legend ===== -->
+            <HBox alignment="CENTER" spacing="5">
+                <Label text="Total Energy Used (kWh)" style="-fx-font-size: 11px;">
+                    <graphic>
+                        <javafx.scene.shape.Rectangle width="8" height="8" fill="orangered"/>
+                    </graphic>
+                </Label>
+                <Label text="Solar Energy Consumed (kWh)" style="-fx-font-size: 11px;">
+                    <graphic>
+                        <javafx.scene.shape.Rectangle width="8" height="8" fill="dodgerblue"/>
+                    </graphic>
+                </Label>
+            </HBox>
+            <Label text="Grid Energy Consumed (kWh)" style="-fx-font-size: 11px;">
+                <graphic>
+                    <javafx.scene.shape.Rectangle width="8" height="8" fill="dodgerblue"/>
+                </graphic>
+            </Label>
+            <LineChart fx:id="energyChart" prefHeight="170.0" prefWidth="320.0" minHeight="170.0" minWidth="320.0" maxHeight="170.0" maxWidth="320.0" animated="false" legendVisible="false" verticalGridLinesVisible="false" style="-fx-padding: -5 5 0 5;">
                 <xAxis>
-                    <CategoryAxis fx:id="xAxis"/>
+                    <CategoryAxis fx:id="xAxis" prefHeight="20.0" minHeight="20.0" maxHeight="20.0"/>
                 </xAxis>
                 <yAxis>
-                    <NumberAxis fx:id="yAxis"/>
+                    <NumberAxis fx:id="yAxis" autoRanging="false" upperBound="20.0" tickUnit="2.0" prefWidth="10.0" minWidth="10.0" maxWidth="10.0"/>
                 </yAxis>
             </LineChart>
-
-            <HBox alignment="CENTER" spacing="18.0" translateY="-2.0">
-                <children>
-                    <VBox spacing="3.0">
-                        <children>
-                            <Label text="Show By :" style="-fx-font-size: 10px; -fx-font-weight: bold;"/>
-                            <ChoiceBox fx:id="showByChoiceBox" prefWidth="100.0" viewOrder="-10"/>
-                        </children>
-                    </VBox>
-
-                    <VBox spacing="3.0">
-                        <children>
-                            <Label text="Data Count :" style="-fx-font-size: 10px; -fx-font-weight: bold;"/>
-                            <ChoiceBox fx:id="dataCountChoiceBox" prefWidth="100.0" viewOrder="-10"/>
-                        </children>
-                    </VBox>
-                </children>
+            <HBox spacing="15" alignment="CENTER" VBox.vgrow="NEVER">
+                <HBox spacing="5" alignment="CENTER">
+                    <Label text="Period :"/>
+                    <ChoiceBox fx:id="showByChoiceBox" prefWidth="60" style="-fx-background-color: #cca881; -fx-background-radius: 7; -fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER">
+                    <Label text="Range :"/>
+                    <ChoiceBox fx:id="dataCountChoiceBox" prefWidth="75" style="-fx-background-color: #cca881; -fx-background-radius: 7; -fx-font-size: 10px;"/>
+                </HBox>
             </HBox>
         </VBox>
+
+
 
     </VBox>
 </AnchorPane>

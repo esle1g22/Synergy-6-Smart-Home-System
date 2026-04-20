@@ -51,8 +51,6 @@ public class StatisticsPageController implements OnDataReceivedListener {
 
     // Charts components
     @FXML
-    private Label billLegend;
-    @FXML
     private LineChart<String, Number> energyChart;
     @FXML
     private CategoryAxis xAxis;
@@ -303,15 +301,6 @@ public class StatisticsPageController implements OnDataReceivedListener {
         String showBy = showByChoiceBox.getValue();
         int dataCount = Integer.parseInt(dataCountChoice.getValue().split(" ")[0]);
 
-        // Show legend for bill if monthly or is TOU
-        if (currentUser.isTimeOfUse() || showBy.equals("Month")) {
-            billLegend.setVisible(true);
-            billLegend.setManaged(true);
-        } else {
-            billLegend.setVisible(false);
-            billLegend.setManaged(false);
-        }
-
         // Build data first, then insert all at once
         List<XYChart.Data<String, Number>> energyConsumedList = new ArrayList<>();
         switch (showBy) {
@@ -349,7 +338,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
         energyConsumedSeries.getData().clear();
         energyConsumedSeries.getData().addAll(energyConsumedList);
         billPriceSeries.getData().clear();
-        if (currentUser.isTimeOfUse() || showBy.equals("Month")) billPriceSeries.getData().addAll(billPriceList);
+        billPriceSeries.getData().addAll(billPriceList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;

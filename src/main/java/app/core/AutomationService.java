@@ -102,8 +102,8 @@ public class AutomationService {
 
     // Random suggestion adding
     public static void randomSuggestionInsert() {
-        //--DATABASE FUNCTION--//
-        System.out.println(SuggestionLoader.randomSuggestion());
+        String randomSuggestion = SuggestionLoader.randomSuggestion();
+        if (randomSuggestion != null) SuggestionDatabase.addSuggestion(currentUserId, randomSuggestion);
     }
 
 
