@@ -184,7 +184,7 @@ public class SolarPageController {
 
         showByChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue != null) {
-                System.out.println("Show By changed to: " + newValue);
+                //System.out.println("Show By changed to: " + newValue);
                 updateDataCountOptions(newValue);
                 refreshChart();
             }
@@ -192,7 +192,7 @@ public class SolarPageController {
 
         dataCountChoiceBox.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue != null) {
-                System.out.println("Data Count changed to: " + newValue);
+                //System.out.println("Data Count changed to: " + newValue);
                 refreshChart();
             }
         });

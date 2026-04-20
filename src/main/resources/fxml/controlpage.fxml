@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
@@ -15,67 +16,66 @@
             fx:controller="app.controller.page.ControlPageController">
 
     <children>
+
         <Pane prefHeight="700.0" prefWidth="350.0" style="-fx-background-color: transparent;">
             <children>
 
-                <Label layoutX="120" layoutY="70" text="Control Panel" underline="true">
-                    <font><Font name="System Bold" size="16"/></font>
+                <Label layoutX="112.0" layoutY="70.0" text="Control Panel" underline="true">
+                    <font>
+                        <Font name="System Bold" size="16.0"/>
+                    </font>
                 </Label>
 
-                <!-- Room tabs swipe -->
-                <ScrollPane layoutX="28" layoutY="110"
-                            prefWidth="294" prefHeight="34"
+                <ScrollPane layoutX="20.0" layoutY="110.0"
+                            prefWidth="310.0" prefHeight="36.0"
                             hbarPolicy="NEVER" vbarPolicy="NEVER"
                             pannable="true" fitToHeight="true"
                             style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
                     <content>
-                        <HBox spacing="10" minWidth="520" style="-fx-background-color: transparent;">
-                            <Button text="All" prefWidth="50" prefHeight="24"
-                                    onAction="#onFilterAll"
-                                    style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                        <HBox spacing="10.0" minWidth="480.0" style="-fx-background-color: transparent;">
+                            <children>
+                                <Button fx:id="allButton" text="All" prefWidth="50.0" prefHeight="24.0"
+                                        onAction="#onFilterAll"
+                                        style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px; -fx-background-radius: 12; -fx-font-weight: bold;"/>
 
-                            <Button text="Living Room" prefWidth="90" prefHeight="24"
-                                    onAction="#onFilterLivingRoom"
-                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                                <Button fx:id="livingRoomButton" text="Living Room" prefWidth="95.0" prefHeight="24.0"
+                                        onAction="#onFilterLivingRoom"
+                                        style="-fx-background-color: #cca881; -fx-text-fill: black; -fx-font-size: 10px; -fx-background-radius: 12;"/>
 
-                            <Button text="Master Bedroom" prefWidth="110" prefHeight="24"
-                                    onAction="#onFilterMasterBedroom"
-                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                                <Button fx:id="masterBedroomButton" text="Master Bedroom" prefWidth="110.0" prefHeight="24.0"
+                                        onAction="#onFilterMasterBedroom"
+                                        style="-fx-background-color: #cca881; -fx-text-fill: black; -fx-font-size: 10px; -fx-background-radius: 12;"/>
 
-                            <Button text="Kitchen" prefWidth="70" prefHeight="24"
-                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                                <Button fx:id="kitchenButton" text="Kitchen" prefWidth="75.0" prefHeight="24.0"
+                                        onAction="#onFilterKitchen"
+                                        style="-fx-background-color: #cca881; -fx-text-fill: black; -fx-font-size: 10px; -fx-background-radius: 12;"/>
 
-                            <Button text="Bathroom" prefWidth="80" prefHeight="24"
-                                    style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                                <Button fx:id="bathroomButton" text="Bathroom" prefWidth="80.0" prefHeight="24.0"
+                                        onAction="#onFilterBathroom"
+                                        style="-fx-background-color: #cca881; -fx-text-fill: black; -fx-font-size: 10px; -fx-background-radius: 12;"/>
+                            </children>
                         </HBox>
                     </content>
                 </ScrollPane>
 
-                <!-- Appliance cards (included components) -->
-                <fx:include fx:id="card1" source="appliancecard.fxml" layoutX="28" layoutY="155"/>
-                <fx:include fx:id="card2" source="appliancecard.fxml" layoutX="182" layoutY="155"/>
+                <FlowPane fx:id="applianceContainer"
+                          layoutX="22.0" layoutY="160.0"
+                          prefWidth="306.0" prefHeight="260.0"
+                          hgap="12.0" vgap="12.0"
+                          style="-fx-background-color: transparent;"/>
 
-                <fx:include fx:id="card3" source="appliancecard.fxml" layoutX="28" layoutY="235"/>
-                <fx:include fx:id="card4" source="appliancecard.fxml" layoutX="182" layoutY="235"/>
-
-                <fx:include fx:id="card5" source="appliancecard.fxml" layoutX="28" layoutY="315"/>
-                <fx:include fx:id="card6" source="appliancecard.fxml" layoutX="182" layoutY="315"/>
-
-                <!-- Add new switch -->
-                <Button layoutX="140" layoutY="430"
-                        prefWidth="70" prefHeight="70"
+                <Button layoutX="140.0" layoutY="440.0"
+                        prefWidth="70.0" prefHeight="70.0"
                         text="+"
-                        style="-fx-background-color: transparent; -fx-font-size: 26px; -fx-text-fill: #000;"
+                        style="-fx-background-color: transparent; -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: black;"
                         onAction="#onAddNewSwitch"/>
 
-                <Label layoutX="135" layoutY="480"
+                <Label layoutX="114.0" layoutY="488.0"
                        text="Add New Switch"
-                       prefWidth="140" prefHeight="26"
-                       style="-fx-text-fill: black; -fx-font-size: 11px; -fx-background-radius: 14;">
-                    <font><Font name="System Bold" size="10"/></font>
-                </Label>
+                       style="-fx-text-fill: black; -fx-font-size: 12px; -fx-font-weight: bold;"/>
 
             </children>
         </Pane>
+
     </children>
 </AnchorPane>
