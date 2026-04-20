@@ -3,8 +3,10 @@ package app.core;
 import app.database.ApplianceDatabase;
 import app.database.CompressionService;
 import app.database.EnergyConsumptionDatabase;
+import app.database.SuggestionDatabase;
 import app.model.Appliance;
 import app.model.PowerData;
+import app.util.SuggestionLoader;
 import javafx.application.Platform;
 
 import java.util.ArrayList;
@@ -80,6 +82,7 @@ public class AutomationService {
     // Extract shared logic
     private static void automationTask() {
         dataPolling();
+        randomSuggestionInsert();
         updateAllListener();
         CompressionService.runAll();
     }
@@ -95,6 +98,12 @@ public class AutomationService {
             }
             EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
         }
+    }
+
+    // Random suggestion adding
+    public static void randomSuggestionInsert() {
+        //--DATABASE FUNCTION--//
+        System.out.println(SuggestionLoader.randomSuggestion());
     }
 
 
