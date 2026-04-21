@@ -127,4 +127,18 @@ public class SolarProductionDatabase {
 
         return 0.0;
     }
+
+    public static double getLatest(int userId) {
+        String sql = "SELECT energy_generated FROM solar_production WHERE user_id = ? ORDER BY date DESC, hour DESC LIMIT 1";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("energy_generated");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get latest solar production failed: " + e.getMessage());
+        }
+        return 0.0;
+    }
 }
