@@ -4,79 +4,127 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.AbstractMap;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class SolarProductionDatabase {
 
-    public static boolean addRecord(int solarPanelId, double energyGenerated) {
-        String sql = "INSERT INTO  solar_production (solar_panel_id, energy_generated) VALUES (?, ?)";
+    public static boolean addProduction(int userId, double energyGenerated) {
+        String dateSql = "date('now', 'localtime')";
+        String hourSql = "CAST(strftime('%H', 'now', 'localtime') AS INTEGER)";
 
-        try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        String insertProduction = "INSERT INTO solar_production (user_id, energy_generated, date, hour) " +
+                "VALUES (?, ?, " + dateSql + ", " + hourSql + ")";
 
-            pstmt.setInt(1, solarPanelId);
-            pstmt.setDouble(2, energyGenerated);
-            pstmt.executeUpdate();
+        String insertConsumption = "INSERT INTO solar_consumption_hourly (user_id, date, hour, energy_use) " +
+                "VALUES (?, " + dateSql + ", " + hourSql + ", ?)";
+
+        String updateConsumption = "UPDATE solar_consumption_hourly SET energy_use = ? " +
+                "WHERE user_id = ? AND date = date('now', 'localtime') " +
+                "AND hour = CAST(strftime('%H', 'now', 'localtime') AS INTEGER)";
+
+        try (Connection conn = DatabaseManager.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement ins = conn.prepareStatement(insertProduction)) {
+                ins.setInt(1, userId);
+                ins.setDouble(2, energyGenerated);
+                ins.executeUpdate();
+            }
+
+            double batteryRemain = UserDatabase.getBatteryRemain(userId);
+            double batteryCapacity = UserDatabase.getBatterySize(userId);
+
+            double currentHourConsumption = getCurrentHourEnergyConsumption(conn, userId);
+
+            double available = energyGenerated + batteryRemain;
+            double solarConsumption;
+            if (currentHourConsumption > available) {
+                solarConsumption = available;
+            } else {
+                solarConsumption = currentHourConsumption;
+            }
+
+            double newBatteryRemain = available - solarConsumption;
+            if (newBatteryRemain > batteryCapacity) newBatteryRemain = batteryCapacity;
+            if (newBatteryRemain < 0) newBatteryRemain = 0;
+
+            boolean hasConsumptionRow = hasConsumptionThisHour(conn, userId);
+            if (hasConsumptionRow) {
+                try (PreparedStatement upd = conn.prepareStatement(updateConsumption)) {
+                    upd.setDouble(1, solarConsumption);
+                    upd.setInt(2, userId);
+                    upd.executeUpdate();
+                }
+            } else {
+                try (PreparedStatement ins = conn.prepareStatement(insertConsumption)) {
+                    ins.setInt(1, userId);
+                    ins.setDouble(2, solarConsumption);
+                    ins.executeUpdate();
+                }
+            }
+
+            UserDatabase.updateBatteryRemain(userId, newBatteryRemain);
+
+            conn.commit();
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Add generation record failed: " + e.getMessage());
+            System.err.println("Add solar production failed: " + e.getMessage());
             return false;
         }
     }
 
-    public static double getTotalByPanel(int solarPanelId) {
-        String sql = "SELECT SUM(energy_generated) AS total FROM  solar_production WHERE solar_panel_id = ?";
+    public static boolean hasProductionThisHour(int userId) {
+        String sql = "SELECT 1 FROM solar_production WHERE user_id = ? " +
+                "AND date = date('now', 'localtime') " +
+                "AND hour = CAST(strftime('%H', 'now', 'localtime') AS INTEGER) LIMIT 1";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setInt(1, solarPanelId);
-            ResultSet rs = pstmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getDouble("total");
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
             }
 
         } catch (SQLException e) {
-            System.err.println("Get total generation failed: " + e.getMessage());
+            System.err.println("Check production this hour failed: " + e.getMessage());
+        }
+
+        return false;
+    }
+
+    private static boolean hasConsumptionThisHour(Connection conn, int userId) {
+        String sql = "SELECT 1 FROM solar_consumption_hourly WHERE user_id = ? " +
+                "AND date = date('now', 'localtime') " +
+                "AND hour = CAST(strftime('%H', 'now', 'localtime') AS INTEGER) LIMIT 1";
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("Check consumption this hour failed: " + e.getMessage());
+        }
+
+        return false;
+    }
+
+    private static double getCurrentHourEnergyConsumption(Connection conn, int userId) {
+        String sql = "SELECT COALESCE(SUM(ec.consumption), 0) AS total " +
+                "FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
+                "WHERE a.user_id = ? " +
+                "AND strftime('%Y-%m-%d %H', ec.start_time) = strftime('%Y-%m-%d %H', 'now', 'localtime')";
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("total");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get current hour energy consumption failed: " + e.getMessage());
         }
 
         return 0.0;
-    }
-    public static double getCurrent(int solarPanelId) {
-        String sql = "SELECT energy_generated FROM solar_production WHERE solar_panel_id = ? ORDER BY recorded_at DESC LIMIT 1";
-        try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, solarPanelId);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) return rs.getDouble("energy_generated");
-            }
-        } catch (SQLException e) {
-            System.err.println("Get current generation failed: " + e.getMessage());
-        }
-        return 0.0;
-    }
-
-    public static List<Map.Entry<String, Double>> getRecent(int solarPanelId, int count) {
-        List<Map.Entry<String, Double>> list = new ArrayList<>();
-        if (count <= 0) return list;
-        String sql = "SELECT recorded_at, energy_generated FROM solar_production WHERE solar_panel_id = ? ORDER BY recorded_at DESC LIMIT ?";
-        try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, solarPanelId);
-            pstmt.setInt(2, count);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                while (rs.next()) {
-                    list.add(0, new AbstractMap.SimpleEntry<>(rs.getString("recorded_at"), rs.getDouble("energy_generated")));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Get recent generation failed: " + e.getMessage());
-        }
-        return list;
     }
 }

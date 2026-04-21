@@ -195,6 +195,7 @@ public class CompressionService {
         }
 
         compressBillDaily();
+        compressSolarConsumptionDaily();
     }
 
     private static void compressBillDaily() {
@@ -206,6 +207,18 @@ public class CompressionService {
                     "GROUP BY user_id, date");
         } catch (SQLException e) {
             System.err.println("Compress bill daily failed: " + e.getMessage());
+        }
+    }
+
+    private static void compressSolarConsumptionDaily() {
+        try (Connection conn = DatabaseManager.getConnection(); Statement s = conn.createStatement()) {
+            s.execute("INSERT INTO solar_consumption_daily (user_id, date, energy_use) " +
+                    "SELECT user_id, date, SUM(energy_use) FROM solar_consumption_hourly " +
+                    "WHERE date < date('now', 'localtime') " +
+                    "  AND (user_id, date) NOT IN (SELECT user_id, date FROM solar_consumption_daily) " +
+                    "GROUP BY user_id, date");
+        } catch (SQLException e) {
+            System.err.println("Compress solar consumption daily failed: " + e.getMessage());
         }
     }
 
