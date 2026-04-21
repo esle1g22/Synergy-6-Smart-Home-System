@@ -70,6 +70,14 @@ public class Formatter {
         });
     }
 
+    public static String formatWhole(double value) {
+        return String.valueOf((int) Math.round(value));
+    }
+
+    public static String formatOneDecimal(double value) {
+        return String.format("%.1f", value);
+    }
+
     public static double parseDoubleSafe(String value) {
         if (value == null) return 0.0;
         value = value.trim();

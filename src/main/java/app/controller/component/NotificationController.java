@@ -86,14 +86,11 @@ public class NotificationController {
             updateSuggestions();
             AutomationService.updateAllListener();
         });
-        Button accept = new Button("Accept");
-        accept.setPrefWidth(50);
-        accept.setStyle("-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px; -fx-background-radius: 5;");
 
         // Button box creation
         HBox suggestionButtonHBox = new HBox(6);
         suggestionButtonHBox.setAlignment(Pos.CENTER_RIGHT);
-        suggestionButtonHBox.getChildren().addAll(dismiss, accept);
+        suggestionButtonHBox.getChildren().addAll(dismiss);
 
         card.getChildren().addAll(label, suggestionButtonHBox);
         return card;

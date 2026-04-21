@@ -1,19 +1,25 @@
 package app.controller.page;
 
+import app.core.Navigator;
 import app.core.Session;
 import app.database.*;
 import app.model.User;
+import app.util.Formatter;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Arc;
 import javafx.scene.text.Text;
 
@@ -22,10 +28,11 @@ import java.util.List;
 
 public class SolarPageController {
 
-    @FXML private Label efficiencyLabel, generationLabel, consumptionLabel, batteryLabel;
+    @FXML private VBox pageVBox;
 
-    @FXML private Arc efficiencyGreenArc, efficiencyRedArc, generationGreenArc, generationRedArc;
-    @FXML private Arc consumptionGreenArc, consumptionRedArc, batteryGreenArc, batteryRedArc;
+    @FXML private Label gridSolarLabel, solarConsumedLabel, efficiencyLabel, batteryLabel, batteryTitleLabel;
+    @FXML private Arc gridSolarGreenArc, gridSolarRedArc, solarConsumedGreenArc, solarConsumedRedArc;
+    @FXML private Arc efficiencyGreenArc, efficiencyRedArc, batteryGreenArc, batteryRedArc;
 
     // Charts components
     @FXML
@@ -47,104 +54,90 @@ public class SolarPageController {
 
     @FXML
     public void initialize() {
-        loadDummyCardData();
-        initializeChart();
+        if (Session.getCurrentUser().isSolarImplementation()) {
+            updateGridSolarPanel();
+            updateSolarConsumptionPanel();
+            updateEfficiencyPanel();
+            updateBatteryPanel();
+            initializeChart();
+        } else {
+            pageVBox.getChildren().clear();
+            pageVBox.setAlignment(Pos.CENTER_LEFT);
+
+            Label label = new Label("Solar Page is not supported since no solar system implemented. Please proceed to Solar Setting Page for further action.");
+            label.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
+            label.setWrapText(true);
+            Button navigateButton = new Button("Solar Setting Page");
+            navigateButton.setOnAction(e -> {
+                try {
+                    Navigator.goTo("solarsetting", false);
+                } catch (Exception ex) {
+                    System.err.println("Unable to redirect : " + ex.getMessage());
+                }
+            });
+            navigateButton.setStyle("-fx-background-color: #cca881; -fx-font-size: 12px; -fx-background-radius: 12;  -fx-text-fill: white;");
+
+            pageVBox.getChildren().add(label);
+            pageVBox.getChildren().add(navigateButton);
+        }
     }
 
-    // Waiting for values from database so using dummy values for now
-    private void loadDummyCardData() {
-        updateEfficiencyPanel(90);
-        updateGenerationPanel(9.0);
-        updateConsumptionPanel(3.0);
-        updateBatteryPanel(85);
+    private void updateGridSolarPanel() {
+        double solarPowerConsumed = Double.parseDouble(SolarConsumptionHourlyDatabase.getRecent(Session.getCurrentUser().getId(), 1).getFirst().getYValue().toString());
+        double gridPowerConsumed = Double.parseDouble(EnergyConsumptionHourlyDatabase.getRecent(Session.getCurrentUser().getId(), 1).getFirst().getYValue().toString()) - solarPowerConsumed;
+        double redArcPercent = (solarPowerConsumed + gridPowerConsumed != 0) ? gridPowerConsumed / (solarPowerConsumed + gridPowerConsumed) * 100 : 0;
+        gridSolarLabel.setText("Grid Used : " + String.format("%.0f", redArcPercent) + "%");
+        updateGauge(gridSolarGreenArc, gridSolarRedArc, redArcPercent);
     }
 
-    private void updateEfficiencyPanel(double value) {
-        String status = getEfficiencyStatus(value);
-        efficiencyLabel.setText("Solar Panel Efficiency\n" + formatWhole(value) + "% - " + status);
-        // Efficiency gauge is out of 100
-        updateGauge(efficiencyGreenArc, efficiencyRedArc, value, 100.0);
+    private void updateSolarConsumptionPanel() {
+        double totalConsumed = Double.parseDouble(EnergyConsumptionHourlyDatabase.getRecent(Session.getCurrentUser().getId(), 1).getFirst().getYValue().toString());
+        double solarProduction = SolarProductionDatabase.getLatest(Session.getCurrentUser().getId());
+        double redArcPercent = (solarProduction != 0) ? Math.min(100.0, (totalConsumed / solarProduction) * 100.0) : 100.0;
+        solarConsumedLabel.setText(String.format("%.1f", totalConsumed) + "kWh (" + String.format("%.0f", redArcPercent) + "%)");
+        updateGauge(solarConsumedGreenArc, solarConsumedRedArc, redArcPercent);
     }
 
-    private void updateGenerationPanel(double value) {
-        String status = getGenerationStatus(value);
-        generationLabel.setText("Solar Power Generation\n" + formatOneDecimal(value) + "kW - " + status);
-        // Assume generation max is 10 kW for now
-        updateGauge(generationGreenArc, generationRedArc, value, 10.0);
+    private void updateEfficiencyPanel() {
+        double solarProduction = SolarProductionDatabase.getLatest(Session.getCurrentUser().getId());
+        double solarSystemSize = Session.getCurrentUser().getSolarSize();
+        double greenArcPercent = (solarSystemSize != 0 ) ? Math.min(100.0, (solarProduction / solarSystemSize) * 100) : 0;
+        efficiencyLabel.setText("Produced : " + String.format("%.1f", solarProduction) + "kWh (" + String.format("%.0f", greenArcPercent) + "%)");
+        updateGauge(efficiencyRedArc, efficiencyGreenArc, greenArcPercent);
     }
 
-    private void updateConsumptionPanel(double value) {
-        String status = getConsumptionStatus(value);
-        consumptionLabel.setText("Energy Consumption\n" + formatOneDecimal(value) + "kWh - " + status);
-        // Assume consumption max is 15 kWh for now
-        // Lower consumption is better, so invert the gauge visually
-        updateGauge(consumptionGreenArc, consumptionRedArc, 15.0 - value, 15.0);
+    private void updateBatteryPanel() {
+        if (Session.getCurrentUser().isBatteryImplementation()) {
+            double batteryRemain = Session.getCurrentUser().getBatteryRemain();
+            double batteryCapacity = Session.getCurrentUser().getBatterySize();
+            double greenArcPercent = batteryCapacity != 0 ? Math.min(100.0, batteryRemain / batteryCapacity) * 100 : 0;
+            batteryLabel.setText("Remain : " + String.format("%.1f", batteryRemain) + "kWh (" + String.format("%.0f", greenArcPercent) + "%)");
+            updateGauge(batteryRedArc, batteryGreenArc, greenArcPercent);
+        } else {
+            updateGauge(batteryRedArc, batteryGreenArc, 0);
+            batteryRedArc.setStroke(Color.GRAY);
+            batteryTitleLabel.setText("No Battery Available");
+            batteryLabel.setText("Remain : N/A");
+        }
     }
 
-    private void updateBatteryPanel(double value) {
-        String warningText = value < 30 ? "warning level : < 30% (Low)" : "warning level : < 30%";
-        batteryLabel.setText("battery level - " + formatWhole(value) + "%\n" + warningText);
-        // Battery gauge is out of 100
-        updateGauge(batteryGreenArc, batteryRedArc, value, 100.0);
-    }
-
-    private void updateGauge(Arc greenArc, Arc redArc, double value, double maxValue) {
-        double clampedValue = Math.max(0, Math.min(value, maxValue));
-        double greenLength = (clampedValue / maxValue) * 180.0;
-        double redLength = 180.0 - greenLength;
+    private void updateGauge(Arc greenArc, Arc redArc, double value) {
+        double greenLength = 180.0;
+        double redLength = 180.0 * (value / 100);
 
         greenArc.setLength(greenLength);
-        redArc.setLength(redLength);
+        redArc.setLength(-redLength);
 
         // Make red start where green ends
         redArc.setStartAngle(greenArc.getStartAngle() + greenLength);
     }
 
-    private String getEfficiencyStatus(double value) {
-        if (value < 40) {
-            return "Low";
-        } else if (value < 70) {
-            return "Moderate";
-        } else {
-            return "High";
-        }
-    }
-
-    private String getGenerationStatus(double value) {
-        if (value < 3.0) {
-            return "Low";
-        } else if (value < 7.0) {
-            return "Moderate";
-        } else {
-            return "High";
-        }
-    }
-
-    private String getConsumptionStatus(double value) {
-        if (value < 5.0) {
-            return "Low";
-        } else if (value < 10.0) {
-            return "Moderate";
-        } else {
-            return "High";
-        }
-    }
-
-    private String formatWhole(double value) {
-        return String.valueOf((int) Math.round(value));
-    }
-
-    private String formatOneDecimal(double value) {
-        return String.format("%.1f", value);
-    }
-
-
     private void initializeChart() {
         // Chart series setup
         VBox.setVgrow(energyChart, Priority.NEVER);
-        energyChart.getData().add(totalConsumedSeries);
         energyChart.getData().add(solarConsumedSeries);
-        //energyChart.getData().add(gridConsumedSeries);
+        energyChart.getData().add(gridConsumedSeries);
+        energyChart.getData().add(totalConsumedSeries);
         xAxis.setTickLabelRotation(0);
 
         // Choose box listener adding
@@ -159,19 +152,9 @@ public class SolarPageController {
                         dataCountChoiceBox.setValue("12 Hours");
                         break;
                     case "Day":
-                        dataCountChoiceBox.getItems().setAll("7 Days", "14 Days"/*, "21 Days"*/);
+                        dataCountChoiceBox.getItems().setAll("7 Days", "14 Days");
                         dataCountChoiceBox.setValue("7 Days");
                         break;
-                    /*
-                    case "Week":
-                        dataCountChoiceBox.getItems().setAll("8 Weeks", "12 Weeks", "16 Weeks");
-                        dataCountChoiceBox.setValue("8 Weeks");
-                        break;
-                    case "Month":
-                        dataCountChoiceBox.getItems().setAll("6 Months", "9 Months", "12 Months");
-                        dataCountChoiceBox.setValue("6 Months");
-                        break;
-                     */
                 }
                 isUpdating = false;
                 updateChart();
@@ -203,14 +186,10 @@ public class SolarPageController {
         }
         List<XYChart.Data<String, Number>> solarConsumedList = new ArrayList<>();
         switch (showBy) {
-            case "Hour" -> solarConsumedList = BillHourlyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Day" -> solarConsumedList = BillDailyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Hour" -> solarConsumedList = SolarConsumptionHourlyDatabase.getRecent(currentUser.getId(), dataCount);
+            case "Day" -> solarConsumedList = SolarConsumptionDailyDatabase.getRecent(currentUser.getId(), dataCount);
         }
-        List<XYChart.Data<String, Number>> gridConsumedList = new ArrayList<>();
-        switch (showBy) {
-            case "Hour" -> gridConsumedList = BillHourlyDatabase.getRecent(currentUser.getId(), dataCount);
-            case "Day" -> gridConsumedList = BillDailyDatabase.getRecent(currentUser.getId(), dataCount);
-        }
+        List<XYChart.Data<String, Number>> gridConsumedList = subtractLists(totalConsumedList, solarConsumedList);
 
         // Max value retrieve from the energy list (Energy always higher than bill)
         double maxValue = totalConsumedList.stream()
@@ -230,12 +209,12 @@ public class SolarPageController {
         yAxis.setTickUnit((maxValue != 0) ? tickUnit : 1);
 
         // Chart modification
-        totalConsumedSeries.getData().clear();
-        totalConsumedSeries.getData().addAll(totalConsumedList);
         solarConsumedSeries.getData().clear();
         solarConsumedSeries.getData().addAll(solarConsumedList);
         gridConsumedSeries.getData().clear();
         gridConsumedSeries.getData().addAll(gridConsumedList);
+        totalConsumedSeries.getData().clear();
+        totalConsumedSeries.getData().addAll(totalConsumedList);
 
         // Apply sparse labels by setting real key always, but blank display for skipped ones
         int maxLabels = 6;
@@ -265,19 +244,24 @@ public class SolarPageController {
                         }
                     }
 
-                    if (totalConsumedSeries.getNode() != null)
-                        totalConsumedSeries.getNode().setStyle("-fx-stroke: orangered;");
                     if (solarConsumedSeries.getNode() != null)
-                        solarConsumedSeries.getNode().setStyle("-fx-stroke: dodgerblue;");
+                        solarConsumedSeries.getNode().setStyle("-fx-stroke: green;");
                     if (gridConsumedSeries.getNode() != null)
-                        gridConsumedSeries.getNode().setStyle("-fx-stroke: dodgerblue;");
+                        gridConsumedSeries.getNode().setStyle("-fx-stroke: orangered;");
+                    if (totalConsumedSeries.getNode() != null)
+                        totalConsumedSeries.getNode().setStyle("-fx-stroke: dodgerblue;");
 
                     // Dot color
-                    for (XYChart.Data<?, ?> data : totalConsumedSeries.getData()) {
+                    for (XYChart.Data<?, ?> data : solarConsumedSeries.getData()) {
+                        if (data.getNode() != null)
+                            data.getNode().setStyle("-fx-background-color: green, white;");
+
+                    }
+                    for (XYChart.Data<?, ?> data : gridConsumedSeries.getData()) {
                         if (data.getNode() != null)
                             data.getNode().setStyle("-fx-background-color: orangered, white;");
                     }
-                    for (XYChart.Data<?, ?> data : solarConsumedSeries.getData()) {
+                    for (XYChart.Data<?, ?> data : totalConsumedSeries.getData()) {
                         if (data.getNode() != null)
                             data.getNode().setStyle("-fx-background-color: dodgerblue, white;");
                     }
@@ -285,5 +269,27 @@ public class SolarPageController {
             }
         };
         timer.start();
+    }
+
+    public static List<XYChart.Data<String, Number>> subtractLists(
+            List<XYChart.Data<String, Number>> list1,
+            List<XYChart.Data<String, Number>> list2) {
+
+        List<XYChart.Data<String, Number>> result = new ArrayList<>();
+
+        int size = Math.min(list1.size(), list2.size());
+
+        for (int i = 0; i < size; i++) {
+            String xValue = list1.get(i).getXValue();
+
+            double value1 = list1.get(i).getYValue().doubleValue();
+            double value2 = list2.get(i).getYValue().doubleValue();
+
+            double difference = value1 - value2;
+
+            result.add(new XYChart.Data<>(xValue, difference));
+        }
+
+        return result;
     }
 }
