@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
     solar_size REAL NOT NULL DEFAULT 0.0,
     battery_implementation INTEGER NOT NULL DEFAULT 0,
     battery_size REAL NOT NULL DEFAULT 0.0,
+    battery_remain REAL NOT NULL DEFAULT 0.0,
     FOREIGN KEY (city_id) REFERENCES cities(id)
 );
 
@@ -130,37 +131,31 @@ CREATE TABLE IF NOT EXISTS bill_monthly (
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE IF NOT EXISTS solar_panels (
+CREATE TABLE IF NOT EXISTS solar_production (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    capacity REAL NOT NULL DEFAULT 0.0,
-    efficiency INTEGER NOT NULL DEFAULT 0,
-    enabled INTEGER NOT NULL DEFAULT 0,
+    energy_generated REAL NOT NULL,
+    date DATE NOT NULL,
+    hour INTEGER NOT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE IF NOT EXISTS batteries (
+CREATE TABLE IF NOT EXISTS solar_consumption_hourly (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    solar_panel_id INTEGER NOT NULL,
-    capacity REAL NOT NULL DEFAULT 0.0,
-    battery_level REAL NOT NULL DEFAULT 0.0,
-    FOREIGN KEY (solar_panel_id) REFERENCES solar_panels(id)
+    user_id INTEGER NOT NULL,
+    date DATE NOT NULL,
+    hour INTEGER NOT NULL,
+    energy_use REAL NOT NULL DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE IF NOT EXISTS battery_history (
+CREATE TABLE IF NOT EXISTS solar_consumption_daily (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    battery_id INTEGER NOT NULL,
-    battery_level REAL NOT NULL,
-    recorded_at DATETIME NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (battery_id) REFERENCES batteries(id)
-);
-
-CREATE TABLE IF NOT EXISTS solar_production (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    solar_panel_id INTEGER NOT NULL,
-    energy_generated REAL NOT NULL,
-    recorded_at DATETIME NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (solar_panel_id) REFERENCES solar_panels(id)
+    user_id INTEGER NOT NULL,
+    date DATE NOT NULL,
+    energy_use REAL NOT NULL DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS suggestions (
@@ -200,3 +195,6 @@ CREATE TABLE IF NOT EXISTS electricity_price (
 );
 
 INSERT OR IGNORE INTO electricity_price (id) VALUES (1);
+
+-- Migration for existing databases
+ALTER TABLE users ADD COLUMN battery_remain REAL NOT NULL DEFAULT 0.0;

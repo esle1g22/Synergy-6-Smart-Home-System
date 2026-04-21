@@ -47,6 +47,10 @@ public class User {
      * User's battery capacity in kWh
      **/
     private final double batterySize;
+    /**
+     * User's current battery charge level in kWh
+     **/
+    private final double batteryRemain;
 
 
     /**
@@ -62,9 +66,10 @@ public class User {
      * @param solarSize             Solar system size in kW.
      * @param batteryImplementation Whether battery is enabled.
      * @param batterySize           Battery capacity in kWh.
+     * @param batteryRemain         Current battery charge level in kWh.
      **/
     public User(int id, String username, String email, String role, String postalCode, boolean timeOfUse,
-                boolean solarImplementation, double solarSize, boolean batteryImplementation, double batterySize) {
+                boolean solarImplementation, double solarSize, boolean batteryImplementation, double batterySize, double batteryRemain) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -75,6 +80,7 @@ public class User {
         this.solarSize = solarSize;
         this.batteryImplementation = batteryImplementation;
         this.batterySize = batterySize;
+        this.batteryRemain = batteryRemain;
     }
 
     /**
@@ -165,6 +171,15 @@ public class User {
      **/
     public double getBatterySize() {
         return batterySize;
+    }
+
+    /**
+     * Battery remain getter method.
+     *
+     * @return Current battery charge level in kWh.
+     **/
+    public double getBatteryRemain() {
+        return batteryRemain;
     }
 
     /**
