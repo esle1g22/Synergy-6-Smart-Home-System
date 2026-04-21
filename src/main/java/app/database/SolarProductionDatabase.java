@@ -8,18 +8,11 @@ import java.sql.SQLException;
 public class SolarProductionDatabase {
 
     public static boolean addProduction(int userId, double energyGenerated) {
-        String dateSql = "date('now', 'localtime')";
-        String hourSql = "CAST(strftime('%H', 'now', 'localtime') AS INTEGER)";
+        String dateSql = "date('now', 'localtime', '-1 hour')";
+        String hourSql = "CAST(strftime('%H', 'now', 'localtime', '-1 hour') AS INTEGER)";
 
         String insertProduction = "INSERT INTO solar_production (user_id, energy_generated, date, hour) " +
                 "VALUES (?, ?, " + dateSql + ", " + hourSql + ")";
-
-        String insertConsumption = "INSERT INTO solar_consumption_hourly (user_id, date, hour, energy_use) " +
-                "VALUES (?, " + dateSql + ", " + hourSql + ", ?)";
-
-        String updateConsumption = "UPDATE solar_consumption_hourly SET energy_use = ? " +
-                "WHERE user_id = ? AND date = date('now', 'localtime') " +
-                "AND hour = CAST(strftime('%H', 'now', 'localtime') AS INTEGER)";
 
         try (Connection conn = DatabaseManager.getConnection()) {
             conn.setAutoCommit(false);
@@ -33,22 +26,29 @@ public class SolarProductionDatabase {
             double batteryRemain = UserDatabase.getBatteryRemain(userId);
             double batteryCapacity = UserDatabase.getBatterySize(userId);
 
-            double currentHourConsumption = getCurrentHourEnergyConsumption(conn, userId);
+            double lastHourConsumption = getLastHourEnergyConsumption(conn, userId);
 
             double available = energyGenerated + batteryRemain;
             double solarConsumption;
-            if (currentHourConsumption > available) {
+            if (lastHourConsumption > available) {
                 solarConsumption = available;
             } else {
-                solarConsumption = currentHourConsumption;
+                solarConsumption = lastHourConsumption;
             }
 
             double newBatteryRemain = available - solarConsumption;
             if (newBatteryRemain > batteryCapacity) newBatteryRemain = batteryCapacity;
             if (newBatteryRemain < 0) newBatteryRemain = 0;
 
-            boolean hasConsumptionRow = hasConsumptionThisHour(conn, userId);
-            if (hasConsumptionRow) {
+            String insertConsumption = "INSERT INTO solar_consumption_hourly (user_id, date, hour, energy_use) " +
+                    "VALUES (?, " + dateSql + ", " + hourSql + ", ?)";
+
+            String updateConsumption = "UPDATE solar_consumption_hourly SET energy_use = ? " +
+                    "WHERE user_id = ? AND date = date('now', 'localtime', '-1 hour') " +
+                    "AND hour = CAST(strftime('%H', 'now', 'localtime', '-1 hour') AS INTEGER)";
+
+            boolean hasRow = hasConsumptionLastHour(conn, userId);
+            if (hasRow) {
                 try (PreparedStatement upd = conn.prepareStatement(updateConsumption)) {
                     upd.setDouble(1, solarConsumption);
                     upd.setInt(2, userId);
@@ -93,10 +93,10 @@ public class SolarProductionDatabase {
         return false;
     }
 
-    private static boolean hasConsumptionThisHour(Connection conn, int userId) {
+    private static boolean hasConsumptionLastHour(Connection conn, int userId) {
         String sql = "SELECT 1 FROM solar_consumption_hourly WHERE user_id = ? " +
-                "AND date = date('now', 'localtime') " +
-                "AND hour = CAST(strftime('%H', 'now', 'localtime') AS INTEGER) LIMIT 1";
+                "AND date = date('now', 'localtime', '-1 hour') " +
+                "AND hour = CAST(strftime('%H', 'now', 'localtime', '-1 hour') AS INTEGER) LIMIT 1";
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, userId);
@@ -104,17 +104,18 @@ public class SolarProductionDatabase {
                 return rs.next();
             }
         } catch (SQLException e) {
-            System.err.println("Check consumption this hour failed: " + e.getMessage());
+            System.err.println("Check consumption last hour failed: " + e.getMessage());
         }
 
         return false;
     }
 
-    private static double getCurrentHourEnergyConsumption(Connection conn, int userId) {
-        String sql = "SELECT COALESCE(SUM(ec.consumption), 0) AS total " +
-                "FROM energy_consumption ec JOIN appliances a ON ec.appliance_id = a.id " +
-                "WHERE a.user_id = ? " +
-                "AND strftime('%Y-%m-%d %H', ec.start_time) = strftime('%Y-%m-%d %H', 'now', 'localtime')";
+    private static double getLastHourEnergyConsumption(Connection conn, int userId) {
+        String sql = "SELECT COALESCE(energy_use, 0) AS total " +
+                "FROM energy_consumption_hourly " +
+                "WHERE user_id = ? AND appliance_id IS NULL " +
+                "AND date = date('now', 'localtime', '-1 hour') " +
+                "AND hour = CAST(strftime('%H', 'now', 'localtime', '-1 hour') AS INTEGER)";
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, userId);
@@ -122,7 +123,7 @@ public class SolarProductionDatabase {
                 if (rs.next()) return rs.getDouble("total");
             }
         } catch (SQLException e) {
-            System.err.println("Get current hour energy consumption failed: " + e.getMessage());
+            System.err.println("Get last hour energy consumption failed: " + e.getMessage());
         }
 
         return 0.0;
