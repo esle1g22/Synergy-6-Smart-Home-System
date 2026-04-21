@@ -1,16 +1,17 @@
 package app.core;
 
-import app.database.ApplianceDatabase;
-import app.database.CompressionService;
-import app.database.EnergyConsumptionDatabase;
-import app.database.SuggestionDatabase;
+import app.database.*;
 import app.model.Appliance;
 import app.model.PowerData;
+import app.model.WeatherCodeMap;
+import app.util.Formatter;
 import app.util.SuggestionLoader;
 import javafx.application.Platform;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -90,13 +91,35 @@ public class AutomationService {
     private static void dataPolling() {
         List<Appliance> applianceArrayList = ApplianceDatabase.getAllAppliancesByUser(currentUserId);
         for (Appliance appliance : applianceArrayList) {
-            List<PowerData> data;
             if (appliance.getIpAddress() != null) {
-                data = apiHandler.getData(appliance.getId());
-            } else {
-                data = apiHandler.getDummyData(1);
+                List<PowerData> data = apiHandler.getData(appliance.getId());
+                EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
+
+            } else if (appliance.getStatus() == 1) {
+                double powerConsumption = (appliance.getPowerConsumption() / 1000.0) * (intervalMinutes / 60.0);
+                LocalDateTime currentNearestTime = Formatter.getCurrentRoundedDown(intervalMinutes);
+                PowerData powerData = new PowerData(currentNearestTime.minusMinutes(intervalMinutes), currentNearestTime, powerConsumption);
+                List<PowerData> data = new ArrayList<>();
+                data.add(powerData);
+                EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
+
             }
-            EnergyConsumptionDatabase.importPowerData(appliance.getId(), data);
+        }
+    }
+
+    public static void solarDataAppend() {
+        Map.Entry<Integer, Double> weatherMap = ApiHandler.fetchWeatherByPostal(Session.getCurrentUser().getPostalCode());
+        if (weatherMap != null) {
+            String solarEfficiency = "not_working";
+            if (LocalDateTime.now().getHour() <= 18 && LocalDateTime.now().getHour() >= 7) {
+                solarEfficiency = WeatherCodeMap.getSolarEfficiency(weatherMap.getKey());
+            }
+            switch(solarEfficiency) {
+                case "efficient" -> SolarProductionDatabase.addProduction(currentUserId, Session.getCurrentUser().getSolarSize());
+                case "moderate" -> SolarProductionDatabase.addProduction(currentUserId, Session.getCurrentUser().getSolarSize() * 0.8);
+                case "not_efficient" -> SolarProductionDatabase.addProduction(currentUserId, Session.getCurrentUser().getSolarSize() * 0.2);
+                case "not_working" -> SolarProductionDatabase.addProduction(currentUserId, 0);
+            }
         }
     }
 

@@ -91,4 +91,16 @@ public class Formatter {
             return 0.0;
         }
     }
+
+    public static LocalDateTime getCurrentRoundedDown(int intervalMinutes) {
+        LocalDateTime now = LocalDateTime.now();
+
+        int minute = now.getMinute();
+        int roundedMinute = (minute / intervalMinutes) * intervalMinutes;
+
+        return now
+                .withMinute(roundedMinute)
+                .withSecond(0)
+                .withNano(0);
+    }
 }

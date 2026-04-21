@@ -51,7 +51,7 @@
                     <Arc fx:id="gridSolarRedArc" centerX="50.0" centerY="50.0" length="180.0"
                          radiusX="40.0" radiusY="40.0"
                          stroke="red" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
-                    <Label text="☀" style="-fx-font-size: 17px;" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
+                    <Label text="⚡" style="-fx-font-size: 17px;" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
                 </Pane>
                 <Label alignment="CENTER"
                        prefHeight="8" prefWidth="130"
@@ -102,7 +102,7 @@
                     <Arc fx:id="efficiencyGreenArc" centerX="50.0" centerY="50.0" length="40.0"
                          radiusX="40.0" radiusY="40.0"
                          stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
-                    <Label text="⚡" style="-fx-font-size: 17px; -fx-font-weight: bold" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
+                    <Label text="☀" style="-fx-font-size: 17px; -fx-font-weight: bold" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
                 </Pane>
                 <Label alignment="CENTER"
                        prefHeight="8" prefWidth="130"
