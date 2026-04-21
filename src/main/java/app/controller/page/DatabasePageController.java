@@ -2,17 +2,15 @@ package app.controller.page;
 
 import app.controller.component.InsertDataPopup;
 import app.core.Navigator;
+import app.core.Session;
 import app.database.TableQuery;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.MapValueFactory;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -21,7 +19,7 @@ import java.util.*;
 
 import static javafx.scene.control.PopupControl.USE_COMPUTED_SIZE;
 
-public class AdminPage {
+public class DatabasePageController {
 
     @FXML private Label respondLabel;
     @FXML private TextField selectedData;
@@ -182,6 +180,9 @@ public class AdminPage {
             try {
                 String tableName = tableChoice.getSelectionModel().getSelectedItem();
                 String primaryKeyColumn = dataTable.getColumns().getFirst().getText().toLowerCase();
+                if (uniqueId == Session.getCurrentUser().getId() && tableName.equals("users")) {
+                    throw new Exception();
+                }
                 TableQuery.deleteRow(tableName, primaryKeyColumn, uniqueId);
 
                 // Remove the row from the TableView without a full reload
@@ -198,7 +199,8 @@ public class AdminPage {
                 uniqueId = -1;
                 value = "";
                 selectedData.clear();
-            } catch (SQLException e) {
+                Session.refreshCurrentUser();
+            } catch (Exception e) {
                 respondLabel.setTextFill(Color.RED);
                 respondLabel.setText("Delete failed: " + e.getMessage());
                 System.err.println("Delete failed: " + e.getMessage());
@@ -252,6 +254,7 @@ public class AdminPage {
 
                 respondLabel.setTextFill(Color.GREEN);
                 respondLabel.setText("Update successful.");
+                Session.refreshCurrentUser();
             } else {
                 respondLabel.setTextFill(Color.RED);
                 respondLabel.setText("Update failed: no rows were affected.");

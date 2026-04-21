@@ -124,7 +124,7 @@ public class EditPostalController {
             accountController.updatePostal(postal);
         }
 
-        originalPostal = postal;
+        originalPostal = Session.getCurrentUser().getPostalCode();
         isDirty = false;
 
         showSuccess();

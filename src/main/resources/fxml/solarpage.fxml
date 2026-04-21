@@ -15,221 +15,160 @@
 <?import javafx.scene.shape.Line?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.shape.Circle?>
 <AnchorPane prefHeight="700.0" prefWidth="350.0"
             style="-fx-background-color: #ffed90;"
             xmlns="http://javafx.com/javafx/23.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="app.controller.page.SolarPageController">
 
-    <children>
-        <VBox alignment="TOP_CENTER"
-              spacing="5.0"
-              style="-fx-background-color: #ffed90;"
-              AnchorPane.topAnchor="0.0"
-              AnchorPane.bottomAnchor="0.0"
-              AnchorPane.leftAnchor="0.0"
-              AnchorPane.rightAnchor="0.0">
+    <VBox alignment="TOP_CENTER"
+          spacing="10"
+          style="-fx-background-color: #ffed90; -fx-padding: 90 20 70 20"
+          AnchorPane.topAnchor="0.0"
+          AnchorPane.bottomAnchor="0.0"
+          AnchorPane.leftAnchor="0.0"
+          AnchorPane.rightAnchor="0.0">
 
-            <padding>
-                <Insets top="78.0" right="16.0" bottom="8.0" left="16.0"/>
-            </padding>
+        <!-- Page title -->
+        <Label text="Solar System Panel" underline="true">
+            <font>
+                <Font name="System Bold" size="18.0"/>
+            </font>
+        </Label>
 
-            <!-- Page title -->
-            <Label text="Solar System Panel" underline="true">
-                <font>
-                    <Font name="System Bold" size="18.0"/>
-                </font>
-            </Label>
+        <!-- Cards grid -->
+        <GridPane alignment="CENTER" hgap="14.0" vgap="4.0">
 
-            <!-- Cards grid -->
-            <GridPane alignment="CENTER" hgap="14.0" vgap="4.0">
-
-                <!-- Solar panel efficiency -->
-                <Pane prefHeight="100.0" prefWidth="128.0"
-                      style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
-                      GridPane.columnIndex="0" GridPane.rowIndex="0">
-                    <children>
-                        <Arc fx:id="efficiencyGreenArc" centerX="64.0" centerY="44.0" length="180.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-                        <Arc fx:id="efficiencyRedArc" centerX="64.0" centerY="44.0" length="40.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-
-                        <Label layoutX="54.0" layoutY="10.0" text="☀" style="-fx-font-size: 17px;"/>
-                        <Label fx:id="efficiencyLabel" alignment="CENTER" layoutX="8.0" layoutY="60.0"
-                               prefHeight="28.0" prefWidth="112.0"
-                               wrapText="true"
-                               text="solar panel efficiency&#10;88% - High"
-                               style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
-                    </children>
+            <!-- Solar Panel Efficiency -->
+            <VBox prefHeight="90" prefWidth="130" alignment="CENTER"
+                  style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
+                  GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Pane maxWidth="100" prefHeight="60">
+                    <Arc fx:id="efficiencyGreenArc" centerX="50.0" centerY="50.0" length="180.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Arc fx:id="efficiencyRedArc" centerX="50.0" centerY="50.0" length="40.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Label text="☀" style="-fx-font-size: 17px;" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
                 </Pane>
+                <Label fx:id="efficiencyLabel" alignment="CENTER"
+                       prefHeight="40" prefWidth="120"
+                       wrapText="true"
+                       text="Solar Panel Efficiency&#10;88% - High"
+                       style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
+            </VBox>
 
-                <!-- Solar power generation -->
-                <Pane prefHeight="100.0" prefWidth="128.0"
-                      style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
-                      GridPane.columnIndex="1" GridPane.rowIndex="0">
-                    <children>
-                        <Arc fx:id="generationGreenArc" centerX="64.0" centerY="44.0" length="180.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-                        <Arc fx:id="generationRedArc" centerX="64.0" centerY="44.0" length="55.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
 
-                        <Label layoutX="53.0" layoutY="10.0" text="🏠" style="-fx-font-size: 15px;"/>
-                        <Label fx:id="generationLabel" alignment="CENTER" layoutX="8.0" layoutY="60.0"
-                               prefHeight="28.0" prefWidth="112.0"
-                               wrapText="true"
-                               text="solar power generation&#10;8.8kW - Moderate"
-                               style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
-                    </children>
+            <!-- Solar Panel Generation -->
+            <VBox prefHeight="90" prefWidth="130" alignment="CENTER"
+                  style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
+                  GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Pane maxWidth="100" prefHeight="60">
+                    <Arc fx:id="generationGreenArc" centerX="50.0" centerY="50.0" length="180.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Arc fx:id="generationRedArc" centerX="50.0" centerY="50.0" length="40.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Label text="🏠" style="-fx-font-size: 17px;" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
                 </Pane>
+                <Label fx:id="generationLabel" alignment="CENTER"
+                       prefHeight="40" prefWidth="120"
+                       wrapText="true"
+                       text="Solar Power Generation&#10;8.8kW - Moderate"
+                       style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
+            </VBox>
 
-                <!-- Energy consumption -->
-                <Pane prefHeight="100.0" prefWidth="128.0"
-                      style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
-                      GridPane.columnIndex="0" GridPane.rowIndex="1">
-                    <children>
-                        <Arc fx:id="consumptionGreenArc" centerX="64.0" centerY="44.0" length="65.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-                        <Arc fx:id="consumptionRedArc" centerX="64.0" centerY="44.0" length="115.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-
-                        <Label layoutX="54.0" layoutY="10.0" text="⚡" style="-fx-font-size: 17px;"/>
-                        <Label fx:id="consumptionLabel" alignment="CENTER" layoutX="8.0" layoutY="60.0"
-                               prefHeight="28.0" prefWidth="112.0"
-                               wrapText="true"
-                               text="energy consumption&#10;10kWh - Low"
-                               style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
-                    </children>
+            <!-- Energy Consumption -->
+            <VBox prefHeight="90" prefWidth="130" alignment="CENTER"
+                  style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
+                  GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Pane maxWidth="100" prefHeight="60">
+                    <Arc fx:id="consumptionGreenArc" centerX="50.0" centerY="50.0" length="180.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Arc fx:id="consumptionRedArc" centerX="50.0" centerY="50.0" length="40.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Label text="⚡" style="-fx-font-size: 17px; -fx-font-weight: bold" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
                 </Pane>
+                <Label fx:id="consumptionLabel" alignment="CENTER"
+                       prefHeight="40" prefWidth="120"
+                       wrapText="true"
+                       text="Energy Consumption&#10;10kWh - Low"
+                       style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
+            </VBox>
 
-                <!-- Battery level -->
-                <Pane prefHeight="100.0" prefWidth="128.0"
-                      style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
-                      GridPane.columnIndex="1" GridPane.rowIndex="1">
-                    <children>
-                        <Arc fx:id="batteryGreenArc" centerX="64.0" centerY="44.0" length="150.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-                        <Arc fx:id="batteryRedArc" centerX="64.0" centerY="44.0" length="30.0"
-                             radiusX="38.0" radiusY="38.0" startAngle="0.0"
-                             stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" type="OPEN" fill="TRANSPARENT"/>
-
-                        <Label layoutX="55.0" layoutY="10.0" text="🔋" style="-fx-font-size: 17px;"/>
-                        <Label fx:id="batteryLabel" alignment="CENTER" layoutX="8.0" layoutY="57.0"
-                               prefHeight="30.0" prefWidth="112.0"
-                               wrapText="true"
-                               text="battery level - 72%&#10;warning level : &lt; 30%"
-                               style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
-                    </children>
+            <!-- Battery Storage -->
+            <VBox prefHeight="90" prefWidth="130" alignment="CENTER"
+                  style="-fx-background-color: #fff6c9; -fx-background-radius: 18; -fx-border-radius: 18;"
+                  GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Pane maxWidth="100" prefHeight="60">
+                    <Arc fx:id="batteryGreenArc" centerX="50.0" centerY="50.0" length="180.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#20c45a" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Arc fx:id="batteryRedArc" centerX="50.0" centerY="50.0" length="40.0"
+                         radiusX="40.0" radiusY="40.0"
+                         stroke="#ff2d2d" strokeLineCap="ROUND" strokeWidth="7.0" fill="TRANSPARENT"/>
+                    <Label text="🔋" style="-fx-font-size: 17px; -fx-font-weight: bold" alignment="BOTTOM_CENTER" prefHeight="55" prefWidth="100"/>
                 </Pane>
-            </GridPane>
+                <Label fx:id="batteryLabel" alignment="CENTER"
+                       prefHeight="40" prefWidth="120"
+                       wrapText="true"
+                       text="Battery Storage Level&#10;72% - High"
+                       style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-alignment: center;"/>
+            </VBox>
+        </GridPane>
 
-            <!-- Divider -->
-            <HBox alignment="CENTER" spacing="2.0">
-                <children>
-                    <Line endX="108.0"/>
-                    <Label text="•"/>
-                    <Line endX="108.0"/>
-                </children>
+        <HBox spacing="5" alignment="CENTER" style="-fx-padding: 10 0 10 0">
+            <Line endX="140"/>
+            <Circle radius="3"/>
+            <Line endX="140"/>
+        </HBox>
+
+        <VBox alignment="CENTER" spacing="5">
+            <Label text="Solar Panel Production &amp; Grid Energy Used" underline="true" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <!-- ===== Legend ===== -->
+            <HBox alignment="CENTER" spacing="5">
+                <Label text="Total Energy Used (kWh)" style="-fx-font-size: 11px;">
+                    <graphic>
+                        <javafx.scene.shape.Rectangle width="8" height="8" fill="orangered"/>
+                    </graphic>
+                </Label>
+                <Label text="Solar Energy Consumed (kWh)" style="-fx-font-size: 11px;">
+                    <graphic>
+                        <javafx.scene.shape.Rectangle width="8" height="8" fill="dodgerblue"/>
+                    </graphic>
+                </Label>
             </HBox>
-
-            <!-- Energy contribution -->
-            <VBox alignment="CENTER" spacing="1.0">
-                <children>
-                    <Label text="Energy Contribution" underline="true">
-                        <font>
-                            <Font name="System Bold" size="14.0"/>
-                        </font>
-                    </Label>
-
-                    <Pane prefHeight="34.0" prefWidth="260.0">
-                        <children>
-                            <Pane fx:id="solarContributionPane" layoutX="10.0" layoutY="4.0" prefHeight="12.0" prefWidth="220.0"
-                                  style="-fx-background-color: #1fc659; -fx-background-radius: 10;"/>
-                            <Pane fx:id="gridContributionPane" layoutX="230.0" layoutY="4.0" prefHeight="12.0" prefWidth="25.0"
-                                  style="-fx-background-color: #ff3030; -fx-background-radius: 10;"/>
-
-                            <Label fx:id="solarContributionLabel" layoutX="92.0" layoutY="1.0" text="89%"
-                                   style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: white;"/>
-                            <Label fx:id="gridContributionLabel" layoutX="234.0" layoutY="1.0" text="11%"
-                                   style="-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: white;"/>
-
-                            <HBox layoutX="108.0" layoutY="20.0" spacing="10.0">
-                                <children>
-                                    <HBox spacing="4.0" alignment="CENTER_LEFT">
-                                        <children>
-                                            <Pane prefHeight="8.0" prefWidth="8.0" style="-fx-background-color: #1fc659;"/>
-                                            <Label text="Solar Energy" style="-fx-font-size: 8px;"/>
-                                        </children>
-                                    </HBox>
-
-                                    <HBox spacing="4.0" alignment="CENTER_LEFT">
-                                        <children>
-                                            <Pane prefHeight="8.0" prefWidth="8.0" style="-fx-background-color: #ff3030;"/>
-                                            <Label text="Grid Energy" style="-fx-font-size: 8px;"/>
-                                        </children>
-                                    </HBox>
-                                </children>
-                            </HBox>
-                        </children>
-                    </Pane>
-                </children>
-            </VBox>
-
-            <!-- Chart section -->
-            <VBox alignment="CENTER" spacing="1.0">
-                <children>
-                    <Label text="Solar Panel Production &amp; Grid Energy Used" underline="true">
-                        <font>
-                            <Font name="System Bold" size="14.0"/>
-                        </font>
-                    </Label>
-
-                    <LineChart fx:id="solarChart"
-                               prefHeight="190.0"
-                               prefWidth="300.0"
-                               minHeight="190.0"
-                               maxHeight="190.0"
-                               maxWidth="320.0"
-                               animated="false"
-                               createSymbols="true"
-                               legendVisible="true"
-                               horizontalGridLinesVisible="true"
-                               verticalGridLinesVisible="false"
-                               style="-fx-background-color: transparent;">
-                        <xAxis>
-                            <CategoryAxis fx:id="xAxis"/>
-                        </xAxis>
-                        <yAxis>
-                            <NumberAxis fx:id="yAxis"/>
-                        </yAxis>
-                    </LineChart>
-
-                    <HBox alignment="CENTER" spacing="18.0" translateY="-2.0">
-                        <children>
-                            <VBox spacing="3.0">
-                                <children>
-                                    <Label text="Show By :" style="-fx-font-size: 10px; -fx-font-weight: bold;"/>
-                                    <ChoiceBox fx:id="showByChoiceBox" prefWidth="100.0" viewOrder="-10"/>
-                                </children>
-                            </VBox>
-
-                            <VBox spacing="3.0">
-                                <children>
-                                    <Label text="Data Count :" style="-fx-font-size: 10px; -fx-font-weight: bold;"/>
-                                    <ChoiceBox fx:id="dataCountChoiceBox" prefWidth="100.0" viewOrder="-10"/>
-                                </children>
-                            </VBox>
-                        </children>
-                    </HBox>
-                </children>
-            </VBox>
-
+            <Label text="Grid Energy Consumed (kWh)" style="-fx-font-size: 11px;">
+                <graphic>
+                    <javafx.scene.shape.Rectangle width="8" height="8" fill="dodgerblue"/>
+                </graphic>
+            </Label>
+            <LineChart fx:id="energyChart" prefHeight="170.0" prefWidth="320.0" minHeight="170.0" minWidth="320.0" maxHeight="170.0" maxWidth="320.0" animated="false" legendVisible="false" verticalGridLinesVisible="false" style="-fx-padding: -5 5 0 5;">
+                <xAxis>
+                    <CategoryAxis fx:id="xAxis" prefHeight="20.0" minHeight="20.0" maxHeight="20.0"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="yAxis" autoRanging="false" upperBound="20.0" tickUnit="2.0" prefWidth="10.0" minWidth="10.0" maxWidth="10.0"/>
+                </yAxis>
+            </LineChart>
+            <HBox spacing="15" alignment="CENTER" VBox.vgrow="NEVER">
+                <HBox spacing="5" alignment="CENTER">
+                    <Label text="Period :"/>
+                    <ChoiceBox fx:id="showByChoiceBox" prefWidth="60" style="-fx-background-color: #cca881; -fx-background-radius: 7; -fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER">
+                    <Label text="Range :"/>
+                    <ChoiceBox fx:id="dataCountChoiceBox" prefWidth="75" style="-fx-background-color: #cca881; -fx-background-radius: 7; -fx-font-size: 10px;"/>
+                </HBox>
+            </HBox>
         </VBox>
-    </children>
+
+
+
+    </VBox>
 </AnchorPane>

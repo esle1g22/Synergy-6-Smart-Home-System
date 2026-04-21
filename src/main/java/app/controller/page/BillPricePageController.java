@@ -1,14 +1,17 @@
 package app.controller.page;
 
 import app.core.Navigator;
+import app.core.Session;
+import app.database.BillPriceDatabase;
+import app.util.Formatter;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.List;
 
-public class BillPricePage {
+public class BillPricePageController {
 
 
     @FXML private TextField general1, general2, general3, general4, general5, general6, general7, general8, general9, general10;
@@ -22,10 +25,11 @@ public class BillPricePage {
     public void initialize() {
         // Previous general tariff setup
         generalTariffTextField.addAll(general1, general2, general3, general4, general5, general6, general7, general8, general9, general10);
-        ArrayList<Double> generalTariffList = new ArrayList<>(Arrays.asList(0.001, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 10.0));
+        List<Double> generalTariffList = BillPriceDatabase.getGeneralTariff();
         int index = 0;
         for (TextField field : generalTariffTextField) {
             field.setText(String.format("%.4f", generalTariffList.get(index)));
+            Formatter.setDouble4DecimalFormat(field);
             index++;
         }
 
@@ -34,23 +38,26 @@ public class BillPricePage {
             peakHourStart.getItems().add(i);
             peakHourEnd.getItems().add(i);
         }
-        peakHourStart.setValue(14);
-        peakHourEnd.setValue(22);
+        peakHourStart.setValue(BillPriceDatabase.getPeakHourStart());
+        peakHourEnd.setValue(BillPriceDatabase.getPeakHourEnd());
 
         // Time of use tariff setup
         timeOfUseTextField.addAll(offPeakPrice, peakPrice);
-        ArrayList<Double> timeOfUseTariffList = new ArrayList<>(Arrays.asList(0.0023, 0.0051));
+        List<Double> timeOfUseTariffList = BillPriceDatabase.getTouTariff();
         index = 0;
         for (TextField field : timeOfUseTextField) {
             field.setText(String.format("%.4f", timeOfUseTariffList.get(index)));
+            Formatter.setDouble4DecimalFormat(field);
             index++;
         }
     }
 
     @FXML
     private void saveUpdate() {
-        // Update database
-        boolean respond = true;
+        List<Double> priceList = new ArrayList<>();
+        for (TextField field : generalTariffTextField) priceList.add(Formatter.parseDoubleSafe(field.getText()));
+        for (TextField field : timeOfUseTextField) priceList.add(Formatter.parseDoubleSafe(field.getText()));
+        boolean respond = BillPriceDatabase.updateAllPrices(priceList);
         respondLabel.setVisible(true);
         if (respond) {
             respondLabel.setText("Price updated successfully.");
