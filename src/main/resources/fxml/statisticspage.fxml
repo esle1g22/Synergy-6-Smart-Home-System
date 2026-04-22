@@ -74,11 +74,10 @@
                 <!-- ===== SUGGESTION SECTION ===== -->
                 <Label text="Latest Suggestion" underline="true" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 0 10 0 10;"/>
                 <VBox style="-fx-padding: 0 10 0 10" alignment="CENTER">
-                        <VBox spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 10;" minHeight="80" prefHeight="80" maxHeight="80" alignment="CENTER">
+                        <VBox spacing="5" style="-fx-background-color: #f7e897; -fx-padding: 10; -fx-background-radius: 10;" minHeight="80" prefHeight="80" maxHeight="80" alignment="CENTER" maxWidth="300">
                                 <Label text="Water heater #1 is idling. (Power using 10W but normal 500W). Closing it may help you save RM0.02 per hour." wrapText="true" maxWidth="290" style="-fx-font-size: 11px;" fx:id="suggestionLabel"/>
                                 <HBox spacing="6" alignment="CENTER_RIGHT" fx:id="suggestionButtonHBox">
                                         <Button text="Dismiss" prefWidth="50" style="-fx-background-color: #cca881; -fx-font-size: 10px; -fx-background-radius: 5;" fx:id="dismiss"/>
-                                        <Button text="Accept" prefWidth="50"  style="-fx-background-color: #894e00; -fx-text-fill: white; -fx-font-size: 10px; -fx-background-radius: 5;"/>
                                 </HBox>
                                 <Label fx:id="noSuggestionLabel" text="-- No suggestions available --" visible="false" managed="false" alignment="CENTER" maxWidth="Infinity" wrapText="true" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 10 0 10 0"/>
                         </VBox>

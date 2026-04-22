@@ -270,7 +270,7 @@ public class ApiHandler {
         return null;
     }
 
-    public static Map.Entry<String, Double> fetchWeatherByPostal(String postalCode) {
+    public static Map.Entry<Integer, Double> fetchWeatherByPostal(String postalCode) {
         try {
             String urlStr = "https://www.meteosource.com/api/v1/free/point?place_id=postal-my-"
                     + postalCode + "&sections=current&language=en&units=auto&key=" + API_KEY;
@@ -286,10 +286,10 @@ public class ApiHandler {
             JsonObject json = root.getAsJsonObject();
             JsonObject current = json.getAsJsonObject("current");
 
-            String weather = current.get("summary").getAsString();
             double temperature = current.get("temperature").getAsDouble();
+            int icon = current.get("icon").getAsInt();
 
-            return new AbstractMap.SimpleEntry<>(weather, temperature);
+            return new AbstractMap.SimpleEntry<>(icon, temperature);
 
         } catch (Exception e) {
             System.err.println("Failed to fetch weather for postcode " + postalCode + ": " + e.getMessage());

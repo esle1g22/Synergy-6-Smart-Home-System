@@ -6,6 +6,7 @@ import app.core.OnDataReceivedListener;
 import app.core.Session;
 import app.database.*;
 import app.model.Suggestion;
+import app.model.WeatherCodeMap;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -106,7 +107,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
             }
 
             String postalCode = "79100";
-            Map.Entry<String, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
+            Map.Entry<Integer, Double> weatherEntry = ApiHandler.fetchWeatherByPostal(postalCode);
             if (weatherEntry == null) {
                 Platform.runLater(() -> {
                     weatherText.setText("No Location Details");
@@ -117,17 +118,17 @@ public class StatisticsPageController implements OnDataReceivedListener {
 
             int hour = LocalTime.now().getHour();
             boolean isNight = hour < 6 || hour > 18;
-            String weatherKey = weatherEntry.getKey().toLowerCase().replace(" ", "_");
+            String weatherName = WeatherCodeMap.WEATHER_MAP.get(weatherEntry.getKey());
             Image image = null;
 
             if (isNight) {
-                String nightPath = "/images/weather/" + weatherKey + "_night.png";
+                String nightPath = "/images/weather/" + weatherName + "_night.png";
                 URL nightUrl = getClass().getResource(nightPath);
                 if (nightUrl != null) image = new Image(nightUrl.toExternalForm());
             }
 
             if (image == null) {
-                String dayPath = "/images/weather/" + weatherKey + ".png";
+                String dayPath = "/images/weather/" + weatherName + ".png";
                 URL dayUrl = getClass().getResource(dayPath);
                 if (dayUrl != null) image = new Image(dayUrl.toExternalForm());
             }
@@ -135,7 +136,7 @@ public class StatisticsPageController implements OnDataReceivedListener {
             final Image finalImage = (image != null)
                     ? image
                     : new Image(Objects.requireNonNull(getClass().getResource("/images/not_available.png")).toExternalForm());
-            final String finalWeather = weatherEntry.getKey();
+            final String finalWeather = weatherName;
             final String finalTemp = "Temperature: " + String.format("%.1f", weatherEntry.getValue()) + "°C";
 
             // Save to cache before updating UI
