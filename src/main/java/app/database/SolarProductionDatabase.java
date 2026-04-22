@@ -23,8 +23,8 @@ public class SolarProductionDatabase {
                 ins.executeUpdate();
             }
 
-            double batteryRemain = UserDatabase.getBatteryRemain(userId);
-            double batteryCapacity = UserDatabase.getBatterySize(userId);
+            double batteryRemain = getBatteryRemainDirect(conn, userId);
+            double batteryCapacity = getBatteryCapacityDirect(conn, userId);
 
             double lastHourConsumption = getLastHourEnergyConsumption(conn, userId);
 
@@ -62,7 +62,11 @@ public class SolarProductionDatabase {
                 }
             }
 
-            UserDatabase.updateBatteryRemain(userId, newBatteryRemain);
+            try (PreparedStatement upd = conn.prepareStatement("UPDATE users SET battery_remain = ? WHERE id = ?")) {
+                upd.setDouble(1, newBatteryRemain);
+                upd.setInt(2, userId);
+                upd.executeUpdate();
+            }
 
             conn.commit();
             return true;
@@ -91,6 +95,32 @@ public class SolarProductionDatabase {
         }
 
         return false;
+    }
+
+    private static double getBatteryRemainDirect(Connection conn, int userId) {
+        String sql = "SELECT battery_remain FROM users WHERE id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("battery_remain");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get battery remain failed: " + e.getMessage());
+        }
+        return 0.0;
+    }
+
+    private static double getBatteryCapacityDirect(Connection conn, int userId) {
+        String sql = "SELECT battery_size FROM users WHERE id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getDouble("battery_size");
+            }
+        } catch (SQLException e) {
+            System.err.println("Get battery capacity failed: " + e.getMessage());
+        }
+        return 0.0;
     }
 
     private static boolean hasConsumptionLastHour(Connection conn, int userId) {
