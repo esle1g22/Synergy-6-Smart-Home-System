@@ -281,4 +281,29 @@ public class ApplianceDatabase {
 
         return appliances;
     }
+
+    public static boolean deleteAppliance(int applianceId) {
+        String sql = "DELETE FROM appliances WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, applianceId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Delete appliance failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updateApplianceStatus(int applianceId, int status) {
+        String sql = "UPDATE appliances SET status = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, status);
+            pstmt.setInt(2, applianceId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Update appliance status failed: " + e.getMessage());
+            return false;
+        }
+    }
 }
