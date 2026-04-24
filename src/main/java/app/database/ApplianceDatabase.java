@@ -11,19 +11,25 @@ import java.util.List;
 
 public class ApplianceDatabase {
 
-    public static boolean addAppliance(String name, int userId, int groupId) {
-        String sql = "INSERT INTO appliances (name, user_id, group_id) VALUES (?, ?, ?)";
+    public static boolean addAppliance(String name, String picture, int userId, int groupId, int status, double powerConsumption) {
+        String sql = "INSERT INTO appliances (name, picture, user_id, group_id, status, power_consumption) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, name);
-            pstmt.setInt(2, userId);
+            pstmt.setString(2, picture);
+            pstmt.setInt(3, userId);
+
             if (groupId > 0) {
-                pstmt.setInt(3, groupId);
+                pstmt.setInt(4, groupId);
             } else {
-                pstmt.setNull(3, java.sql.Types.INTEGER);
+                pstmt.setNull(4, java.sql.Types.INTEGER);
             }
+
+            pstmt.setInt(5, status);
+            pstmt.setDouble(6, powerConsumption);
+
             pstmt.executeUpdate();
             return true;
 
